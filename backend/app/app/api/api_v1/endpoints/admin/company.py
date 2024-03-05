@@ -364,6 +364,11 @@ def delete_company(
             deleted_at=deleted_at,
         )
 
+        crud.department.delete_company_departments(
+            db,
+            company_id=company_id
+        )
+
         db.commit()
         db.refresh(company)
 

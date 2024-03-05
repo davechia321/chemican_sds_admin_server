@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -85,6 +86,19 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
         db.flush()
 
         return dept
+
+    def delete_company_departments(self, db: Session, *, company_id: str) -> list:
+        departments = (
+            db.query(Department)
+            .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
+            .all()
+        )
+        for dept in departments:
+            dept.deleted_at = datetime.now()
+        db.flush()
+
+        return departments
 
 
 department = CRUDDepartment(Department)
