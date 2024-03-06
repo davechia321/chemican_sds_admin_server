@@ -37,7 +37,14 @@ class Sds(BaseModel):
     )
     created_user = relationship("User", back_populates="created_sdses",
                                 uselist=False, foreign_keys=[created_by], lazy="noload")
-    departments = relationship("Department", secondary="sds_department", back_populates="sdses", uselist=True, lazy="noload")
+    departments = relationship(
+        "Department",
+        secondary="sds_department",
+        back_populates="sdses",
+        uselist=True,
+        order_by="Department.created_at.asc()",
+        lazy="noload"
+    )
     updated_user = relationship("User", back_populates="updated_sdses",
                                 uselist=False, foreign_keys=[updated_by], lazy="noload",)
     assistant_logs = relationship(

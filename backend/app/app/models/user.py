@@ -30,7 +30,14 @@ class User(BaseModel):
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.DEFAULT}")
     company = relationship("Company", back_populates="users")
-    departments = relationship("Department", secondary="department_user", back_populates="users", uselist=True, lazy="joined")
+    departments = relationship(
+        "Department",
+        secondary="department_user",
+        back_populates="users",
+        uselist=True,
+        order_by="Department.created_at.asc()",
+        lazy="joined"
+    )
     created_sdses = relationship("Sds", back_populates="created_user", foreign_keys=[Sds.created_by])
     updated_sdses = relationship("Sds", back_populates="updated_user", foreign_keys=[Sds.updated_by])
     assistant_logs = relationship("AssistantLog", back_populates="user", uselist=True)
