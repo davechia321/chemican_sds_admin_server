@@ -17,14 +17,14 @@ depends_on = None
 
 
 def upgrade():
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or via lactation' WHERE id 3029000")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '奇形 ; Malformations' WHERE id 3029001")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '体重減少 ; Weight Loss' WHERE id 3029002")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '水頭症 ; Hydrocephalus' WHERE id 3029003")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '骨化遅延 ; Delay of ossification' WHERE id 3029004")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '発生への影響 ; Developmental toxic effects' WHERE id 3029005")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus' WHERE id 3029006")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus' WHERE id 3029007")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or via lactation' WHERE id = 3029000")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '奇形 ; Malformations' WHERE id = 3029001")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '体重減少 ; Weight Loss' WHERE id = 3029002")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '水頭症 ; Hydrocephalus' WHERE id = 3029003")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '骨化遅延 ; Delay of ossification' WHERE id = 3029004")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '発生への影響 ; Developmental toxic effects' WHERE id = 3029005")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus' WHERE id = 3029006")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus' WHERE id = 3029007")
 
     op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '気道刺激性 ; Respiratory Tract Irritation' WHERE id = 3030000")
     op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '麻酔性 ; Anesthesia' WHERE id = 3030001")
@@ -235,14 +235,14 @@ def upgrade():
 
 
 def downgrade():
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or Through Lactation' WHERE id 3029000")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '奇形 ; Malformations' WHERE id 3029001")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '体重減少 ; Weight Loss' WHERE id 3029002")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '水頭症 ; Hydrocephalus' WHERE id 3029003")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '骨化遅延 ; Ossification Delay' WHERE id 3029004")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '発生への影響 ; Developmental Effects' WHERE id 3029005")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus' WHERE id 3029006")
-    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus' WHERE id 3029007")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or Through Lactation' WHERE id = 3029000")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '奇形 ; Malformations' WHERE id = 3029001")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '体重減少 ; Weight Loss' WHERE id = 3029002")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '水頭症 ; Hydrocephalus' WHERE id = 3029003")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '骨化遅延 ; Ossification Delay' WHERE id = 3029004")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '発生への影響 ; Developmental Effects' WHERE id = 3029005")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus' WHERE id = 3029006")
+    op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus' WHERE id = 3029007")
 
     op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '気道刺激性 ; Respiratory Tract Irritation' WHERE id = 3030000")
     op.execute("UPDATE m_sds_section2_ghs_hazard SET name = '麻酔性 ; Anesthetic Properties' WHERE id = 3030001")
