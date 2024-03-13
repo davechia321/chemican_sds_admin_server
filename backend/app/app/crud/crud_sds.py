@@ -371,6 +371,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     .join(Sds.company)
                     .options(joinedload(Sds.created_user))
                     .options(joinedload(Sds.updated_user))
+                    .options(joinedload(Sds.departments))
                     .filter(Sds.uuid.in_(id_list)))
         if has_assistant_log is True:
             getQuery = getQuery.options(

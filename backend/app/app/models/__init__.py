@@ -6,6 +6,8 @@ from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
 from .assistant_log_section8 import AssistantLogSection8  # noqa
 from .company import Company  # noqa
+from .department import Department  # noqa
+from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list_result import DynamicListResult  # noqa
 from .m_composition import MComposition  # noqa
@@ -37,6 +39,7 @@ from .sds_section14 import SdsSection14  # noqa
 from .sds_section15 import (SdsSection15, SdsSection15Cas,  # noqa
                             SdsSection15Material)
 from .sds_section_updated_by_ai import SdsSectionUpdatedByAi  # noqa
+from .sds_department import SdsDepartment  # noqa
 from .sds_type import SdsType  # noqa
 from .user import User  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa

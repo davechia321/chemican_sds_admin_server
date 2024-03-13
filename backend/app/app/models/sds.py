@@ -17,6 +17,7 @@ class Sds(BaseModel):
     replaced_name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     created_by = Column(String, ForeignKey("user.uuid"), nullable=True)
+    # TODO: 正規化完了後に削除
     created_department = Column(String, nullable=True)
     updated_by = Column(String, ForeignKey("user.uuid"))
     status_id = Column(
@@ -36,6 +37,14 @@ class Sds(BaseModel):
     )
     created_user = relationship("User", back_populates="created_sdses",
                                 uselist=False, foreign_keys=[created_by], lazy="noload")
+    departments = relationship(
+        "Department",
+        secondary="sds_department",
+        back_populates="sdses",
+        uselist=True,
+        order_by="Department.created_at.asc()",
+        lazy="noload"
+    )
     updated_user = relationship("User", back_populates="updated_sdses",
                                 uselist=False, foreign_keys=[updated_by], lazy="noload",)
     assistant_logs = relationship(

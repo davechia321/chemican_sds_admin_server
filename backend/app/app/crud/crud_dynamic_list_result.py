@@ -31,12 +31,10 @@ class CRUDDynamicListResult(
         return (
             db.query(DynamicListResult)
             .options(
-                joinedload(DynamicListResult.sds)
-                .joinedload(Sds.dynamic_list_result),
-                joinedload(DynamicListResult.sds)
-                .subqueryload(Sds.created_user),
-                joinedload(DynamicListResult.sds)
-                .joinedload(Sds.sds_products)
+                joinedload(DynamicListResult.sds).joinedload(Sds.dynamic_list_result),
+                joinedload(DynamicListResult.sds).subqueryload(Sds.created_user),
+                joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
+                joinedload(DynamicListResult.sds).subqueryload(Sds.departments),
             )
             .filter(
                 DynamicListResult.dynamic_list_id == dynamic_list_id,

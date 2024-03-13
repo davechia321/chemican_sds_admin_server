@@ -12,6 +12,7 @@ from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
+from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
@@ -232,15 +233,31 @@ def create_company_with_user(
             password=password,
             is_active=True,
             role_id=RoleId.DEFAULT,
+            # TODO: 正規化完了後に削除
             department=department,
             position=position,
             phone=phone,
         )
+
         company = crud.company.create_with_user(
             db,
             obj_in_company=obj_in_company,
             obj_in_user=obj_in_user,
         )
+
+        if department:
+            department_id = str(uuid.uuid4())
+            obj_in_department = DepartmentCreate(
+                uuid=department_id,
+                name=department,
+                company_id=company_id,
+            )
+            obj_in_department_user = DepartmentUserCreate(
+                department_id=department_id,
+                user_id=user_id,
+            )
+            crud.department.create(db, obj_in=obj_in_department)
+            crud.department_user.create(db, obj_in=obj_in_department_user)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -347,6 +364,11 @@ def delete_company(
             deleted_at=deleted_at,
         )
 
+        crud.department.delete_company_departments(
+            db,
+            company_id=company_id
+        )
+
         db.commit()
         db.refresh(company)
 
@@ -356,3 +378,22 @@ def delete_company(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+@router.get("/{company_id}/departments", response_model=List[schemas.department.DepartmentResponse])
+def get_company_departments(
+        *,
+        db: Session = Depends(deps.get_db),
+        company_id: str = "",
+        current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        departments = crud.department.get_by_company_id(db=db, company_id=company_id)
+        return departments
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )

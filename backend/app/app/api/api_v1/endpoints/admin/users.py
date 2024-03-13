@@ -14,6 +14,7 @@ from app.constant.enum import RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas import DepartmentUserCreate
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -73,7 +74,7 @@ def admin_create_user(
     middle_name: str = Body(""),
     email: EmailStr = Body(""),
     phone: str = Body(""),
-    department: str = Body(""),
+    departments: List[str] = Body([]),
     position: str = Body(""),
     company_id: str = Body(""),
     role_id: int = Body(RoleId.DEFAULT),
@@ -109,11 +110,28 @@ def admin_create_user(
             password=password,
             is_active=True,
             role_id=role_id,
-            department=department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=position,
             phone=phone,
         )
         user = crud.user.create(db, obj_in=user_in)
+
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_department_id_set = {d.uuid for d in company_departments}
+        for d_in in departments:
+            if d_in not in company_department_id_set:
+                return JSONResponse(
+                    status_code=400,
+                    content="Bad Request",
+                )
+
+        department_user_in_list = [DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in departments]
+        if department_user_in_list:
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         db.refresh(user)
         db.commit()
@@ -208,7 +226,7 @@ def admin_update_user(
     last_name: str = Body(...),
     middle_name: str = Body(...),
     email: EmailStr = Body(...),
-    department: str = Body(...),
+    departments: List[str] = Body([]),
     position: str = Body(...),
     phone: str = Body(...),
     company_id: str = Body(...),
@@ -238,7 +256,8 @@ def admin_update_user(
             last_name=last_name,
             middle_name=middle_name,
             email=email,
-            department=department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=position,
             phone=phone,
             company_id=company_id,
@@ -247,6 +266,15 @@ def admin_update_user(
             deleted_at=user.deleted_at,
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
+
+        # 所属部署の delete-insert
+        crud.department_user.delete_all_by_user_id(db, user_id=user_id)
+        department_user_in_list = [DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in departments]
+        if department_user_in_list:
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         db.refresh(user)
         db.commit()
