@@ -57,7 +57,7 @@ def upgrade():
     INSERT INTO department (name, company_id)
     SELECT DISTINCT s.created_department as name, s.company_id as company_id
     FROM sds as s
-    LEFT JOIN department as d ON s.created_department = d.name
+    LEFT JOIN department as d ON s.created_department = d.name AND s.company_id = d.company_id
     WHERE s.created_department != 'なし'
       AND s.created_department != ''
       AND s.created_department IS NOT NULL
