@@ -52,6 +52,17 @@ def upgrade():
     SELECT DISTINCT u.department as name, u.company_id as company_id
     FROM "user" as u WHERE u.department != 'なし' AND u.department != '' AND u.department IS NOT NULL;
     """)
+    # sds テーブルの created_department に登録されている部署を department テーブルに登録する
+    op.execute("""
+    INSERT INTO department (name, company_id)
+    SELECT DISTINCT s.created_department as name, s.company_id as company_id
+    FROM sds as s
+    LEFT JOIN department as d ON s.created_department = d.name
+    WHERE s.created_department != 'なし'
+      AND s.created_department != ''
+      AND s.created_department IS NOT NULL
+      AND d.name IS NULL;
+    """)
     # user の所属部署を department_user テーブルに登録する
     op.execute("""
     INSERT INTO department_user (user_id, department_id)
