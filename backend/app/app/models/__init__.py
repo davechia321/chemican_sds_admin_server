@@ -22,6 +22,7 @@ from .m_sds_section2 import (MSdsSection2GHSCategory,  # noqa
 from .m_sds_section8_category import MSdsSection8Category  # noqa
 from .m_status import MStatus  # noqa
 from .role_permmision import RolePermission  # noqa
+from .m_temparature_unit import MTemparatureUnit  # noqa
 from .sds import Sds  # noqa
 from .sds_department import SdsDepartment  # noqa
 from .sds_product import SdsProduct  # noqa
