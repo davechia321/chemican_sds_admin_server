@@ -1,5 +1,4 @@
 import os
-import traceback
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -26,9 +25,6 @@ from fastapi.security import (
 from jose import jwt
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from dotenv import load_dotenv
-
-load_dotenv("backend/app/.dev.env")
 
 router = APIRouter()
 cloud_logger = CloudLogger()
