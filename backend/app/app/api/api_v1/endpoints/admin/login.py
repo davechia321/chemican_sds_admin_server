@@ -65,7 +65,9 @@ def okta_login_approve(
     form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
     try:
-        okta_login_url = os.environ.get("OKTA_LOGIN_URL") + "/api/v1/authn"
+        okta_login_url = (
+            settings.OKTA_LOGIN_URL + settings.OKTA_LOGIN_PATH_PREFIX + "/authn"
+        )
 
         username = form_data.username
         password = form_data.password
@@ -90,7 +92,11 @@ def okta_login_approve(
         payload = {"stateToken": stateToken}
 
         okta_prompt_url = (
-            f"{os.environ.get('OKTA_LOGIN_URL')}/api/v1/authn/factors/{factorId}/verify"
+            settings.OKTA_LOGIN_URL
+            + settings.OKTA_LOGIN_PATH_PREFIX
+            + "/authn/factors/"
+            + factorId
+            + "/verify"
         )
 
         response = requests.post(okta_prompt_url, json=payload)
@@ -117,7 +123,11 @@ def okta_access_token(
         payload = {"stateToken": state_token}
 
         okta_prompt_url = (
-            f"{os.environ.get('OKTA_LOGIN_URL')}/api/v1/authn/factors/{factorId}/verify"
+            settings.OKTA_LOGIN_URL
+            + settings.OKTA_LOGIN_PATH_PREFIX
+            + "/authn/factors/"
+            + factorId
+            + "/verify"
         )
 
         response = requests.post(okta_prompt_url, json=payload)
