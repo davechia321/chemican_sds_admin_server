@@ -1,5 +1,8 @@
+import os
 from datetime import timedelta
 from typing import Any
+
+import requests
 
 from app import crud, schemas
 from app.api import deps
@@ -54,6 +57,81 @@ def login(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+
+@router.post("/login/okta", response_model=schemas.OktaToken)
+def okta_login_approve(
+    db: Session = Depends(deps.get_db),
+    form_data: OAuth2PasswordRequestForm = Depends(),
+) -> Any:
+    try:
+        okta_login_url = os.environ.get("OKTA_LOGIN_URL") + "/api/v1/authn"
+
+        username = form_data.username
+        password = form_data.password
+
+        if not username or not password:
+            return JSONResponse(
+                status_code=400, content="Username or password not provided."
+            )
+
+        payload = {
+            "username": username,
+            "password": password,
+        }
+
+        response = requests.post(okta_login_url, json=payload)
+        response.raise_for_status()
+        response_json = response.json()
+        stateToken = response_json.get("stateToken")
+        factors = response_json.get("_embedded", {}).get("factors", [{}])
+        factorId = factors[0].get("id", "")
+
+        payload = {"stateToken": stateToken}
+
+        okta_prompt_url = (
+            f"{os.environ.get('OKTA_LOGIN_URL')}/api/v1/authn/factors/{factorId}/verify"
+        )
+
+        response = requests.post(okta_prompt_url, json=payload)
+
+        return {
+            "state_token": stateToken,
+            "factor_id": factorId,
+            "token_type": "bearer",
+        }
+    except requests.RequestException:
+        # Log the request exception here
+        return JSONResponse(status_code=500, content="Error communicating with Okta.")
+
+
+@router.post("/login/okta/approve", response_model=schemas.OktaApprove)
+def okta_access_token(
+    db: Session = Depends(deps.get_db),
+    form_data: OAuth2PasswordRequestForm = Depends(),
+) -> Any:
+    try:
+        state_token = form_data.username
+        factorId = form_data.password
+
+        payload = {"stateToken": state_token}
+
+        okta_prompt_url = (
+            f"{os.environ.get('OKTA_LOGIN_URL')}/api/v1/authn/factors/{factorId}/verify"
+        )
+
+        response = requests.post(okta_prompt_url, json=payload)
+
+        response.raise_for_status()
+        response_json = response.json()
+        okta_login = response_json.get("status")
+
+        return {
+            "okta_login": okta_login,
+        }
+    except requests.RequestException:
+        # Log the request exception here
+        return JSONResponse(status_code=500, content="Error communicating with Okta.")
 
 
 @router.post("/password-recovery/{email}", response_model=schemas.Msg)
