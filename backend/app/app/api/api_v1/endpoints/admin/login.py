@@ -1,4 +1,3 @@
-import os
 from datetime import timedelta
 from typing import Any
 
@@ -107,7 +106,6 @@ def okta_login_approve(
             "token_type": "bearer",
         }
     except requests.RequestException:
-        # Log the request exception here
         return JSONResponse(status_code=500, content="Error communicating with Okta.")
 
 
@@ -117,8 +115,8 @@ def okta_access_token(
     form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
     try:
-        state_token = form_data.username
-        factorId = form_data.password
+        state_token = form_data.stateToken
+        factorId = form_data.factorId
 
         payload = {"stateToken": state_token}
 
