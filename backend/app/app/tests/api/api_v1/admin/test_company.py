@@ -193,7 +193,7 @@ def test_create_company_with_user_success(
     assert user.first_name == username
     assert user.last_name == username
     assert user.middle_name == username
-    assert user.role_id == RoleId.USER_VIEWER
+    assert user.role_id == RoleId.USER_ADMIN
     assert user.department == customer_company_other_user_department
     assert user.position == customer_company_other_user_position
     assert user.phone == customer_company_other_user_phone
@@ -253,7 +253,7 @@ def test_create_company_with_user_success_without_renewed_at(
     assert user.first_name == username
     assert user.last_name == username
     assert user.middle_name == username
-    assert user.role_id == RoleId.USER_VIEWER
+    assert user.role_id == RoleId.USER_ADMIN
     assert user.department == customer_company_other_user_department
     assert user.position == customer_company_other_user_position
     assert user.phone == customer_company_other_user_phone
@@ -313,7 +313,7 @@ def test_create_company_with_user_success_without_subscribed_at(
     assert user.first_name == username
     assert user.last_name == username
     assert user.middle_name == username
-    assert user.role_id == RoleId.USER_VIEWER
+    assert user.role_id == RoleId.USER_ADMIN
     assert user.department == customer_company_other_user_department
     assert user.position == customer_company_other_user_position
     assert user.phone == customer_company_other_user_phone
