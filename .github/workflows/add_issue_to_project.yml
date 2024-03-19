@@ -1,4 +1,4 @@
-name: Add Issue to Chemican Japan Product Project
+name: Add Issue to Chemican Admin Project
 
 on:
   issues:
@@ -12,5 +12,5 @@ jobs:
       uses: konradpabjan/move-labeled-or-milestoned-issue@v2.0
       with:
         action-token: '${{ secrets.GITHUB_TOKEN }}'
-        project-url: 'https://github.com/orgs/GoodMoneyger/projects/11'
+        project-url: 'https://github.com/orgs/GoodMoneyger/projects/12'
         column-name: 'Icebox'
