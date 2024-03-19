@@ -1,0 +1,16 @@
+name: Add Issue to Chemican Japan Product Project
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  add-to-project:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Add to Project Icebox
+      uses: konradpabjan/move-labeled-or-milestoned-issue@v2.0
+      with:
+        action-token: '${{ secrets.GITHUB_TOKEN }}'
+        project-url: 'https://github.com/orgs/GoodMoneyger/projects/11'
+        column-name: 'Icebox'
