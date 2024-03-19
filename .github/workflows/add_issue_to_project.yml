@@ -14,3 +14,4 @@ jobs:
         action-token: '${{ secrets.GITHUB_TOKEN }}'
         project-url: 'https://github.com/orgs/GoodMoneyger/projects/12'
         column-name: 'Icebox'
+        label-name: 'enhancement'
