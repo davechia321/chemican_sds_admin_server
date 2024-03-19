@@ -77,7 +77,7 @@ def admin_create_user(
     departments: List[str] = Body([]),
     position: str = Body(""),
     company_id: str = Body(""),
-    role_id: int = Body(RoleId.DEFAULT),
+    role_id: int = Body(RoleId.USER_VIEWER),
     password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
