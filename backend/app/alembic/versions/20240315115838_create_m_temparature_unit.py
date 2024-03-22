@@ -109,7 +109,6 @@ ELSE 100 END
 
 
 def downgrade():
-    op.drop_table("m_temparature_unit")
     op.add_column(
         "sds_section9_flash_point",
         sa.Column(
@@ -150,3 +149,4 @@ ELSE '℃' END
     """)
     op.drop_column("sds_section9_flash_point", "unit_id")
     op.drop_column("sds_section9_boiling_point", "unit_id")
+    op.drop_table("m_temparature_unit")
