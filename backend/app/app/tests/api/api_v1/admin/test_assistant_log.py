@@ -518,26 +518,3 @@ def test_update_assistant_logs_end_fail_with_wrong_id(
     )
 
     assert r.status_code == 400
-
-
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_update_assistant_logs_end_fail_from_other_user(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_first_check_processing,
-    create_admin_company,
-    create_assistant_user,
-    create_assistant_user2,
-    create_assistant_log,
-    assistant_user2_token_headers,
-    teardown,
-    db,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
-        headers=assistant_user2_token_headers,
-    )
-
-    assert r.status_code == 403

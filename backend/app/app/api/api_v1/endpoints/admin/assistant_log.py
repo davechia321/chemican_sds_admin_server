@@ -113,25 +113,25 @@ def update_admin_sds_assistant_log_end(
         if prev_assitant_log is None:
             return JSONResponse(content="Bad Request", status_code=400)
 
-        if prev_assitant_log.user_id != current_user.uuid:
-            return JSONResponse(content="Not Authenticated", status_code=403)
-
-        obj_in_assistant_log = AssistantLogUpdate(
-            id=assistant_log_id,
-            started_at=prev_assitant_log.started_at,
-            ended_at=datetime.now(),
-            deleted_at=None,
-        )
-        assistant_log = crud.assistant_log.update(
-            db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
-        )
-
         sds = crud.sds.get_sds(db=db, uuid=prev_assitant_log.sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id >= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(
                 content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400  # noqa E501
+            )
+
+        prev_assitant_log_list = crud.assistant_log.get_by_sds_id(db=db, sds_id=prev_assitant_log.sds_id)  # noqa E501
+
+        for prev_assistant_log in prev_assitant_log_list:
+            obj_in_assistant_log = AssistantLogUpdate(
+                id=assistant_log_id,
+                started_at=prev_assistant_log.started_at,
+                ended_at=datetime.now(),
+                deleted_at=None,
+            )
+            assistant_log = crud.assistant_log.update(
+                db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
             )
 
         crud.sds.update_sds_status_id(
