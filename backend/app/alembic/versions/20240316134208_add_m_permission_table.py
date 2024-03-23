@@ -146,6 +146,7 @@ def downgrade():
     op.drop_index(op.f('ix_role_permission_id'), table_name='role_permission')
     op.drop_table('role_permission')
 
+    op.execute(f'UPDATE "user" SET role_id = {general_user_viewer_id} WHERE role_id = {general_user_editor_id};')
     op.execute(f'UPDATE "user" SET role_id = {general_user_viewer_id} WHERE role_id = {general_user_admin_id};')
 
     op.execute(f"UPDATE m_role SET name = 'アルバイト' WHERE id = {admin_user_assistant_id};")
