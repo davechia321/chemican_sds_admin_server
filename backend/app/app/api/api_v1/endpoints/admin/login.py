@@ -1,6 +1,7 @@
 from datetime import timedelta
 from typing import Any
 
+from pydantic import BaseModel
 import requests
 
 from app import crud, schemas
@@ -20,6 +21,11 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+
+class OktaApprovalForm(BaseModel):
+    stateToken: str
+    factorId: str
 
 
 @router.post("/login/access-token", response_model=schemas.Token)
@@ -60,7 +66,6 @@ def login(
 
 @router.post("/login/okta", response_model=schemas.OktaToken)
 def okta_login_approve(
-    db: Session = Depends(deps.get_db),
     form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
     try:
@@ -110,15 +115,13 @@ def okta_login_approve(
 
 
 @router.post("/login/okta/approve", response_model=schemas.OktaApprove)
-def okta_access_token(
-    db: Session = Depends(deps.get_db),
-    form_data: OAuth2PasswordRequestForm = Depends(),
-) -> Any:
+def okta_access_token(form_data: OktaApprovalForm = Body(...)) -> Any:
+    print("THIS IS FORM DATA XXX => ", form_data)
     try:
-        state_token = form_data.stateToken
+        stateToken = form_data.stateToken
         factorId = form_data.factorId
 
-        payload = {"stateToken": state_token}
+        payload = {"stateToken": stateToken}
 
         okta_prompt_url = (
             settings.OKTA_LOGIN_URL
