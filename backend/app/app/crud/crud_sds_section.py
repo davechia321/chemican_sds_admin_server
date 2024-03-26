@@ -163,6 +163,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds_products = query.filter(SdsProduct.sds_id == uuid).all()
         return sds_products
 
+    def get_sds_section2_ghs(
+        self, db: Session, *, uuid: str, is_archived: bool = False,
+    ) -> List[SdsSection2]:
+        query = db.query(SdsSection2)
+
+        if is_archived is False:
+            query = query.filter(SdsSection2.deleted_at.is_(None))
+
+        sds_section2_ghs = query.filter(SdsSection2.sds_id == uuid).all()
+        return sds_section2_ghs
+
     def get_sds_section2_label(
         self, db: Session, *, uuid: str, is_archived: bool = False,
     ) -> List[SdsSection2Label]:
