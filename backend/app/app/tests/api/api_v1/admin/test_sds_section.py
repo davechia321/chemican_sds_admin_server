@@ -1251,3 +1251,302 @@ def test_create_sds_section9_blank(
     assert prev_section_update.is_updated_section9 is True
     assert prev_section_update.is_updated_section14 is False
     assert prev_section_update.is_updated_section15 is False
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section2_ghs(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    create_bot_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    botuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section2/ghs",  # noqa
+        headers=botuser_token_headers,
+        json=[
+            {
+                "id": 0,
+                "sds_id": create_sds_before_assort_with_product.uuid,
+                "sds_product_id": 0,
+                "item_id": item_id,
+                "category_id": item_id + 1000000,
+                "sds_section2_hazard_list": [],
+                "deleted_at": None,
+            }
+            for item_id in Section2GHSItemId
+        ],
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_before_assort_with_product.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert product.name == f"{i}"
+
+        product.sds_section2_list.sort(key=lambda x: x.item_id)
+        for j, section2 in enumerate(product.sds_section2_list):
+            assert section2.category_id == section2.item_id + 1000000
+            assert len(section2.sds_section2_hazard_list) == 0
+
+    prev_section_update = crud.sds_section_update_by_ai.get(
+        db=db,
+        sds_id=create_sds_before_assort_with_product.uuid,
+    )
+    if prev_section_update is None:
+        raise ValueError("prev_section_update is None")
+    
+    assert prev_section_update.is_updated_section0 is False
+    assert prev_section_update.is_updated_product is False
+    assert prev_section_update.is_updated_section1 is False
+    assert prev_section_update.is_updated_section2_ghs is True
+    assert prev_section_update.is_updated_section2_label is False
+    assert prev_section_update.is_updated_section3 is False
+    assert prev_section_update.is_updated_section8 is False
+    assert prev_section_update.is_updated_section8_acgih is False
+    assert prev_section_update.is_updated_section8_jsoh is False
+    assert prev_section_update.is_updated_section8_dnel_dmel is False
+    assert prev_section_update.is_updated_section9 is False
+    assert prev_section_update.is_updated_section14 is False
+    assert prev_section_update.is_updated_section15 is False
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section2_ghs_just_one(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    create_bot_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    botuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section2/ghs",  # noqa
+        headers=botuser_token_headers,
+        json=[
+            {
+                "id": 0,
+                "sds_id": create_sds_before_assort_with_product.uuid,
+                "sds_product_id": 0,
+                "item_id": Section2GHSItemId.EXPLOSIVES,
+                "category_id": Section2GHSItemId.EXPLOSIVES + 1000000,
+                "sds_section2_hazard_list": [],
+                "deleted_at": None,
+            }
+        ],
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_before_assort_with_product.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert product.name == f"{i}"
+
+        product.sds_section2_list.sort(key=lambda x: x.item_id)
+        for j, section2 in enumerate(product.sds_section2_list):
+            if section2.item_id == Section2GHSItemId.EXPLOSIVES:
+                assert section2.category_id == section2.item_id + 1000000
+            else:
+                assert section2.category_id == Section2GHSCategoryId.DEFAULT
+            assert len(section2.sds_section2_hazard_list) == 0
+
+    prev_section_update = crud.sds_section_update_by_ai.get(
+        db=db,
+        sds_id=create_sds_before_assort_with_product.uuid,
+    )
+    if prev_section_update is None:
+        raise ValueError("prev_section_update is None")
+    
+    assert prev_section_update.is_updated_section0 is False
+    assert prev_section_update.is_updated_product is False
+    assert prev_section_update.is_updated_section1 is False
+    assert prev_section_update.is_updated_section2_ghs is True
+    assert prev_section_update.is_updated_section2_label is False
+    assert prev_section_update.is_updated_section3 is False
+    assert prev_section_update.is_updated_section8 is False
+    assert prev_section_update.is_updated_section8_acgih is False
+    assert prev_section_update.is_updated_section8_jsoh is False
+    assert prev_section_update.is_updated_section8_dnel_dmel is False
+    assert prev_section_update.is_updated_section9 is False
+    assert prev_section_update.is_updated_section14 is False
+    assert prev_section_update.is_updated_section15 is False
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section2_ghs_multiple_item(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    create_bot_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    botuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section2/ghs",  # noqa
+        headers=botuser_token_headers,
+        json=[
+            {
+                "id": 0,
+                "sds_id": create_sds_before_assort_with_product.uuid,
+                "sds_product_id": 0,
+                "item_id": Section2GHSItemId.EXPLOSIVES,
+                "category_id": Section2GHSItemId.EXPLOSIVES + 1000000,
+                "sds_section2_hazard_list": [],
+                "deleted_at": None,
+            },
+            {
+                "id": 0,
+                "sds_id": create_sds_before_assort_with_product.uuid,
+                "sds_product_id": 0,
+                "item_id": Section2GHSItemId.EXPLOSIVES,
+                "category_id": Section2GHSItemId.EXPLOSIVES + 1000001,
+                "sds_section2_hazard_list": [],
+                "deleted_at": None,
+            },
+            {
+                "id": 0,
+                "sds_id": create_sds_before_assort_with_product.uuid,
+                "sds_product_id": 0,
+                "item_id": Section2GHSItemId.EXPLOSIVES,
+                "category_id": Section2GHSItemId.EXPLOSIVES + 1000002,
+                "sds_section2_hazard_list": [],
+                "deleted_at": None,
+            },
+        ],
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_before_assort_with_product.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert product.name == f"{i}"
+
+        product.sds_section2_list.sort(key=lambda x: x.item_id)
+        for j, section2 in enumerate(product.sds_section2_list):
+            if section2.item_id == Section2GHSItemId.EXPLOSIVES:
+                assert section2.category_id in [
+                    section2.item_id + 1000000,
+                    section2.item_id + 1000001,
+                    section2.item_id + 1000002,
+                ]
+            else:
+                assert section2.category_id == Section2GHSCategoryId.DEFAULT
+            assert len(section2.sds_section2_hazard_list) == 0
+
+    prev_section_update = crud.sds_section_update_by_ai.get(
+        db=db,
+        sds_id=create_sds_before_assort_with_product.uuid,
+    )
+    if prev_section_update is None:
+        raise ValueError("prev_section_update is None")
+    
+    assert prev_section_update.is_updated_section0 is False
+    assert prev_section_update.is_updated_product is False
+    assert prev_section_update.is_updated_section1 is False
+    assert prev_section_update.is_updated_section2_ghs is True
+    assert prev_section_update.is_updated_section2_label is False
+    assert prev_section_update.is_updated_section3 is False
+    assert prev_section_update.is_updated_section8 is False
+    assert prev_section_update.is_updated_section8_acgih is False
+    assert prev_section_update.is_updated_section8_jsoh is False
+    assert prev_section_update.is_updated_section8_dnel_dmel is False
+    assert prev_section_update.is_updated_section9 is False
+    assert prev_section_update.is_updated_section14 is False
+    assert prev_section_update.is_updated_section15 is False
