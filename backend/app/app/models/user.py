@@ -28,7 +28,7 @@ class User(BaseModel):
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean(), default=True)
     company_id = Column(String, ForeignKey("company.uuid"))
-    role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.DEFAULT}")
+    role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
     company = relationship("Company", back_populates="users")
     departments = relationship(
         "Department",

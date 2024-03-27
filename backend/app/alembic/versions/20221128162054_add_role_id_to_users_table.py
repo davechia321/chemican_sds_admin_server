@@ -25,7 +25,7 @@ def upgrade():
             "role_id",
             sa.INTEGER,
             sa.ForeignKey("m_role.id"),
-            server_default=f"{RoleId.DEFAULT}",
+            server_default=f"{RoleId.USER_VIEWER}",
         ),
     )
     pass
