@@ -82,7 +82,7 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
         if dept is None:
             raise Exception
 
-        db.delete(dept)
+        dept.deleted_at = datetime.now()
         db.flush()
 
         return dept

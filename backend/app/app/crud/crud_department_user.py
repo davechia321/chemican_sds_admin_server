@@ -1,5 +1,3 @@
-import uuid
-
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
@@ -8,9 +6,6 @@ from app.schemas import DepartmentUserCreate
 
 
 class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
-    def count_by_department_id(self, db: Session, *, department_id: str) -> int:
-        return db.query(DepartmentUser).filter(DepartmentUser.department_id == department_id).count()
-
     def create(self, db: Session, *, obj_in: DepartmentUserCreate) -> DepartmentUser:
         db_obj = DepartmentUser(
             department_id=obj_in.department_id,
