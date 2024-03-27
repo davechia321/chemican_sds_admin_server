@@ -4,7 +4,7 @@ from typing import Optional, List
 from app.schemas.base import BaseSchema
 
 from app.constant.enum import PlanId
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import UserCreate, UserResponse, UserUpdate
 
 
 # Shared properties
@@ -33,6 +33,7 @@ class CompanyResponse(BaseSchema):
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime] = None
+    users: Optional[List[UserResponse]] = None
 
 
 # Properties to receive via API on creation

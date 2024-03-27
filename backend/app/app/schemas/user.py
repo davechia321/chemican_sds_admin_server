@@ -5,6 +5,7 @@ from typing import Optional, List
 from pydantic import EmailStr, validator
 
 from app.schemas.department import DepartmentResponse
+from app.schemas.role import RoleResponse
 from app.schemas.base import BaseSchema
 
 
@@ -41,6 +42,7 @@ class UserResponse(UserBase):
     company_id: str
     departments: List[DepartmentResponse]
     role_id: int
+    role: Optional[RoleResponse] = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

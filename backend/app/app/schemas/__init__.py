@@ -17,8 +17,9 @@ from .assistant_log_section8 import AssistantLogSection8Update
 from .base import BaseSchema  # noqa
 from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
                       CompanyUpdate)
-from .department import (DepartmentCreate, DepartmentUpdate, DepartmentResponse)  # noqa
-from .department_user import (DepartmentUserCreate)  # noqa
+from .department import (DepartmentCreate, DepartmentResponse,  # noqa
+                         DepartmentUpdate)
+from .department_user import DepartmentUserCreate  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list import (DynamicListCreate, DynamicListInDBBase,
                            DynamicListsWithTotal, DynamicListUpdate)
@@ -27,8 +28,10 @@ from .dynamic_list_result import (DynamicListResultCreate,
                                   DynamicListResultUpdate)
 from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
-from .sds import (SdsBase, SdsCreate, SdsFile, SdsReanalysis,  # noqa
-                  SdsUpdate, SdsUpdateStatusId)
+from .permission import PermissionBase  # noqa
+from .role import RoleResponse  # noqa
+from .sds import (SdsBase, SdsCreate, SdsFile, SdsFileWithTag,  # noqa
+                  SdsReanalysis, SdsUpdate, SdsUpdateStatusId)
 from .sds_product import (SdsProductBase, SdsProductCreate,  # noqa
                           SdsProductResponse, SdsProductUpdate)
 from .sds_section1 import SdsSection1ImporterBase  # noqa
@@ -89,8 +92,10 @@ from .sds_section_updated_by_ai import SdsSectionUpdatedByAiBase  # noqa
 from .sds_section_updated_by_ai import (SdsSectionUpdatedByAiCreate,
                                         SdsSectionUpdatedByAiResponse,
                                         SdsSectionUpdatedByAiUpdate)
+from .sds_tag import SdsTagBase, SdsTagRequest
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
 from .stripe import Stripe, StripeCreate  # noqa
+from .tag import Tag, TagCreate, TagNameUpdate, TagUpdate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
 from .user_reanalysis_comment import UserReanalysisCommentBase  # noqa; noqa
