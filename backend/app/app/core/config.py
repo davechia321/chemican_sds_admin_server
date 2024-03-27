@@ -96,7 +96,6 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str
     FIRST_SUPERUSER_COMPANY_UUID: str
-    USERS_OPEN_REGISTRATION: bool = False
 
     SDS_SCAN_API: str
     SDS_GOLANG_API: str
