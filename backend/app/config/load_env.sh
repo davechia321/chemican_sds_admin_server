@@ -3,15 +3,8 @@ export API_SERVER_PATH_PREFIX=$(gcloud secrets versions access latest --secret="
 
 export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NAME")
 
-export SMTP_TLS=true
-export SMTP_PORT=$(($(gcloud secrets versions access latest --secret="SMTP_PORT")))
-export SMTP_HOST=
-export SMTP_USER=
-export SMTP_PASSWORD=
-
 export USERS_OPEN_REGISTRATION=false
 
-export SMTP_HOST="$SMTP_HOST"
 export BIND=$(gcloud secrets versions access latest --secret="BIND")
 
 export QUOTATION_STARTER=https://docs.google.com/spreadsheets/d/1lap0yI7MJn0VHKr7D6jjK6BDSO7EsMoQNo-bzkX1DBQ/export?format=pdf
