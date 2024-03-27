@@ -1,17 +1,16 @@
 """change_m_sds_section2_ghs_hazard_name
 
 Revision ID: c7d5e0633ab6
-Revises: 9d649d6d9022
-Create Date: 2024-03-13 13:50:29.597393
+Revises: 4326b883bc71
+Create Date: 2024-03-15 13:50:29.597393
 
 """
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = 'c7d5e0633ab6'
-down_revision = '9d649d6d9022'
+down_revision = '4326b883bc71'
 branch_labels = None
 depends_on = None
 

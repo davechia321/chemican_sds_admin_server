@@ -1,7 +1,7 @@
 """add department table
 
 Revision ID: 4326b883bc71
-Revises: c7d5e0633ab6
+Revises: 9d649d6d9022
 Create Date: 2024-03-15 07:29:05.642225
 
 """
@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = '4326b883bc71'
-down_revision = 'c7d5e0633ab6'
+down_revision = '9d649d6d9022'
 branch_labels = None
 depends_on = None
 
