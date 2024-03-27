@@ -1,16 +1,15 @@
 """
 
 Revision ID: 9d649d6d9022
-Revises: 4326b883bc71
+Revises: eaaf44403fc5
 Create Date: 2024-03-13 09:04:09.767275
 
 """
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision = '9d649d6d9022'
-down_revision = '4326b883bc71'
+down_revision = 'eaaf44403fc5'
 branch_labels = None
 depends_on = None
 

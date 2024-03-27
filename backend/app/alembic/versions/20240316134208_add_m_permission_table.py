@@ -5,13 +5,13 @@ Revises: 4326b883bc71
 Create Date: 2024-03-16 13:42:08.646858
 
 """
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'b55048c008da'
-down_revision = 'c7d5e0633ab6'
+down_revision = '4326b883bc71'
 branch_labels = None
 depends_on = None
 
