@@ -3,11 +3,12 @@ from typing import Any, Dict, List, Optional, Union
 
 from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
+from app.models import Department, DepartmentUser
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, noload
 
 
 class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
@@ -56,9 +57,22 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[User]:
         return (
             db.query(User)
+            .options(joinedload(User.role).joinedload("permissions"))
             .filter(User.uuid == uuid)
             .filter(User.deleted_at.is_(None))
             .first()
+        )
+
+    def get_active_user_by_department_id(self, db: Session, *, company_id: str, department_id: str) -> List[User]:
+        return (
+            db.query(User)
+            # デフォルトの joinedload を無効化
+            .options(noload(User.departments))
+            .join(DepartmentUser, and_(DepartmentUser.department_id == department_id, User.uuid == DepartmentUser.user_id))
+            .join(Department, Department.uuid == DepartmentUser.department_id)
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .all()
         )
 
     def create(self, db: Session, *, obj_in: UserCreate) -> User:
@@ -72,7 +86,8 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             company_id=obj_in.company_id,
             deleted_at=obj_in.deleted_at,
             role_id=obj_in.role_id,
-            department=obj_in.department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=obj_in.position,
             phone=obj_in.phone,
             is_active=obj_in.is_active,
@@ -111,6 +126,14 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         user = db.query(User).filter(User.uuid == db_obj.uuid).first()
 
         user.hashed_password = get_password_hash(obj_in.password)
+        db.flush()
+
+        return user
+
+    def update_role(self, db: Session, *, db_obj: User, role_id: int) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.role_id = role_id
         db.flush()
 
         return user

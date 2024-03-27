@@ -1,20 +1,17 @@
 import pytest
-from sqlalchemy.orm import Session
-
 from app import crud
 from app.constant.enum import RoleId
 from app.core.security import verify_password
 from app.schemas.user import UserCreate, UserUpdatePassword
-from app.tests.constant.seed import (
-    customer_company_second_user_uuid,
-    customer_company_user_department,
-    customer_company_user_first_name,
-    customer_company_user_last_name,
-    customer_company_user_middle_name,
-    customer_company_user_phone,
-    customer_company_user_position,
-)
+from app.tests.constant.seed import (customer_company_second_user_uuid,
+                                     customer_company_user_department,
+                                     customer_company_user_first_name,
+                                     customer_company_user_last_name,
+                                     customer_company_user_middle_name,
+                                     customer_company_user_phone,
+                                     customer_company_user_position)
 from app.tests.utils.utils import random_email, random_lower_string
+from sqlalchemy.orm import Session
 
 
 def test_create_user(
@@ -30,7 +27,7 @@ def test_create_user(
         company_id=create_company.uuid,
         email=email,
         password=password,
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
@@ -43,7 +40,8 @@ def test_create_user(
     assert user.first_name == customer_company_user_first_name
     assert user.last_name == customer_company_user_last_name
     assert user.middle_name == customer_company_user_middle_name
-    assert user.department == customer_company_user_department
+    #正規化のため、departmentのassertionは削除
+    #assert user.department == customer_company_user_department
     assert user.position == customer_company_user_position
     assert user.phone == customer_company_user_phone
 
@@ -61,7 +59,7 @@ def test_authenticate_user(
         company_id=create_company.uuid,
         email=email,
         password=password,
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,

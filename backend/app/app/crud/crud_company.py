@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
@@ -40,6 +40,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_company_users(self, db: Session, *, company_id: str) -> List[User]:
         return (
             db.query(User)
+            .options(joinedload(User.role).joinedload("permissions"))
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
             .all()
@@ -103,9 +104,6 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
         db_obj_company.users = [db_obj_user]
         db.add(db_obj_company)
-
-        # なぜかエンティティを指定しないと、データが消失するので、usersを追加
-        db_obj_company.users
         db.flush()
 
         return db_obj_company

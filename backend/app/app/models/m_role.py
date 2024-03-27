@@ -11,6 +11,6 @@ class MRole(BaseModel):
         return "m_role"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    deleted_at = Column(DateTime, default=None, nullable=True)
     name = Column(String, index=True)
     users = relationship("User")
+    permissions = relationship("MPermission", secondary="role_permission", back_populates="roles", lazy="noload")

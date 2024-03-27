@@ -2,14 +2,19 @@ from datetime import date, datetime
 from typing import List, Optional
 
 from app.schemas import DepartmentResponse
+from app.schemas.base import BaseSchema
 from app.schemas.sds_product import (SdsProductBase, SdsProductCreate,
                                      SdsProductResponse, SdsProductUpdate)
 from app.schemas.sds_section8 import (SdsSection8Base, SdsSection8Create,
                                       SdsSection8Response, SdsSection8Update)
 from app.schemas.sds_section14 import (SdsSection14Base, SdsSection14Create,
-                                       SdsSection14Response, SdsSection14Update)
-from app.schemas.sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeResponse, SdsTypeUpdate
-from app.schemas.base import BaseSchema
+                                       SdsSection14Response,
+                                       SdsSection14Update)
+from app.schemas.sds_type import (SdsTypeBase, SdsTypeCreate, SdsTypeResponse,
+                                  SdsTypeUpdate)
+from pydantic import Field
+
+from .tag import TagBase, TagWithSds
 
 
 # Shared properties
@@ -26,6 +31,8 @@ class SdsBase(BaseSchema):
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
+    tag_ids: Optional[List[int]] = Field(default=[], description="List of tag IDs associated with the SDS")
+
 
 
 # Shared properties
@@ -35,7 +42,6 @@ class SdsResponse(SdsBase):
     company_id: str
     timestamp: int
     created_by: Optional[str]
-    created_department: Optional[str]
     replaced_name: str
     sds_products: List[SdsProductResponse]
     sds_section8_list: List[SdsSection8Response]
@@ -44,6 +50,10 @@ class SdsResponse(SdsBase):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
+    tags: List[TagBase] = Field(default=[], description="Tags associated with the SDS")
+
+    class Config:
+        orm_mode = True
 
 
 # Properties to receive via API on creation
@@ -57,7 +67,6 @@ class SdsCreateFromAI(BaseSchema):
 class SdsCreate(SdsBase):
     uuid: str
     created_by: str
-    created_department: str
     replaced_name: str
     company_id: str
     timestamp: int
@@ -101,6 +110,8 @@ class SdsFile(BaseSchema):
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
 
+class SdsFileWithTag(SdsFile):
+    tags: Optional[List[TagWithSds]]
 
 class SdsReanalysis(BaseSchema):
     comment: str
@@ -142,8 +153,6 @@ class SdsForUser(BaseSchema):
     replaced_name: str
     timestamp: int
     company_id: str
-    # TODO: 正規化後に削除
-    created_department: Optional[str] = None
     departments: List[DepartmentResponse]
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
