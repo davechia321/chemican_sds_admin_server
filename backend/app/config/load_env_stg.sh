@@ -33,8 +33,6 @@ if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
 fi
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET")
 
-export SENTRY_DSN=$(gcloud secrets versions access latest --secret="STG_SENTRY_DSN")
-
 export SENDGRID_API_KEY=$(gcloud secrets versions access latest --secret="TEST_SENDGRID_API_KEY")
 
 export STRIPE_WEBHOOK_SECRET_KEY=$(gcloud secrets versions access latest --secret="STG_STRIPE_WEBHOOK_SECRET_KEY")
