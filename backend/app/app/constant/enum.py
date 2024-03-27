@@ -106,32 +106,6 @@ class PlanId(IntEnum):
             return "エンタープライズプラン"
         return ""
 
-    def to_quotation(self) -> str:
-        if self is self.FREE:
-            return ""
-        if self is self.TRIAL_100:
-            return ""
-        if self is self.TRIAL_300:
-            return ""
-        if self is self.TRIAL_500:
-            return ""
-        elif self is self.STARTER:
-            return settings.QUOTATION_STARTER
-        elif self is self.STARTER_2500:
-            return settings.QUOTATION_STARTER
-        elif self is self.GROWTH:
-            return settings.QUOTATION_GROWTH
-        elif self is self.GROWTH_5000:
-            return settings.QUOTATION_GROWTH
-        elif self is self.GROWTH_7500:
-            return settings.QUOTATION_GROWTH
-        elif self is self.BUSINESS:
-            return settings.QUOTATION_BUSINESS
-        elif self is self.ENTERPRISE:
-            return settings.QUOTATION_ENTERPRISE
-        else:
-            return ""
-
 
 class StatusId(IntEnum):
     DEFAULT = 0

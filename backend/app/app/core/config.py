@@ -128,11 +128,6 @@ class Settings(BaseSettings):
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
 
-    QUOTATION_STARTER: str
-    QUOTATION_BUSINESS: str
-    QUOTATION_GROWTH: str
-    QUOTATION_ENTERPRISE: str
-
     BOT_USER_UUID: str
 
     class Config:
