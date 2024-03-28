@@ -64,9 +64,6 @@ class Sds(BaseModel):
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="sds", uselist=True, lazy="noload",
     )
-    assistant_log_section8_list = relationship(
-        "AssistantLogSection8", back_populates="sds", uselist=True, lazy="noload",
-    )
     sds_products = relationship(
         "SdsProduct",
         back_populates="sds",
