@@ -1291,7 +1291,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cannot_analysis))
             .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.assistant_log_section8_list))
             .first()
         )
 
