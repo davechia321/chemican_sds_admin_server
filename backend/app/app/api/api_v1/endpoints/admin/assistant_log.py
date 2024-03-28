@@ -109,11 +109,11 @@ def update_admin_sds_assistant_log_end(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        prev_assitant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)  # noqa E501
-        if prev_assitant_log is None:
+        prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)  # noqa E501
+        if prev_assistant_log is None:
             return JSONResponse(content="Bad Request", status_code=400)
 
-        sds = crud.sds.get_sds(db=db, uuid=prev_assitant_log.sds_id)
+        sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log.sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id >= StatusId.SECOND_CHECK_PROCESSING:
@@ -121,22 +121,22 @@ def update_admin_sds_assistant_log_end(
                 content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400  # noqa E501
             )
 
-        prev_assitant_log_list = crud.assistant_log.get_by_sds_id(db=db, sds_id=prev_assitant_log.sds_id)  # noqa E501
+        prev_assistant_log_list = crud.assistant_log.get_by_sds_id(db=db, sds_id=prev_assistant_log.sds_id)  # noqa E501
 
-        for prev_assistant_log in prev_assitant_log_list:
+        for prev_assistant_log in prev_assistant_log_list:
             obj_in_assistant_log = AssistantLogUpdate(
-                id=assistant_log_id,
+                id=prev_assistant_log.id,
                 started_at=prev_assistant_log.started_at,
                 ended_at=datetime.now(),
                 deleted_at=None,
             )
             assistant_log = crud.assistant_log.update(
-                db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
+                db=db, id=prev_assistant_log.id, obj_in=obj_in_assistant_log
             )
 
         crud.sds.update_sds_status_id(
             db=db,
-            sds_id=prev_assitant_log.sds_id,
+            sds_id=prev_assistant_log.sds_id,
             obj_in=SdsUpdateStatusId(
                 status_id=StatusId.FIRST_CHECK_DONE),  # type: ignore
         )
@@ -145,13 +145,13 @@ def update_admin_sds_assistant_log_end(
         if current_user.role_id >= RoleId.SUPERVISOR:
             crud.sds.update_sds_status_id(
                 db=db,
-                sds_id=prev_assitant_log.sds_id,
+                sds_id=prev_assistant_log.sds_id,
                 obj_in=SdsUpdateStatusId(
                     status_id=StatusId.SECOND_CHECK_DONE),  # type: ignore
             )
 
             obj_in_assistant_cross_check_log = AssistantLogCrossCheckCreate(
-                sds_id=prev_assitant_log.sds_id,
+                sds_id=prev_assistant_log.sds_id,
                 user_id=current_user.uuid,
                 started_at=datetime.now(),
                 ended_at=datetime.now()
