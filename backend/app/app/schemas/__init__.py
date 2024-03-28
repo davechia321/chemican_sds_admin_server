@@ -91,7 +91,6 @@ from .sds_section_updated_by_ai import (SdsSectionUpdatedByAiCreate,
                                         SdsSectionUpdatedByAiUpdate)
 from .sds_tag import SdsTagBase, SdsTagRequest
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
-from .stripe import Stripe, StripeCreate  # noqa
 from .tag import Tag, TagCreate, TagNameUpdate, TagUpdate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
