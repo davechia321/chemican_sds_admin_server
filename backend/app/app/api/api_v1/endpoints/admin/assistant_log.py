@@ -125,13 +125,13 @@ def update_admin_sds_assistant_log_end(
 
         for prev_assistant_log in prev_assitant_log_list:
             obj_in_assistant_log = AssistantLogUpdate(
-                id=assistant_log_id,
+                id=prev_assistant_log.id,
                 started_at=prev_assistant_log.started_at,
                 ended_at=datetime.now(),
                 deleted_at=None,
             )
             assistant_log = crud.assistant_log.update(
-                db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
+                db=db, id=prev_assistant_log.id, obj_in=obj_in_assistant_log
             )
 
         crud.sds.update_sds_status_id(
