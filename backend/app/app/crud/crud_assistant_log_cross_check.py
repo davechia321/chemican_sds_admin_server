@@ -48,7 +48,6 @@ class CRUDAssistantLogCrossCheck(
             .join(User, User.uuid == AssistantLogCrossCheck.user_id)
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section9_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section14))
             .options(joinedload(AssistantLogCrossCheck.user))
             .filter(AssistantLogCrossCheck.user_id == user_id)
@@ -91,7 +90,6 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.assistant_logs))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section9_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section14))
             .filter(AssistantLogCrossCheck.user_id == user_id)
             .filter(AssistantLogCrossCheck.deleted_at.is_(None))  # noqa
