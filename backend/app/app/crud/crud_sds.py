@@ -171,64 +171,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         sds = query.first()
 
-        sds.sds_products.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-        sds.sds_section8_list.sort(
-            key=lambda x: x.id, reverse=is_order_by_desc)
-        for product in sds.sds_products:
-            product.sds_section1_importers.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section1_manufacturers.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section2_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc
-            )
-            for section2 in product.sds_section2_list:
-                section2.sds_section2_hazard_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section3.material_list.sort(
-                key=lambda x: x.material_name, reverse=is_order_by_desc)
-            for material in product.sds_section3.material_list:
-                material.cas_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_acgih_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for acgih in product.sds_section8_acgih_list:
-                acgih.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in acgih.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_jsoh_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for jsoh in product.sds_section8_jsoh_list:
-                jsoh.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in jsoh.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_dnel_dmel_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for dnel_dmel in product.sds_section8_dnel_dmel_list:
-                dnel_dmel.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in dnel_dmel.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_flash_point_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_boiling_point_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section15_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for section15 in product.sds_section15_list:
-                section15.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in section15.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-
         return sds
 
     def get_uuid_by_keywords(

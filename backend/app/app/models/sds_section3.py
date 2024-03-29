@@ -111,4 +111,5 @@ class SdsSection3(BaseModel):
     material_list = relationship(
         "SdsSection3Material", back_populates="sds_section3", uselist=True, lazy="joined",
         primaryjoin="and_(SdsSection3.id==SdsSection3Material.sds_section3_id, SdsSection3Material.deleted_at.is_(None))",  # noqa: E501
+        order_by='SdsSection3Material.id.asc()'
     )

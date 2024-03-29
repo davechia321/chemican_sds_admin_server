@@ -73,6 +73,7 @@ class Sds(BaseModel):
         uselist=True,
         lazy="noload",
         primaryjoin="and_(Sds.uuid==SdsProduct.sds_id, SdsProduct.deleted_at.is_(None))",
+        order_by='SdsProduct.id.asc()'
     )
     sds_section1_manufacturers = relationship(
         "SdsSection1Manufacturer",
