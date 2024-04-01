@@ -102,7 +102,6 @@ class SdsSection9(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section9_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section9_list", lazy="noload"
     )

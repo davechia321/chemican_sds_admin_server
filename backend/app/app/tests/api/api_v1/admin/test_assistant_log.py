@@ -48,6 +48,7 @@ def test_get_assistant_logs(
         renewed_at=None,
         subscribed_at=None,
     )
+
     crud.company.create(db, obj_in=company_in)  # noqa: F841
     admin_email = random_email()
     admin_uuid = str(uuid.uuid4())
