@@ -3,7 +3,7 @@ name: Bug report
 about: バグレポートのissueテンプレート
 title: ''
 labels: bug
-assignees: kazk1210
+assignees: kerion546
 
 ---
 

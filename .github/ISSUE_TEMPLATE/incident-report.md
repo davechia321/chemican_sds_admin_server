@@ -3,7 +3,7 @@ name: Incident Report
 about: 緊急対応を要する障害が発生した場合に使うissueテンプレート
 title: "[2023-03-15] 障害対応報告"
 labels: bug
-assignees: kazk1210
+assignees: kerion546
 
 ---
 
