@@ -21,7 +21,6 @@ from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment
-from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
 from app.models.department import Department
 from app.models.department_user import DepartmentUser
@@ -51,6 +50,8 @@ from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
                                       SdsSection15Material)
 from app.models.sds_type import SdsType
 from app.models.sds_section_updated_by_ai import SdsSectionUpdatedByAi
+from app.models.sds_tag import SdsTag
+from app.models.tag import Tag
 from app.models.user import User
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.models.whitelist_ip import WhitelistIp
@@ -4706,10 +4707,6 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
-
-    session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
 
@@ -4843,6 +4840,14 @@ def teardown_before_test():
 
     session = SessionLocal()
     session.query(SdsDepartment).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsTag).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Tag).delete()
     session.commit()
 
     session = SessionLocal()
@@ -4892,9 +4897,7 @@ def teardown():
     session = SessionLocal()
     session.query(AssistantLogCrossCheckComment).delete()
     session.commit()
-    session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
+
     session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
@@ -5025,6 +5028,14 @@ def teardown():
 
     session = SessionLocal()
     session.query(SdsDepartment).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsTag).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Tag).delete()
     session.commit()
 
     session = SessionLocal()
@@ -7098,3 +7109,29 @@ def create_departments():
 
     session.commit()
     return res
+
+
+@pytest.fixture(scope="function")
+def create_company_tags():
+    session = SessionLocal()
+
+    tags = []
+    for i in range(10):
+        tag_in = schemas.TagCreate(
+            company_id=customer_company_uuid,
+            name=str(i),
+        )
+        tag = crud.tag.create(session, obj_in=tag_in)
+        tags.append(copy.deepcopy(tag))
+    obj_in = [
+        schemas.sds_tag.SdsTagBase(
+            company_id=customer_company_uuid,
+            sds_id=customer_company_sds_uuid,
+            tag_id=tag.id,
+        )
+        for tag in tags
+    ]
+    crud.sdsTag.update_tags(session, company_id=customer_company_uuid, sds_id=customer_company_sds_uuid, obj_in=obj_in)
+
+    session.commit()
+    return tags

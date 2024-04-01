@@ -13,3 +13,5 @@ class Tag(BaseModel):
     deleted_at = Column(DateTime, default=None, nullable=True)
     name = Column(String, index=True)
     company_id = Column(String, ForeignKey("company.uuid"))
+
+    sds = relationship('Sds', secondary='sds_tag', back_populates='tags')

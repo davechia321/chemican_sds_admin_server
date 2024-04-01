@@ -64,9 +64,6 @@ class Sds(BaseModel):
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="sds", uselist=True, lazy="noload",
     )
-    assistant_log_section8_list = relationship(
-        "AssistantLogSection8", back_populates="sds", uselist=True, lazy="noload",
-    )
     sds_products = relationship(
         "SdsProduct",
         back_populates="sds",
@@ -94,3 +91,5 @@ class Sds(BaseModel):
     dynamic_list_result = relationship(
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
+    tags = relationship('Tag', secondary='sds_tag', back_populates='sds')
+
