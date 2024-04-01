@@ -55,6 +55,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
+                 .options(joinedload(Sds.tags))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
 
         if has_assistant_log is True:
@@ -299,6 +300,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         revised_at: str = "",
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
         has_product: bool = False,
         has_section1: bool = False,
@@ -319,9 +321,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         is_order_by_desc: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list = set()
+        common_uuid_list_by_keyword = set()
+        common_uuid_list_by_tag = set()
         if keyword_list:
-            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+        if tag_id_list:
+            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
+            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
+
         subquery = (
             db.query(Sds)
             .join(Sds.company)
@@ -336,7 +343,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list))
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        if tag_id_list:
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -378,6 +387,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     .options(joinedload(Sds.created_user))
                     .options(joinedload(Sds.updated_user))
                     .options(joinedload(Sds.departments))
+                    .options(joinedload(Sds.tags))
                     .filter(Sds.uuid.in_(id_list)))
         if has_assistant_log is True:
             getQuery = getQuery.options(
@@ -599,12 +609,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         user_id_list: list[str] = [],
         company_id: str = "",
         keyword_list: List[str] = [],
+        department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
     ) -> int:
         # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list = set()
+        common_uuid_list_by_keyword = set()
+        common_uuid_list_by_tag = set()
         if keyword_list:
-            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+        if tag_id_list:
+            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
+            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
 
         subquery = (
             db.query(Sds)
@@ -620,7 +636,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
 
         if keyword_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list))
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        if tag_id_list:
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
+        if department_id_list:
+            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
         if show_deleted_sds is False:
@@ -636,6 +656,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         keyword_list: List[str] = [],
         department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
