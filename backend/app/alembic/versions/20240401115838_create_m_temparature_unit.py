@@ -1,8 +1,8 @@
 """create_m_temparature_unit
 
 Revision ID: a71ecf07d1ce
-Revises: c7d5e0633ab6
-Create Date: 2024-03-15 11:58:38.155224
+Revises: 886e1dd45f3b
+Create Date: 2024-04-01 11:58:38.155224
 
 """
 from alembic import op
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = 'a71ecf07d1ce'
-down_revision = 'c7d5e0633ab6'
+down_revision = '886e1dd45f3b'
 branch_labels = None
 depends_on = None
 
