@@ -47,6 +47,3 @@ class User(BaseModel):
     assistant_log_assort = relationship(
         "AssistantLogAssort", back_populates="user", uselist=False
     )
-    assistant_log_section8_list = relationship(
-        "AssistantLogSection8", back_populates="user", uselist=True
-    )
