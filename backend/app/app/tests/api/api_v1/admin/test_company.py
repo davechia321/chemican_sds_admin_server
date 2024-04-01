@@ -83,7 +83,6 @@ def test_create_company_with_user_success(
 def test_create_company_with_user_fail_with_manager(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     db: Session,
     teardown,
