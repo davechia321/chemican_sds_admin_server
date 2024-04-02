@@ -116,7 +116,6 @@ def okta_login_approve(
 
 @router.post("/login/okta/approve", response_model=schemas.OktaApprove)
 def okta_access_token(form_data: OktaApprovalForm = Body(...)) -> Any:
-    print("THIS IS FORM DATA XXX => ", form_data)
     try:
         stateToken = form_data.stateToken
         factorId = form_data.factorId
