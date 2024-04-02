@@ -34,7 +34,6 @@ from sqlalchemy.orm import Session
 def test_create_company_with_user_success(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
@@ -84,7 +83,6 @@ def test_create_company_with_user_success(
 def test_create_company_with_user_fail_with_manager(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     db: Session,
     teardown,
@@ -550,7 +548,6 @@ def test_delete_company(
 def test_create_company_with_user_success_without_renewed_at(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
@@ -610,7 +607,6 @@ def test_create_company_with_user_success_without_renewed_at(
 def test_create_company_with_user_success_without_subscribed_at(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,

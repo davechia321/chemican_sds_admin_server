@@ -8,7 +8,6 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
-from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
@@ -206,17 +205,12 @@ def create_company_with_user(
 
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
-        customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
-        )
 
         obj_in_company = CompanyCreate(
             uuid=company_id,
             name=company_name,
             phone="",
-            customer_id=customer["id"],
+            customer_id="",
             next_paid_at=None,
             subscribed_at=subscribed_at,
             renewed_at=renewed_at,
