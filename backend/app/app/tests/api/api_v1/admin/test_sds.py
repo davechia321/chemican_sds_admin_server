@@ -342,7 +342,7 @@ def test_update_sds(
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "flash_point": f"{i}{j}",
-                        "flash_point_unit": f"{i}{j}",
+                        "unit_id": 100,
                         "flash_point_min": j,
                         "flash_point_max": j,
                         "flash_point_inequality_sign": j,
@@ -356,7 +356,7 @@ def test_update_sds(
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "boiling_point": f"{i}{j}",
-                        "boiling_point_unit": f"{i}{j}",
+                        "unit_id": 100,
                         "boiling_point_min": j,
                         "boiling_point_max": j,
                         "boiling_point_inequality_sign": j,
@@ -579,7 +579,7 @@ def test_update_sds(
         product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
             assert flash_point.flash_point == f"{i}{j}"
-            assert flash_point.flash_point_unit == f"{i}{j}"
+            assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
             assert flash_point.flash_point_inequality_sign == j
@@ -590,7 +590,7 @@ def test_update_sds(
             key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.boiling_point == f"{i}{j}"
-            assert boiling_point.boiling_point_unit == f"{i}{j}"
+            assert boiling_point.unit_id == 100
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
             assert boiling_point.boiling_point_inequality_sign == j
@@ -947,7 +947,7 @@ def test_update_sds_by_status_id(
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "flash_point": f"{i}{j}",
-                        "flash_point_unit": f"{i}{j}",
+                        "unit_id": 100,
                         "flash_point_min": j,
                         "flash_point_max": j,
                         "flash_point_inequality_sign": j,
@@ -961,7 +961,7 @@ def test_update_sds_by_status_id(
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "boiling_point": f"{i}{j}",
-                        "boiling_point_unit": f"{i}{j}",
+                        "unit_id": 100,
                         "boiling_point_min": j,
                         "boiling_point_max": j,
                         "boiling_point_inequality_sign": j,
@@ -1184,7 +1184,7 @@ def test_update_sds_by_status_id(
         product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
             assert flash_point.flash_point == f"{i}{j}"
-            assert flash_point.flash_point_unit == f"{i}{j}"
+            assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
             assert flash_point.flash_point_inequality_sign == j
@@ -1195,7 +1195,7 @@ def test_update_sds_by_status_id(
             key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.boiling_point == f"{i}{j}"
-            assert boiling_point.boiling_point_unit == f"{i}{j}"
+            assert boiling_point.unit_id == 100
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
             assert boiling_point.boiling_point_inequality_sign == j

@@ -7,7 +7,7 @@ from app.schemas.base import BaseSchema
 # Shared properties
 class SdsSection9BoilingPointBase(BaseSchema):
     boiling_point: str
-    boiling_point_unit: str
+    unit_id: int
     boiling_point_min: Optional[float]
     boiling_point_max: Optional[float]
     boiling_point_inequality_sign: int
@@ -43,7 +43,7 @@ class SdsSection9BoilingPointUpdate(SdsSection9BoilingPointBase):
 # Shared properties
 class SdsSection9FlashPointBase(BaseSchema):
     flash_point: str
-    flash_point_unit: str
+    unit_id: int
     flash_point_min: Optional[float]
     flash_point_max: Optional[float]
     flash_point_inequality_sign: int
