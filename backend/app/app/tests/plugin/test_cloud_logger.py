@@ -14,6 +14,7 @@ def test_log_in_production():
 
         assert mock_get_logger.call_count > 1  # getLogger が複数回呼ばれていることを確認
     finally:
+        del logger
         settings.ENV = original_env  # テストの後で設定を元に戻す
 
 def test_log_in_non_production():
@@ -27,6 +28,7 @@ def test_log_in_non_production():
 
         mock_print.assert_called_once_with("Test message")
     finally:
+        del logger
         settings.ENV = original_env  # テストの後で設定を元に戻す
 
 def test_log_exception_in_production():
@@ -44,6 +46,7 @@ def test_log_exception_in_production():
         assert mock_error.called
 
     finally:
+        del logger
         settings.ENV = original_env  # テストの後で設定を元に戻す
 
 def test_log_exception_in_non_production():
@@ -61,4 +64,5 @@ def test_log_exception_in_non_production():
         assert mock_error.called or (settings.ENV not in ["production", "staging"])  # 環境設定に応じて logging.error の呼び出しを期待 
 
     finally:
+        del logger
         settings.ENV = original_env  # テストの後で設定を元に戻す
