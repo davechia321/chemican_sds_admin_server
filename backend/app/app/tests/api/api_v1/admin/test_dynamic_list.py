@@ -4,6 +4,7 @@ import uuid
 
 import pytest
 from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import (
     PlanId,
     RoleId,
@@ -75,7 +76,7 @@ def test_post_dynamic_lists_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "name": "test",
@@ -165,7 +166,7 @@ def test_put_dynamic_lists_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "id": create_dynamic_lists.id,
@@ -254,7 +255,7 @@ def test_delete_dynamic_lists_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     r = client.delete(
@@ -328,7 +329,7 @@ def test_get_dynamic_lists_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     r = client.get(

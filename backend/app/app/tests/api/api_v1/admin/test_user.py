@@ -3,6 +3,7 @@ import pytest
 import uuid
 
 from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.tests.utils.utils import random_email
@@ -75,7 +76,7 @@ def test_get_users_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     db.commit()
     r = client.get(
@@ -156,7 +157,7 @@ def test_create_user_by_role_id(
     db.commit()
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
@@ -236,7 +237,7 @@ def test_update_user_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "email": "f-oda+update@good-mgr.com",
@@ -333,7 +334,7 @@ def test_delete_user_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_user.uuid}",  # noqa
