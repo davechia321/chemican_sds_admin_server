@@ -257,6 +257,7 @@ def test_update_user_by_role_id(
     assert r.status_code == expected_status
     if r.status_code == status.HTTP_200_OK:
         user = crud.user.get_by_uuid(db, uuid=create_user.uuid)
+        db.commit()
 
         assert user is not None
         assert user.company_id == data["company_id"]
