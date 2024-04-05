@@ -13,7 +13,6 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
                                StatusId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
-from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -128,36 +127,117 @@ from app.tests.utils.utils import get_superuser_token_headers
 from botocore import stub
 from fastapi.testclient import TestClient
 from jose import jwt
+from pydantic import PostgresDsn
 from sqlalchemy import update
 from sqlalchemy.orm import Session
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 
 @pytest.fixture(scope="function")
-def db() -> Generator:
-    yield SessionLocal()
+def db(mocker, worker_id) -> Generator:
+    # デバッグの際はecho=TrueにするとSQLがLog出力される
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = SessionLocal()
 
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
+    yield session
+
+    session.close()
 
 @pytest.fixture(scope="function")
-def client() -> Generator:
+def client(worker_id) -> Generator:
     with TestClient(app) as c:
         yield c
 
 
 @pytest.fixture(scope="function")
-def superuser_token_headers(client: TestClient) -> Dict[str, str]:
+def superuser_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
     return get_superuser_token_headers(client)
 
 
 @pytest.fixture(scope="function")
-def botuser_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def botuser_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
     return authentication_token_from_email(
-        client=client, email="f-oda+bot@good-mgr.com", db=db
+        client=client, email="f-oda+bot@good-mgr.com", db=session
     )
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
-    user = crud.user.get_by_email(db, email=customer_company_user_email)
+def normal_user_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+    user = crud.user.get_by_email(session, email=customer_company_user_email)
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
@@ -171,49 +251,154 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 
 
 @pytest.fixture(scope="function")
-def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def assistant_user_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
     return authentication_token_from_email(
-        client=client, email=assistant_user_email, db=db
+        client=client, email=assistant_user_email, db=session
     )
 
 
 @pytest.fixture(scope="function")
-def manager_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def manager_user_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
     return authentication_token_from_email(
-        client=client, email=manager_user_email, db=db
+        client=client, email=manager_user_email, db=session
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def supervisor_user_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
     return authentication_token_from_email(
-        client=client, email=supervisor_user_email, db=db
+        client=client, email=supervisor_user_email, db=session
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def supervisor_user2_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
     return authentication_token_from_email(
-        client=client, email=supervisor_user2_email, db=db
+        client=client, email=supervisor_user2_email, db=session
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def assistant_user2_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
     return authentication_token_from_email(
-        client=client, email=assistant_user2_email, db=db
+        client=client, email=assistant_user2_email, db=session
     )
 
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient, db: Session, mocker
 ) -> Dict[str, str]:
     user = crud.user.get_by_email(db, email=other_customer_company_user_email)
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
         delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=db,
     )
 
     return {
@@ -224,8 +409,13 @@ def other_company_user_token_headers(
 
 @pytest.fixture(scope="function")
 def language_detect_api_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient, db: Session, mocker
 ) -> Dict[str, str]:
+    
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=db,
+    )
     access_payload = {
         "token_type": "access_token",
         "project": os.environ["PROJECT_NAME"],
@@ -242,8 +432,22 @@ def language_detect_api_token_headers(
 
 
 @pytest.fixture(scope="function")
-def create_superuser():
-    session = SessionLocal()
+def create_superuser(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -282,8 +486,21 @@ def create_superuser():
 
 
 @pytest.fixture(scope="function")
-def create_expired_unactivated_user():
-    session = SessionLocal()
+def create_expired_unactivated_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -328,8 +545,21 @@ def create_expired_unactivated_user():
 
 
 @pytest.fixture(scope="function")
-def create_halfways_unactivated_user():
-    session = SessionLocal()
+def create_halfways_unactivated_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -374,8 +604,21 @@ def create_halfways_unactivated_user():
 
 
 @pytest.fixture(scope="function")
-def create_recent_unactivated_user():
-    session = SessionLocal()
+def create_recent_unactivated_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -411,8 +654,21 @@ def create_recent_unactivated_user():
 
 
 @pytest.fixture(scope="function")
-def create_admin_company():
-    session = SessionLocal()
+def create_admin_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -431,8 +687,21 @@ def create_admin_company():
 
 
 @pytest.fixture(scope="function")
-def create_admin_user():
-    session = SessionLocal()
+def create_admin_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
         first_name="アドミン太郎",
@@ -454,8 +723,21 @@ def create_admin_user():
 
 
 @pytest.fixture(scope="function")
-def create_bot_user():
-    session = SessionLocal()
+def create_bot_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=bot_user_uuid,
         first_name="ボット",
@@ -477,8 +759,21 @@ def create_bot_user():
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_manager_user():
-    session = SessionLocal()
+def create_deactivated_manager_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
@@ -500,8 +795,21 @@ def create_deactivated_manager_user():
 
 
 @pytest.fixture(scope="function")
-def create_manager_user():
-    session = SessionLocal()
+def create_manager_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
@@ -523,8 +831,21 @@ def create_manager_user():
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_supervisor_user():
-    session = SessionLocal()
+def create_deactivated_supervisor_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
@@ -546,8 +867,21 @@ def create_deactivated_supervisor_user():
 
 
 @pytest.fixture(scope="function")
-def create_supervisor_user():
-    session = SessionLocal()
+def create_supervisor_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
@@ -569,8 +903,21 @@ def create_supervisor_user():
 
 
 @pytest.fixture(scope="function")
-def create_supervisor_user2():
-    session = SessionLocal()
+def create_supervisor_user2(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=supervisor_user2_uuid,
         first_name=supervisor_user2_name,
@@ -592,8 +939,21 @@ def create_supervisor_user2():
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_assistant_user():
-    session = SessionLocal()
+def create_deactivated_assistant_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
@@ -615,8 +975,21 @@ def create_deactivated_assistant_user():
 
 
 @pytest.fixture(scope="function")
-def create_assistant_user():
-    session = SessionLocal()
+def create_assistant_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
@@ -638,8 +1011,21 @@ def create_assistant_user():
 
 
 @pytest.fixture(scope="function")
-def create_assistant_user2():
-    session = SessionLocal()
+def create_assistant_user2(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=assistant_user2_uuid,
         first_name=assistant_user2_name,
@@ -661,8 +1047,21 @@ def create_assistant_user2():
 
 
 @pytest.fixture(scope="function")
-def create_company():
-    session = SessionLocal()
+def create_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -681,8 +1080,21 @@ def create_company():
 
 
 @pytest.fixture(scope="function")
-def create_companies() -> List[Company]:
-    session = SessionLocal()
+def create_companies(worker_id) -> List[Company]:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     res = []
     for i in range(10):
         company_in = schemas.CompanyCreate(
@@ -703,8 +1115,21 @@ def create_companies() -> List[Company]:
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_free_company():
-    session = SessionLocal()
+def create_subscribed_free_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -723,8 +1148,21 @@ def create_subscribed_free_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_100_company():
-    session = SessionLocal()
+def create_subscribed_trial_100_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -745,8 +1183,21 @@ def create_subscribed_trial_100_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_300_company():
-    session = SessionLocal()
+def create_subscribed_trial_300_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -767,8 +1218,21 @@ def create_subscribed_trial_300_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_500_company():
-    session = SessionLocal()
+def create_subscribed_trial_500_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -789,8 +1253,21 @@ def create_subscribed_trial_500_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_starter_company():
-    session = SessionLocal()
+def create_subscribed_starter_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -811,8 +1288,21 @@ def create_subscribed_starter_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_starter_2500_company():
-    session = SessionLocal()
+def create_subscribed_starter_2500_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -833,8 +1323,21 @@ def create_subscribed_starter_2500_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_company():
-    session = SessionLocal()
+def create_subscribed_growth_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -855,8 +1358,21 @@ def create_subscribed_growth_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_5000_company():
-    session = SessionLocal()
+def create_subscribed_growth_5000_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -877,8 +1393,21 @@ def create_subscribed_growth_5000_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_7500_company():
-    session = SessionLocal()
+def create_subscribed_growth_7500_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -899,8 +1428,21 @@ def create_subscribed_growth_7500_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_business_company():
-    session = SessionLocal()
+def create_subscribed_business_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -921,8 +1463,21 @@ def create_subscribed_business_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_enterprise_company():
-    session = SessionLocal()
+def create_subscribed_enterprise_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -943,8 +1498,21 @@ def create_subscribed_enterprise_company():
 
 
 @pytest.fixture(scope="function")
-def create_deleted_company():
-    session = SessionLocal()
+def create_deleted_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -964,8 +1532,21 @@ def create_deleted_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_free_other_company():
-    session = SessionLocal()
+def create_subscribed_free_other_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     company_in = schemas.CompanyCreate(
         name="株式会社別の企業です",
         phone=other_customer_company_phone,
@@ -984,8 +1565,21 @@ def create_subscribed_free_other_company():
 
 
 @pytest.fixture(scope="function")
-def create_deactivate_user():
-    session = SessionLocal()
+def create_deactivate_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1007,8 +1601,21 @@ def create_deactivate_user():
 
 
 @pytest.fixture(scope="function")
-def create_user():
-    session = SessionLocal()
+def create_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1038,8 +1645,21 @@ def create_user():
 
 
 @pytest.fixture(scope="function")
-def create_company_other_user():
-    session = SessionLocal()
+def create_company_other_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=customer_company_other_user_uuid,
         first_name=customer_company_other_user_name,
@@ -1061,8 +1681,21 @@ def create_company_other_user():
 
 
 @pytest.fixture(scope="function")
-def create_other_company_user():
-    session = SessionLocal()
+def create_other_company_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=other_customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1084,8 +1717,21 @@ def create_other_company_user():
 
 
 @pytest.fixture(scope="function")
-def create_deleted_user():
-    session = SessionLocal()
+def create_deleted_user(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1107,8 +1753,21 @@ def create_deleted_user():
 
 
 @pytest.fixture(scope="function")
-def create_whitelist_ip():
-    session = SessionLocal()
+def create_whitelist_ip(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     whitelist_ip_in = schemas.WhitelistIpCreate(
         company_id=customer_company_uuid,
         ip_address="127.0.0.1",
@@ -1123,8 +1782,21 @@ def create_whitelist_ip():
 
 
 @pytest.fixture(scope="function")
-def create_sds_completed() -> Sds:
-    session = SessionLocal()
+def create_sds_completed(worker_id) -> Sds:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1374,8 +2046,21 @@ def create_sds_completed() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_processed() -> Sds:
-    session = SessionLocal()
+def create_sds_processed(worker_id) -> Sds:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1642,8 +2327,21 @@ def create_sds_processed() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_processing() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_processing(worker_id) -> Sds:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1890,8 +2588,21 @@ def create_sds_second_check_processing() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sdses_assort_done():
-    session = SessionLocal()
+def create_sdses_assort_done(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
 
     sds_in_list = [
         schemas.sds.SdsCreate(
@@ -2160,8 +2871,21 @@ def create_sdses_assort_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_assort() -> Sds:
-    session = SessionLocal()
+def create_sds_assort(worker_id) -> Sds:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2468,8 +3192,21 @@ def create_sds_assort() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_processing_nodata():
-    session = SessionLocal()
+def create_sds_first_check_processing_nodata(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2526,8 +3263,21 @@ def create_sds_first_check_processing_nodata():
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_processing():
-    session = SessionLocal()
+def create_sds_first_check_processing(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2796,8 +3546,21 @@ def create_sds_first_check_processing():
 
 
 @pytest.fixture(scope="function")
-def create_sds_before_assort():
-    session = SessionLocal()
+def create_sds_before_assort(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2852,8 +3615,21 @@ def create_sds_before_assort():
 
 
 @pytest.fixture(scope="function")
-def create_sds_product_from_ai():
-    session = SessionLocal()
+def create_sds_product_from_ai(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2962,8 +3738,21 @@ def create_sds_product_from_ai():
 
 
 @pytest.fixture(scope="function")
-def create_sds_before_assort_with_product():
-    session = SessionLocal()
+def create_sds_before_assort_with_product(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3064,8 +3853,21 @@ def create_sds_before_assort_with_product():
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_done():
-    session = SessionLocal()
+def create_sds_first_check_done(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3334,8 +4136,21 @@ def create_sds_first_check_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_done() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_done(worker_id) -> Sds:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3639,8 +4454,21 @@ def create_sds_second_check_done() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_done2() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_done2(worker_id) -> Sds:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3944,8 +4772,21 @@ def create_sds_second_check_done2() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_processed():
-    session = SessionLocal()
+def create_sds_analisys_processed(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -4212,8 +5053,21 @@ def create_sds_analisys_processed():
 
 
 @pytest.fixture(scope="function")
-def create_sds_uploading():
-    session = SessionLocal()
+def create_sds_uploading(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -4275,8 +5129,21 @@ def create_sds_uploading():
 
 
 @pytest.fixture(scope="function")
-def create_other_company_sds_assort_done():
-    session = SessionLocal()
+def create_other_company_sds_assort_done(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=other_customer_company_sds_uuid,
@@ -4542,8 +5409,21 @@ def create_other_company_sds_assort_done():
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log(worker_id) -> AssistantLog:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=assistant_user_uuid,
@@ -4560,8 +5440,21 @@ def create_assistant_log() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_supervisor() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_supervisor(worker_id) -> AssistantLog:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4578,8 +5471,21 @@ def create_assistant_log_with_supervisor() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_manager() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_manager(worker_id) -> AssistantLog:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=manager_user_uuid,
@@ -4596,8 +5502,21 @@ def create_assistant_log_with_manager() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_admin() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_admin(worker_id) -> AssistantLog:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=super_user_uuid,
@@ -4614,8 +5533,21 @@ def create_assistant_log_with_admin() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
-    session = SessionLocal()
+def create_assistant_log_cross_check_admin(worker_id) -> AssistantLogCrossCheck:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=super_user_uuid,
@@ -4631,8 +5563,21 @@ def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
-    session = SessionLocal()
+def create_assistant_log_cross_check(worker_id) -> AssistantLogCrossCheck:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4648,8 +5593,21 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:  # noqa E501
-    session = SessionLocal()
+def create_assistant_log_cross_check_comment(worker_id) -> AssistantLogCrossCheckComment:  # noqa E501
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4676,8 +5634,21 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_assort() -> AssistantLogAssort:
-    session = SessionLocal()
+def create_assistant_log_assort(worker_id) -> AssistantLogAssort:
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(  # noqa E501
         id=None,
         user_id=assistant_user_uuid,
@@ -4693,184 +5664,110 @@ def create_assistant_log_assort() -> AssistantLogAssort:
 
 
 @pytest.fixture(scope="function")
-def teardown_before_test():
-    session = SessionLocal()
+def teardown_before_test(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+
     session.query(UserReanalysisComment).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(DynamicListResult).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(DynamicList).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLogAssort).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLogCannotAnalysis).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLogCrossCheckComment).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLogCrossCheck).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLog).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSectionUpdatedByAi).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsType).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection15Cas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection15Material).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection15).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection14).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection9BoilingPoint).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection9FlashPoint).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection9).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8ACGIHCas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8ACGIHMaterial).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8ACGIH).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8DNELDMELCas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8DNELDMELMaterial).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8DNELDMEL).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8JSOHCas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8JSOHMaterial).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8JSOH).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection3Cas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection3Material).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection3).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection2Hazard).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection2).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection2Label).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection1Importer).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection1Manufacturer).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsProduct).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsDepartment).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsTag).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Tag).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Sds).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(DepartmentUser).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Department).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(User).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(WhitelistIp).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Company).delete()
 
     session.commit()
@@ -4880,185 +5777,112 @@ def teardown_before_test():
 
 
 @pytest.fixture(scope="function")
-def teardown():
+def teardown(worker_id):
+    print(worker_id)
     yield
-    session = SessionLocal()
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
+    
     session.query(UserReanalysisComment).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(DynamicListResult).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(DynamicList).delete()
-    session.commit()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheckComment).delete()
-    session.commit()
-
-    session = SessionLocal()
     session.query(AssistantLogAssort).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLogCannotAnalysis).delete()
-    session.commit()
 
-    session = SessionLocal()
+    session.query(AssistantLogCrossCheckComment).delete()
+
     session.query(AssistantLogCrossCheck).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(AssistantLog).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSectionUpdatedByAi).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsType).delete()
-    session.commit()
 
-    session = SessionLocal()
-    session.query(SdsSection1Importer).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection1Manufacturer).delete()
-    session.commit()
-
-    session = SessionLocal()
     session.query(SdsSection15Cas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection15Material).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection15).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection14).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection9BoilingPoint).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection9FlashPoint).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection9).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8ACGIHCas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8ACGIHMaterial).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8ACGIH).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8DNELDMELCas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8DNELDMELMaterial).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8DNELDMEL).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8JSOHCas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8JSOHMaterial).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection8JSOH).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection3Cas).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection3Material).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection3).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection2Hazard).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection2).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsSection2Label).delete()
-    session.commit()
 
-    session = SessionLocal()
+    session.query(SdsSection1Importer).delete()
+
+    session.query(SdsSection1Manufacturer).delete()
+
     session.query(SdsProduct).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsDepartment).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(SdsTag).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Tag).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Sds).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(DepartmentUser).delete()
-    session.commit()
 
-    session = SessionLocal()
     session.query(Department).delete()
-    session.commit()
 
-    session = SessionLocal()
-    session.query(WhitelistIp).delete()
-    session.commit()
-
-    session = SessionLocal()
     session.query(User).delete()
-    session.commit()
 
-    session = SessionLocal()
+    session.query(WhitelistIp).delete()
+
     session.query(Company).delete()
 
     session.commit()
@@ -5318,8 +6142,21 @@ def mock_send_email(mocker):
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_lists():
-    session = SessionLocal()
+def create_dynamic_lists(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -5334,8 +6171,21 @@ def create_dynamic_lists():
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_lists_with_admin_company():
-    session = SessionLocal()
+def create_dynamic_lists_with_admin_company(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -5350,8 +6200,21 @@ def create_dynamic_lists_with_admin_company():
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_list_results():
-    session = SessionLocal()
+def create_dynamic_list_results(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -5374,8 +6237,21 @@ def create_dynamic_list_results():
 
 
 @pytest.fixture(scope="function")
-def create_admin_departments():
-    session = SessionLocal()
+def create_admin_departments(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     res = []
     department1_in = schemas.DepartmentCreate(
         name="第一テスト部",
@@ -5396,8 +6272,21 @@ def create_admin_departments():
 
 
 @pytest.fixture(scope="function")
-def create_departments():
-    session = SessionLocal()
+def create_departments(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
     res = []
     department1_in = schemas.DepartmentCreate(
         name="第一テスト部",
@@ -5418,8 +6307,21 @@ def create_departments():
 
 
 @pytest.fixture(scope="function")
-def create_company_tags():
-    session = SessionLocal()
+def create_company_tags(worker_id):
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    session_maker = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = session_maker()
 
     tags = []
     for i in range(10):
