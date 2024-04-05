@@ -19,4 +19,4 @@ set -e
 set -x
 
 # pytest実行
-poetry run pytest -s --cov=app --cov-report=term-missing app/tests "${@}"
+poetry run pytest -n 4 -s --cov=app --cov-report=term-missing app/tests "${@}"
