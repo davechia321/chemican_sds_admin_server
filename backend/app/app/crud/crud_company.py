@@ -6,13 +6,20 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
 from app.models.company import Company
+from app.models.company_plan_schedule import CompanyPlanSchedule
 from app.models.user import User
-from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.company import CompanyCreate, CompanySummaryResponse, CompanyUpdate
 from app.schemas.user import UserCreate
 
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
-    def get_all(self, db: Session, *, skip: int = 0, limit: int = 15,) -> List[Company]:
+    def get_all(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 15,
+    ) -> List[Company]:
         return (
             db.query(Company)
             .filter(Company.deleted_at.is_(None))
@@ -22,12 +29,38 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .all()
         )
 
-    def count(self, db: Session) -> int:
-        return (
-            db.query(Company)
+    def get_company_summaries(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 15,
+    ) -> List[CompanySummaryResponse]:
+        result = (
+            db.query(
+                Company.uuid,
+                Company.name,
+                Company.plan_id,
+                Company.subscribed_at,
+                Company.renewed_at,
+                Company.created_at,
+                CompanyPlanSchedule.scheduled_at,
+            )
+            .join(
+                CompanyPlanSchedule,
+                CompanyPlanSchedule.company_id == Company.uuid,
+                isouter=True,
+            )
             .filter(Company.deleted_at.is_(None))
-            .count()
+            .order_by(Company.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
         )
+        return result
+
+    def count(self, db: Session) -> int:
+        return db.query(Company).filter(Company.deleted_at.is_(None)).count()
 
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return (
@@ -47,7 +80,10 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
 
     def get_by_customer_id(
-        self, db: Session, *, customer_id: str,
+        self,
+        db: Session,
+        *,
+        customer_id: str,
     ) -> Optional[Company]:
         return (
             db.query(Company)
@@ -109,7 +145,11 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return db_obj_company
 
     def update(
-        self, db: Session, *, db_obj: Company, obj_in: CompanyUpdate,
+        self,
+        db: Session,
+        *,
+        db_obj: Company,
+        obj_in: CompanyUpdate,
     ) -> Company:
         company = (
             db.query(Company)
@@ -135,9 +175,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         return company
 
-    def delete(
-        self, db: Session, *, uuid: str, deleted_at: datetime
-    ) -> Company:
+    def delete(self, db: Session, *, uuid: str, deleted_at: datetime) -> Company:
         company = (
             db.query(Company)
             .filter(Company.uuid == uuid)

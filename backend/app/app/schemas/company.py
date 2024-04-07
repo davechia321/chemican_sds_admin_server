@@ -36,6 +36,17 @@ class CompanyResponse(BaseSchema):
     users: Optional[List[UserResponse]] = None
 
 
+
+class CompanySummaryResponse(BaseSchema):
+    uuid: str
+    name: str
+    plan_id: int
+    subscribed_at: Optional[datetime]
+    renewed_at: Optional[datetime]
+    created_at: Optional[datetime]
+    scheduled_at: Optional[datetime] = None
+
+
 # Properties to receive via API on creation
 class CompanyCreate(CompanyBase):
     name: Optional[str] = ""

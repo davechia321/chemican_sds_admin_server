@@ -72,6 +72,37 @@ def get_companies(
             content="Bad Request",
         )
 
+# 企業一覧ページで利用する企業情報
+@router.get("/summaries", response_model=List[schemas.company.CompanySummaryResponse])
+def get_company_summaries(
+    *,
+    db: Session = Depends(deps.get_db),
+    limit: Optional[int] = Query(None),
+    page: Optional[int] = Query(None),
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        if limit is None:
+            limit = 50
+        if page is None:
+            page = 0
+
+        companies = crud.company.get_company_summaries(
+            db=db,
+            skip=page * limit,
+            limit=limit,
+        )
+
+        return JSONResponse(content=jsonable_encoder(companies))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
 
 @router.get("/count", response_model=CountCompanies)
 def count_companies(
