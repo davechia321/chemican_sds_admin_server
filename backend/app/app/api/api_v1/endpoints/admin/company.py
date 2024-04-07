@@ -14,6 +14,7 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.company_plan_schedule import CompanyPlanScheduleCreate
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
@@ -72,6 +73,7 @@ def get_companies(
             content="Bad Request",
         )
 
+
 # 企業一覧ページで利用する企業情報
 @router.get("/summaries", response_model=List[schemas.company.CompanySummaryResponse])
 def get_company_summaries(
@@ -79,7 +81,7 @@ def get_company_summaries(
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
     page: Optional[int] = Query(None),
-    current_user: User = Depends(deps.is_assistant_and_more),
+    _: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
         if limit is None:
@@ -113,9 +115,13 @@ def count_companies(
     try:
         result = crud.company.count(db=db)
 
-        return JSONResponse(content=jsonable_encoder({
-            "total": result,
-        }))
+        return JSONResponse(
+            content=jsonable_encoder(
+                {
+                    "total": result,
+                }
+            )
+        )
 
     except Exception as e:
         db.rollback()
@@ -231,7 +237,9 @@ def create_company_with_user(
         user = crud.user.get_by_email(db, email=email)
         if user:
             return JSONResponse(
-                content={"data": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"},
+                content={
+                    "data": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"
+                },
                 status_code=400,
             )
 
@@ -315,7 +323,11 @@ def update_company(
     plan_id: int = Body(...),
     subscribed_at: Optional[datetime] = Body(default=None),
     renewed_at: Optional[datetime] = Body(default=None),
-    current_user: User = Depends(deps.is_admin),
+    scheduled_at: Optional[datetime] = Body(default=None),
+    migrate_sds: Optional[bool] = Body(default=False),
+    migrate_user: Optional[bool] = Body(default=False),
+    convert_company_uuids: Optional[str] = Body(default=None),
+    _: User = Depends(deps.is_admin),
 ) -> Any:
     try:
         prev_company = crud.company.get(
@@ -339,6 +351,27 @@ def update_company(
             plan_id=plan_id,
             subscription_id="",
         )
+        if scheduled_at is not None:
+            schedule = CompanyPlanScheduleCreate(
+                company_id=company_id,
+                next_plan_id=plan_id,
+                scheduled_at=scheduled_at,
+                migrate_sds=migrate_sds,
+                migrate_user=migrate_user,
+                convert_company_uuids=convert_company_uuids,
+            )
+            obj_in = CompanyUpdate(
+                uuid=company_id,
+                name=name,
+                phone="",
+                customer_id="",
+                next_paid_at=None,
+                subscribed_at=subscribed_at,
+                renewed_at=renewed_at,
+                plan_id=prev_company.plan_id,
+                subscription_id="",
+                company_plan_schedule=schedule,
+            )
 
         company = crud.company.update(
             db,
@@ -395,10 +428,7 @@ def delete_company(
             deleted_at=deleted_at,
         )
 
-        crud.department.delete_company_departments(
-            db,
-            company_id=company_id
-        )
+        crud.department.delete_company_departments(db, company_id=company_id)
 
         db.commit()
         db.refresh(company)
@@ -410,12 +440,16 @@ def delete_company(
         cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-@router.get("/{company_id}/departments", response_model=List[schemas.department.DepartmentResponse])
+
+@router.get(
+    "/{company_id}/departments",
+    response_model=List[schemas.department.DepartmentResponse],
+)
 def get_company_departments(
-        *,
-        db: Session = Depends(deps.get_db),
-        company_id: str = "",
-        current_user: User = Depends(deps.is_assistant_and_more),
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
         departments = crud.department.get_by_company_id(db=db, company_id=company_id)

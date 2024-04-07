@@ -1,4 +1,5 @@
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
 
 from app.models.base_model import BaseModel
@@ -17,3 +18,4 @@ class CompanyPlanSchedule(BaseModel):
     migrate_user = Column(Boolean, nullable=True)
     convert_company_uuids = Column(String, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
+    company = relationship("Company", back_populates="companyPlanSchedules")

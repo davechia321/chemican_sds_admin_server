@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
+from sqlalchemy import and_
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import get_password_hash
@@ -46,10 +47,12 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                 Company.created_at,
                 CompanyPlanSchedule.scheduled_at,
             )
-            .join(
+            .outerjoin(
                 CompanyPlanSchedule,
-                CompanyPlanSchedule.company_id == Company.uuid,
-                isouter=True,
+                and_(
+                    CompanyPlanSchedule.company_id == Company.uuid,
+                    CompanyPlanSchedule.deleted_at.is_(None),
+                ),
             )
             .filter(Company.deleted_at.is_(None))
             .order_by(Company.created_at.asc())
@@ -160,6 +163,17 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         if company is None:
             raise Exception
 
+        db_schedule = []
+        if obj_in.company_plan_schedule is not None:
+            db_schedule = [CompanyPlanSchedule(
+                company_id=obj_in.company_plan_schedule.company_id,
+                next_plan_id=obj_in.company_plan_schedule.next_plan_id,
+                scheduled_at=obj_in.company_plan_schedule.scheduled_at,
+                migrate_sds=obj_in.company_plan_schedule.migrate_sds,
+                migrate_user=obj_in.company_plan_schedule.migrate_user,
+                convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
+            )]
+
         company.uuid = obj_in.uuid
         company.name = obj_in.name
         company.phone = obj_in.phone
@@ -170,6 +184,8 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
+        company.deleted_at = obj_in.deleted_at
+        company.companyPlanSchedules = db_schedule
 
         db.flush()
 

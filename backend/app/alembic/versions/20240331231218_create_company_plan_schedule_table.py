@@ -35,8 +35,20 @@ def upgrade():
             nullable=False,
         ),
         sa.Column("scheduled_at", sa.DateTime(), nullable=False),
-        sa.Column("migrate_sds", sa.Boolean()),
-        sa.Column("migrate_user", sa.Boolean()),
+        sa.Column(
+            "migrate_sds",
+            sa.Boolean(),
+            nullable=False,
+            default=False,
+            server_default="FALSE",
+        ),
+        sa.Column(
+            "migrate_user",
+            sa.Boolean(),
+            nullable=False,
+            default=False,
+            server_default="FALSE",
+        ),
         sa.Column("convert_company_uuids", sa.String()),
         sa.Column(
             "created_at",
