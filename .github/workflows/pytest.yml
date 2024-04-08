@@ -52,6 +52,16 @@ jobs:
     - name: 'Set up Cloud SDK'
       uses: 'google-github-actions/setup-gcloud@v1'
 
+    - name: Setup databases
+      run: |
+        PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw0;"
+        PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw1;"
+        PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw2;"
+        PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw3;"
+      env:
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
     - name: Run pytest
       run: |
         # GCP Service Accountの認証
