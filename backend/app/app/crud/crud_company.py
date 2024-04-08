@@ -46,6 +46,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                 Company.renewed_at,
                 Company.created_at,
                 CompanyPlanSchedule.scheduled_at,
+                CompanyPlanSchedule.next_plan_id,
             )
             .outerjoin(
                 CompanyPlanSchedule,

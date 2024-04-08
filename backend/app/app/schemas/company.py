@@ -46,6 +46,7 @@ class CompanySummaryResponse(BaseSchema):
     renewed_at: Optional[datetime]
     created_at: Optional[datetime]
     scheduled_at: Optional[datetime] = None
+    next_plan_id: Optional[int] = None
 
 
 # Properties to receive via API on creation
