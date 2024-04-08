@@ -30,6 +30,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .all()
         )
 
+    # 企業一覧ページ用データの取得
     def get_company_summaries(
         self,
         db: Session,
@@ -166,14 +167,16 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         db_schedule = []
         if obj_in.company_plan_schedule is not None:
-            db_schedule = [CompanyPlanSchedule(
-                company_id=obj_in.company_plan_schedule.company_id,
-                next_plan_id=obj_in.company_plan_schedule.next_plan_id,
-                scheduled_at=obj_in.company_plan_schedule.scheduled_at,
-                migrate_sds=obj_in.company_plan_schedule.migrate_sds,
-                migrate_user=obj_in.company_plan_schedule.migrate_user,
-                convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
-            )]
+            db_schedule = [
+                CompanyPlanSchedule(
+                    company_id=obj_in.company_plan_schedule.company_id,
+                    next_plan_id=obj_in.company_plan_schedule.next_plan_id,
+                    scheduled_at=obj_in.company_plan_schedule.scheduled_at,
+                    migrate_sds=obj_in.company_plan_schedule.migrate_sds,
+                    migrate_user=obj_in.company_plan_schedule.migrate_user,
+                    convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
+                )
+            ]
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name
@@ -203,6 +206,8 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             raise Exception
 
         company.deleted_at = deleted_at
+        for schedule in company.companyPlanSchedules:
+            schedule.deleted_at = deleted_at
 
         db.flush()
 

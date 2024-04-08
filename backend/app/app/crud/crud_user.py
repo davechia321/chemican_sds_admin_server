@@ -175,5 +175,18 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             return None
         return user
 
+    def change_company(self, db: Session, from_company_uuid: str, to_company_uuid: str):
+        users = (
+            db.query(User)
+            .filter(User.company_id == from_company_uuid)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+        if users is None or len(users) == 0:
+            return
+        for user in users:
+            user.company_id = to_company_uuid
+        db.flush()
+
 
 user = CRUDUser(User)

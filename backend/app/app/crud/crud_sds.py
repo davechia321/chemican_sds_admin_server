@@ -332,7 +332,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
-        
+
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
@@ -349,7 +349,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         order_conditions = []
         if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
-            
+
             if revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
             elif revised_at == 'desc':
@@ -361,7 +361,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 order_conditions.append(Sds.created_at.desc())
 
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
-            
+
         else:
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2,))
             order_conditions.append(Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc())
@@ -626,7 +626,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         return subquery.group_by(Sds).count()
-    
+
     def all_sdses_condition(
         self,
         db: Session,
@@ -1569,6 +1569,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .all()
         )
+
+    def change_company(self, db: Session, from_company_uuid: str, to_company_uuid: str):
+        sdses = (
+            db.query(Sds)
+            .filter(Sds.company_id == from_company_uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .all()
+        )
+        if sdses is None or len(sdses) == 0:
+            return
+        for sds in sdses:
+            sds.company_id = to_company_uuid
+        db.flush()
 
 
 sds = CRUDSds(Sds)

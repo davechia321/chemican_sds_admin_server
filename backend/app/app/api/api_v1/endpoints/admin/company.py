@@ -3,9 +3,9 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud, schemas
+from app import crud, models, schemas
 from app.api import deps
-from app.constant.enum import RoleId
+from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
@@ -19,6 +19,7 @@ from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from google.cloud import storage
 from pydantic import BaseModel
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
@@ -339,6 +340,7 @@ def update_company(
                 content={"data": "企業が存在しません"},
                 status_code=400,
             )
+        prev_plan_id = prev_company.plan_id
 
         obj_in = CompanyUpdate(
             uuid=company_id,
@@ -373,14 +375,29 @@ def update_company(
                 company_plan_schedule=schedule,
             )
 
+        if scheduled_at is None:
+            from_uuids = convert_company_uuids.split(",") if convert_company_uuids is not None else []
+            models.convert_companies(db, migrate_sds, migrate_user, from_uuids=from_uuids, to_uuid=company_id)
+
         company = crud.company.update(
             db,
             db_obj=prev_company,
             obj_in=obj_in,
         )
-
         db.commit()
         db.refresh(company)
+
+        if prev_plan_id != plan_id:
+            if scheduled_at is None:
+                sendSlackNotification(
+                    url=settings.SLACK_WEBHOOK_URL_PLAN,
+                    text=f"契約プランが変更されました\n企業名: {name}\n現在のプラン: {PlanId(prev_plan_id).to_string()}\n変更後プラン: {PlanId(plan_id).to_string()}",
+                )
+            else:
+                sendSlackNotification(
+                    url=settings.SLACK_WEBHOOK_URL_PLAN,
+                    text=f"契約プランの変更がスケジュールされました\n企業名: {name}\n現在のプラン: {PlanId(prev_plan_id).to_string()}\n変更後プラン: {PlanId(plan_id).to_string()}\nプラン変更予定日: {scheduled_at.strftime('%Y年%m月%d日')}",
+                )
 
         return JSONResponse(content=jsonable_encoder(company))
 
