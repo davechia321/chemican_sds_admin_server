@@ -17,44 +17,6 @@ class PlanId(IntEnum):
     BUSINESS = 3000
     ENTERPRISE = 4000
 
-    def to_price_id(self) -> str:
-        if self is self.FREE:
-            return settings.STRIPE_PRICE_FREE
-        if self is self.TRIAL_100:
-            return settings.STRIPE_PRICE_FREE
-        if self is self.TRIAL_300:
-            return settings.STRIPE_PRICE_FREE
-        if self is self.TRIAL_500:
-            return settings.STRIPE_PRICE_FREE
-        if self is self.STARTER:
-            return settings.STRIPE_PRICE_STARTER
-        if self is self.STARTER_2500:
-            return settings.STRIPE_PRICE_STARTER
-        if self is self.GROWTH:
-            return settings.STRIPE_PRICE_GROWTH
-        if self is self.GROWTH_5000:
-            return settings.STRIPE_PRICE_GROWTH
-        if self is self.GROWTH_7500:
-            return settings.STRIPE_PRICE_GROWTH
-        if self is self.BUSINESS:
-            return settings.STRIPE_PRICE_BUSINESS
-        if self is self.ENTERPRISE:
-            return settings.STRIPE_PRICE_ENTERPRISE
-        return ""
-
-    @classmethod
-    def from_price_id(cls, price_id):
-        if price_id == settings.STRIPE_PRICE_FREE:
-            return cls.FREE
-        if price_id == settings.STRIPE_PRICE_STARTER:
-            return cls.STARTER
-        if price_id == settings.STRIPE_PRICE_GROWTH:
-            return cls.GROWTH
-        if price_id == settings.STRIPE_PRICE_BUSINESS:
-            return cls.BUSINESS
-        if price_id == settings.STRIPE_PRICE_ENTERPRISE:
-            return cls.ENTERPRISE
-
     def to_max_upload(self) -> int:
         if self is self.FREE:
             return 10
