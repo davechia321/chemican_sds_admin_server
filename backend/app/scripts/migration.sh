@@ -64,17 +64,35 @@ if [ "$user_input" = "yes" ]; then
         echo "バックアップの作成に失敗しました。マイグレーションを続行しないでください。"
         exit 1
     fi
-    
-    # マイグレーションを実行する
-    if [ "$2" = "upgrade" ]; then
-        poetry run alembic upgrade head
-        echo "アップグレードが完了しました。"
-    elif [ "$2" = "downgrade" ]; then
-        poetry run alembic downgrade -1
-        echo "ダウングレードが完了しました。"
+
+    if [ "$1" = "test" ]; then
+        # マイグレーションを実行する
+        for i in `seq 0 3`
+        do
+            export SDS_SCAN_DB_DATABASE="app_test_gw${i}"
+            if [ "$2" = "upgrade" ]; then
+                poetry run alembic upgrade head
+                echo "アップグレードが完了しました。"
+            elif [ "$2" = "downgrade" ]; then
+                poetry run alembic downgrade -1
+                echo "ダウングレードが完了しました。"
+            else
+                echo "第二引数にはupgradeかdowngradeを指定してください"
+                exit 1
+            fi
+        done
     else
-        echo "第二引数にはupgradeかdowngradeを指定してください"
-        exit 1
+        # マイグレーションを実行する
+        if [ "$2" = "upgrade" ]; then
+            poetry run alembic upgrade head
+            echo "アップグレードが完了しました。"
+        elif [ "$2" = "downgrade" ]; then
+            poetry run alembic downgrade -1
+            echo "ダウングレードが完了しました。"
+        else
+            echo "第二引数にはupgradeかdowngradeを指定してください"
+            exit 1
+        fi
     fi
 else
     echo "操作はキャンセルされました。"

@@ -13,7 +13,6 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
                                StatusId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
-from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -128,36 +127,85 @@ from app.tests.utils.utils import get_superuser_token_headers
 from botocore import stub
 from fastapi.testclient import TestClient
 from jose import jwt
+from pydantic import PostgresDsn
 from sqlalchemy import update
 from sqlalchemy.orm import Session
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+
+@pytest.fixture(scope="function", autouse=True)
+def db_for_api(mocker, worker_id) -> Generator:
+    # デバッグの際はecho=TrueにするとSQLがLog出力される
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = SessionLocal()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
+    yield session
+
+    session.close()
 
 
 @pytest.fixture(scope="function")
-def db() -> Generator:
-    yield SessionLocal()
+def db(mocker, worker_id) -> Generator:
+    # デバッグの際はecho=TrueにするとSQLがLog出力される
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = SessionLocal()
+
+    yield session
+
+    session.close()
 
 
 @pytest.fixture(scope="function")
-def client() -> Generator:
+def client(worker_id) -> Generator:
     with TestClient(app) as c:
         yield c
 
 
 @pytest.fixture(scope="function")
-def superuser_token_headers(client: TestClient) -> Dict[str, str]:
+def superuser_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
     return get_superuser_token_headers(client)
 
 
 @pytest.fixture(scope="function")
-def botuser_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def botuser_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email="f-oda+bot@good-mgr.com", db=db
     )
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
-    user = crud.user.get_by_email(db, email=customer_company_user_email)
+def normal_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
+    user = crud.user.get_by_email(db=db, email=customer_company_user_email)
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
@@ -171,35 +219,35 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 
 
 @pytest.fixture(scope="function")
-def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def assistant_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def manager_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def manager_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=manager_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def supervisor_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=supervisor_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def supervisor_user2_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=supervisor_user2_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def assistant_user2_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user2_email, db=db
     )
@@ -207,7 +255,7 @@ def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str,
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient, db: Session, mocker
 ) -> Dict[str, str]:
     user = crud.user.get_by_email(db, email=other_customer_company_user_email)
 
@@ -224,7 +272,7 @@ def other_company_user_token_headers(
 
 @pytest.fixture(scope="function")
 def language_detect_api_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient, db: Session, mocker
 ) -> Dict[str, str]:
     access_payload = {
         "token_type": "access_token",
@@ -242,8 +290,7 @@ def language_detect_api_token_headers(
 
 
 @pytest.fixture(scope="function")
-def create_superuser():
-    session = SessionLocal()
+def create_superuser(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -255,7 +302,7 @@ def create_superuser():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db=db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -271,19 +318,18 @@ def create_superuser():
         department=super_user_department,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
 
     res = {
         "user": copy.deepcopy(user),
         "company": copy.deepcopy(user),
     }
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_expired_unactivated_user():
-    session = SessionLocal()
+def create_expired_unactivated_user(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -295,7 +341,7 @@ def create_expired_unactivated_user():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -311,7 +357,7 @@ def create_expired_unactivated_user():
         department=super_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     two_weeks_ago = datetime.datetime.now(
     ) - datetime.timedelta(weeks=LIMITED_LOGIN_WEEKS)
@@ -320,16 +366,15 @@ def create_expired_unactivated_user():
         .where(User.uuid == user.uuid)
         .values(created_at=two_weeks_ago)
     )
-    session.execute(stmt)
+    db.execute(stmt)
 
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_halfways_unactivated_user():
-    session = SessionLocal()
+def create_halfways_unactivated_user(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -341,7 +386,7 @@ def create_halfways_unactivated_user():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -357,7 +402,7 @@ def create_halfways_unactivated_user():
         department=super_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     half_weeks_ago = datetime.datetime.now(
     ) - datetime.timedelta(days=LIMITED_LOGIN_WEEKS*7/2 - 1)
@@ -366,16 +411,15 @@ def create_halfways_unactivated_user():
         .where(User.uuid == user.uuid)
         .values(created_at=half_weeks_ago)
     )
-    session.execute(stmt)
+    db.execute(stmt)
 
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_recent_unactivated_user():
-    session = SessionLocal()
+def create_recent_unactivated_user(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -387,7 +431,7 @@ def create_recent_unactivated_user():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -403,16 +447,15 @@ def create_recent_unactivated_user():
         department=super_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_admin_company():
-    session = SessionLocal()
+def create_admin_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -424,15 +467,14 @@ def create_admin_company():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_admin_user():
-    session = SessionLocal()
+def create_admin_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
         first_name="アドミン太郎",
@@ -447,15 +489,14 @@ def create_admin_user():
         department=super_user_department,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_bot_user():
-    session = SessionLocal()
+def create_bot_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=bot_user_uuid,
         first_name="ボット",
@@ -470,15 +511,14 @@ def create_bot_user():
         department="",
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_manager_user():
-    session = SessionLocal()
+def create_deactivated_manager_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
@@ -493,15 +533,14 @@ def create_deactivated_manager_user():
         role_id=RoleId.MANAGER,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_manager_user():
-    session = SessionLocal()
+def create_manager_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
@@ -516,15 +555,14 @@ def create_manager_user():
         role_id=RoleId.MANAGER,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_supervisor_user():
-    session = SessionLocal()
+def create_deactivated_supervisor_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
@@ -539,15 +577,14 @@ def create_deactivated_supervisor_user():
         role_id=RoleId.SUPERVISOR,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_supervisor_user():
-    session = SessionLocal()
+def create_supervisor_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
@@ -562,15 +599,14 @@ def create_supervisor_user():
         role_id=RoleId.SUPERVISOR,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_supervisor_user2():
-    session = SessionLocal()
+def create_supervisor_user2(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=supervisor_user2_uuid,
         first_name=supervisor_user2_name,
@@ -585,15 +621,14 @@ def create_supervisor_user2():
         role_id=RoleId.SUPERVISOR,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_assistant_user():
-    session = SessionLocal()
+def create_deactivated_assistant_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
@@ -608,15 +643,14 @@ def create_deactivated_assistant_user():
         role_id=RoleId.ASSISTANT,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_user():
-    session = SessionLocal()
+def create_assistant_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
@@ -631,15 +665,14 @@ def create_assistant_user():
         role_id=RoleId.ASSISTANT,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_user2():
-    session = SessionLocal()
+def create_assistant_user2(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=assistant_user2_uuid,
         first_name=assistant_user2_name,
@@ -654,15 +687,14 @@ def create_assistant_user2():
         role_id=RoleId.ASSISTANT,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_company():
-    session = SessionLocal()
+def create_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -674,15 +706,14 @@ def create_company():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_companies() -> List[Company]:
-    session = SessionLocal()
+def create_companies(db: Session, worker_id) -> List[Company]:
     res = []
     for i in range(10):
         company_in = schemas.CompanyCreate(
@@ -696,15 +727,14 @@ def create_companies() -> List[Company]:
             renewed_at=None,
             subscribed_at=None,
         )
-        company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+        company = crud.company.create(db, obj_in=company_in)  # noqa: F841
         res.append(copy.deepcopy(company))
-        session.commit()
+        db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_free_company():
-    session = SessionLocal()
+def create_subscribed_free_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -716,15 +746,14 @@ def create_subscribed_free_company():
         subscribed_at=None,
         renewed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_100_company():
-    session = SessionLocal()
+def create_subscribed_trial_100_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -738,15 +767,14 @@ def create_subscribed_trial_100_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_300_company():
-    session = SessionLocal()
+def create_subscribed_trial_300_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -760,15 +788,14 @@ def create_subscribed_trial_300_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_500_company():
-    session = SessionLocal()
+def create_subscribed_trial_500_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -782,15 +809,14 @@ def create_subscribed_trial_500_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_starter_company():
-    session = SessionLocal()
+def create_subscribed_starter_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -804,15 +830,14 @@ def create_subscribed_starter_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_starter_2500_company():
-    session = SessionLocal()
+def create_subscribed_starter_2500_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -826,15 +851,14 @@ def create_subscribed_starter_2500_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_company():
-    session = SessionLocal()
+def create_subscribed_growth_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -848,15 +872,14 @@ def create_subscribed_growth_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_5000_company():
-    session = SessionLocal()
+def create_subscribed_growth_5000_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -870,15 +893,14 @@ def create_subscribed_growth_5000_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_7500_company():
-    session = SessionLocal()
+def create_subscribed_growth_7500_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -892,15 +914,14 @@ def create_subscribed_growth_7500_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_business_company():
-    session = SessionLocal()
+def create_subscribed_business_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -914,15 +935,14 @@ def create_subscribed_business_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_enterprise_company():
-    session = SessionLocal()
+def create_subscribed_enterprise_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -936,15 +956,14 @@ def create_subscribed_enterprise_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deleted_company():
-    session = SessionLocal()
+def create_deleted_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -957,15 +976,14 @@ def create_deleted_company():
         deleted_at=datetime.datetime.fromtimestamp(0),
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_free_other_company():
-    session = SessionLocal()
+def create_subscribed_free_other_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社別の企業です",
         phone=other_customer_company_phone,
@@ -977,15 +995,14 @@ def create_subscribed_free_other_company():
         subscribed_at=None,
         renewed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivate_user():
-    session = SessionLocal()
+def create_deactivate_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1000,15 +1017,14 @@ def create_deactivate_user():
         department=customer_company_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_user():
-    session = SessionLocal()
+def create_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1022,24 +1038,23 @@ def create_user():
         position=customer_company_user_position,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)
-    department = crud.department.create(session, obj_in=schemas.DepartmentCreate(
+    user = crud.user.create(db, obj_in=user_in)
+    department = crud.department.create(db, obj_in=schemas.DepartmentCreate(
         name=customer_company_user_department,
         company_id=customer_company_uuid,
     ))
-    crud.department_user.create(session, obj_in=schemas.DepartmentUserCreate(
+    crud.department_user.create(db, obj_in=schemas.DepartmentUserCreate(
         department_id=department.uuid,
         user_id=user.uuid
     ))
-    session.commit()
-    res = crud.user.get(session, customer_company_user_uuid)
+    db.commit()
+    res = crud.user.get(db, customer_company_user_uuid)
 
     return res
 
 
 @pytest.fixture(scope="function")
-def create_company_other_user():
-    session = SessionLocal()
+def create_company_other_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_other_user_uuid,
         first_name=customer_company_other_user_name,
@@ -1054,15 +1069,14 @@ def create_company_other_user():
         position=customer_company_other_user_position,
         department=customer_company_other_user_department,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_other_company_user():
-    session = SessionLocal()
+def create_other_company_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=other_customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1077,15 +1091,14 @@ def create_other_company_user():
         position=other_customer_company_user_position,
         department=other_customer_company_user_department,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deleted_user():
-    session = SessionLocal()
+def create_deleted_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1100,31 +1113,29 @@ def create_deleted_user():
         phone=customer_company_user_phone,
         position=customer_company_user_position,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_whitelist_ip():
-    session = SessionLocal()
+def create_whitelist_ip(db: Session, worker_id):
     whitelist_ip_in = schemas.WhitelistIpCreate(
         company_id=customer_company_uuid,
         ip_address="127.0.0.1",
         name="株式会社Before Test:IPアドレス",
     )
     whitelist_ip = crud.whitelist_ip.create(
-        session, obj_in=whitelist_ip_in
+        db, obj_in=whitelist_ip_in
     )  # noqa: F841
     res = copy.deepcopy(whitelist_ip)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_sds_completed() -> Sds:
-    session = SessionLocal()
+def create_sds_completed(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1367,15 +1378,14 @@ def create_sds_completed() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
     res = copy.deepcopy(sds)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_sds_processed() -> Sds:
-    session = SessionLocal()
+def create_sds_processed(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1615,10 +1625,10 @@ def create_sds_processed() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -1642,8 +1652,7 @@ def create_sds_processed() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_processing() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1882,17 +1891,15 @@ def create_sds_second_check_processing() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
     res = copy.deepcopy(sds)
-    session.commit()
+    db.commit()
 
     return res
 
 
 @pytest.fixture(scope="function")
-def create_sdses_assort_done():
-    session = SessionLocal()
-
+def create_sdses_assort_done(db: Session, worker_id):
     sds_in_list = [
         schemas.sds.SdsCreate(
             id=0,
@@ -2133,10 +2140,10 @@ def create_sdses_assort_done():
         )
         for i in range(50)
     ]
-    sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa E501
-    session.commit()
+    sdses = crud.sds.create_bulk(db, list_obj_in=sds_in_list)  # noqa E501
+    db.commit()
     sdses = crud.sds.get_sdses(
-        session,
+        db,
         company_id=customer_company_uuid,
         has_product=True,
         has_section1=True,
@@ -2160,8 +2167,7 @@ def create_sdses_assort_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_assort() -> Sds:
-    session = SessionLocal()
+def create_sds_assort(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2440,10 +2446,10 @@ def create_sds_assort() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2468,8 +2474,7 @@ def create_sds_assort() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_processing_nodata():
-    session = SessionLocal()
+def create_sds_first_check_processing_nodata(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2499,10 +2504,10 @@ def create_sds_first_check_processing_nodata():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2526,8 +2531,7 @@ def create_sds_first_check_processing_nodata():
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_processing():
-    session = SessionLocal()
+def create_sds_first_check_processing(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2769,10 +2773,10 @@ def create_sds_first_check_processing():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2796,8 +2800,7 @@ def create_sds_first_check_processing():
 
 
 @pytest.fixture(scope="function")
-def create_sds_before_assort():
-    session = SessionLocal()
+def create_sds_before_assort(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2825,10 +2828,10 @@ def create_sds_before_assort():
             sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2852,8 +2855,7 @@ def create_sds_before_assort():
 
 
 @pytest.fixture(scope="function")
-def create_sds_product_from_ai():
-    session = SessionLocal()
+def create_sds_product_from_ai(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2935,10 +2937,10 @@ def create_sds_product_from_ai():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2962,8 +2964,7 @@ def create_sds_product_from_ai():
 
 
 @pytest.fixture(scope="function")
-def create_sds_before_assort_with_product():
-    session = SessionLocal()
+def create_sds_before_assort_with_product(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3037,10 +3038,10 @@ def create_sds_before_assort_with_product():
             sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3064,8 +3065,7 @@ def create_sds_before_assort_with_product():
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_done():
-    session = SessionLocal()
+def create_sds_first_check_done(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3307,10 +3307,10 @@ def create_sds_first_check_done():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3334,8 +3334,7 @@ def create_sds_first_check_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_done() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_done(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3612,10 +3611,10 @@ def create_sds_second_check_done() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3639,8 +3638,7 @@ def create_sds_second_check_done() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_done2() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3917,10 +3915,10 @@ def create_sds_second_check_done2() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3944,8 +3942,7 @@ def create_sds_second_check_done2() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_processed():
-    session = SessionLocal()
+def create_sds_analisys_processed(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -4185,10 +4182,10 @@ def create_sds_analisys_processed():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -4212,8 +4209,7 @@ def create_sds_analisys_processed():
 
 
 @pytest.fixture(scope="function")
-def create_sds_uploading():
-    session = SessionLocal()
+def create_sds_uploading(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -4248,10 +4244,10 @@ def create_sds_uploading():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -4275,8 +4271,7 @@ def create_sds_uploading():
 
 
 @pytest.fixture(scope="function")
-def create_other_company_sds_assort_done():
-    session = SessionLocal()
+def create_other_company_sds_assort_done(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=other_customer_company_sds_uuid,
@@ -4515,10 +4510,10 @@ def create_other_company_sds_assort_done():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=other_customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -4542,8 +4537,7 @@ def create_other_company_sds_assort_done():
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=assistant_user_uuid,
@@ -4553,15 +4547,14 @@ def create_assistant_log() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_supervisor() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_supervisor(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4571,15 +4564,14 @@ def create_assistant_log_with_supervisor() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_manager() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_manager(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=manager_user_uuid,
@@ -4589,15 +4581,14 @@ def create_assistant_log_with_manager() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_admin() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_admin(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=super_user_uuid,
@@ -4607,15 +4598,14 @@ def create_assistant_log_with_admin() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
-    session = SessionLocal()
+def create_assistant_log_cross_check_admin(db: Session, worker_id) -> AssistantLogCrossCheck:
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=super_user_uuid,
@@ -4624,15 +4614,14 @@ def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
         ended_at=None,
         deleted_at=None,
     )
-    log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+    log = crud.assistant_log_cross_check.create(db=db, obj_in=obj_in)
     res = copy.deepcopy(log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
-    session = SessionLocal()
+def create_assistant_log_cross_check(db: Session, worker_id) -> AssistantLogCrossCheck:
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4641,15 +4630,14 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
         ended_at=None,
         deleted_at=None,
     )
-    log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+    log = crud.assistant_log_cross_check.create(db=db, obj_in=obj_in)
     res = copy.deepcopy(log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:  # noqa E501
-    session = SessionLocal()
+def create_assistant_log_cross_check_comment(db: Session, worker_id) -> AssistantLogCrossCheckComment:  # noqa E501
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4659,7 +4647,7 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
         deleted_at=None,
     )
     assistant_log_cross_check = crud.assistant_log_cross_check.create(
-        db=session, obj_in=obj_in
+        db=db, obj_in=obj_in
     )
     obj_in = schemas.assistant_log_cross_check_comment.AssistantLogCrossCheckCommentCreate(  # noqa E501
         id=None,
@@ -4669,15 +4657,14 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
         comment="Test comment",
     )
     log = crud.assistant_log_cross_check_comment.create(
-        db=session, obj_in=obj_in)
+        db=db, obj_in=obj_in)
     res = copy.deepcopy(log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_assort() -> AssistantLogAssort:
-    session = SessionLocal()
+def create_assistant_log_assort(db: Session, worker_id) -> AssistantLogAssort:
     assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(  # noqa E501
         id=None,
         user_id=assistant_user_uuid,
@@ -4685,385 +4672,208 @@ def create_assistant_log_assort() -> AssistantLogAssort:
         comment="Test comment",
     )
     assistant_log_assort = crud.assistant_log_assort.create(
-        db=session, obj_in=assistant_log_assort_in
+        db=db, obj_in=assistant_log_assort_in
     )
     res = copy.deepcopy(assistant_log_assort)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def teardown_before_test():
-    session = SessionLocal()
-    session.query(UserReanalysisComment).delete()
-    session.commit()
+def teardown_before_test(db: Session, worker_id):
+    db.query(UserReanalysisComment).delete()
 
-    session = SessionLocal()
-    session.query(DynamicListResult).delete()
-    session.commit()
+    db.query(DynamicListResult).delete()
 
-    session = SessionLocal()
-    session.query(DynamicList).delete()
-    session.commit()
+    db.query(DynamicList).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogAssort).delete()
-    session.commit()
+    db.query(AssistantLogAssort).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCannotAnalysis).delete()
-    session.commit()
+    db.query(AssistantLogCannotAnalysis).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheckComment).delete()
-    session.commit()
+    db.query(AssistantLogCrossCheckComment).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheck).delete()
-    session.commit()
+    db.query(AssistantLogCrossCheck).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLog).delete()
-    session.commit()
+    db.query(AssistantLog).delete()
 
-    session = SessionLocal()
-    session.query(SdsSectionUpdatedByAi).delete()
-    session.commit()
+    db.query(SdsSectionUpdatedByAi).delete()
 
-    session = SessionLocal()
-    session.query(SdsType).delete()
-    session.commit()
+    db.query(SdsType).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15Cas).delete()
-    session.commit()
+    db.query(SdsSection15Cas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15Material).delete()
-    session.commit()
+    db.query(SdsSection15Material).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15).delete()
-    session.commit()
+    db.query(SdsSection15).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection14).delete()
-    session.commit()
+    db.query(SdsSection14).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9BoilingPoint).delete()
-    session.commit()
+    db.query(SdsSection9BoilingPoint).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9FlashPoint).delete()
-    session.commit()
+    db.query(SdsSection9FlashPoint).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9).delete()
-    session.commit()
+    db.query(SdsSection9).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8).delete()
-    session.commit()
+    db.query(SdsSection8).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHCas).delete()
-    session.commit()
+    db.query(SdsSection8ACGIHCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHMaterial).delete()
-    session.commit()
+    db.query(SdsSection8ACGIHMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIH).delete()
-    session.commit()
+    db.query(SdsSection8ACGIH).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELCas).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMELCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELMaterial).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMELMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMEL).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMEL).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOHCas).delete()
-    session.commit()
+    db.query(SdsSection8JSOHCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOHMaterial).delete()
-    session.commit()
+    db.query(SdsSection8JSOHMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOH).delete()
-    session.commit()
+    db.query(SdsSection8JSOH).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3Cas).delete()
-    session.commit()
+    db.query(SdsSection3Cas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3Material).delete()
-    session.commit()
+    db.query(SdsSection3Material).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3).delete()
-    session.commit()
+    db.query(SdsSection3).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2Hazard).delete()
-    session.commit()
+    db.query(SdsSection2Hazard).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2).delete()
-    session.commit()
+    db.query(SdsSection2).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2Label).delete()
-    session.commit()
+    db.query(SdsSection2Label).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection1Importer).delete()
-    session.commit()
+    db.query(SdsSection1Importer).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection1Manufacturer).delete()
-    session.commit()
+    db.query(SdsSection1Manufacturer).delete()
 
-    session = SessionLocal()
-    session.query(SdsProduct).delete()
-    session.commit()
+    db.query(SdsProduct).delete()
 
-    session = SessionLocal()
-    session.query(SdsDepartment).delete()
-    session.commit()
+    db.query(SdsDepartment).delete()
 
-    session = SessionLocal()
-    session.query(SdsTag).delete()
-    session.commit()
+    db.query(SdsTag).delete()
 
-    session = SessionLocal()
-    session.query(Tag).delete()
-    session.commit()
+    db.query(Tag).delete()
 
-    session = SessionLocal()
-    session.query(Sds).delete()
-    session.commit()
+    db.query(Sds).delete()
 
-    session = SessionLocal()
-    session.query(DepartmentUser).delete()
-    session.commit()
+    db.query(DepartmentUser).delete()
 
-    session = SessionLocal()
-    session.query(Department).delete()
-    session.commit()
+    db.query(Department).delete()
 
-    session = SessionLocal()
-    session.query(User).delete()
-    session.commit()
+    db.query(User).delete()
 
-    session = SessionLocal()
-    session.query(WhitelistIp).delete()
-    session.commit()
+    db.query(WhitelistIp).delete()
 
-    session = SessionLocal()
-    session.query(Company).delete()
+    db.query(Company).delete()
 
-    session.commit()
-    # アップデートしたらsession.close_all_sessions()に変更
-    session.close_all()
+    db.commit()
+    # アップデートしたらdb.close_all_sessions()に変更
+    db.close_all()
     yield
 
 
 @pytest.fixture(scope="function")
-def teardown():
-    yield
-    session = SessionLocal()
-    session.query(UserReanalysisComment).delete()
-    session.commit()
+def teardown(db: Session, worker_id):
+    print(worker_id)
+    yield    
+    db.query(UserReanalysisComment).delete()
 
-    session = SessionLocal()
-    session.query(DynamicListResult).delete()
-    session.commit()
+    db.query(DynamicListResult).delete()
 
-    session = SessionLocal()
-    session.query(DynamicList).delete()
-    session.commit()
+    db.query(DynamicList).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheckComment).delete()
-    session.commit()
+    db.query(AssistantLogAssort).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogAssort).delete()
-    session.commit()
+    db.query(AssistantLogCannotAnalysis).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCannotAnalysis).delete()
-    session.commit()
+    db.query(AssistantLogCrossCheckComment).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheck).delete()
-    session.commit()
+    db.query(AssistantLogCrossCheck).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLog).delete()
-    session.commit()
+    db.query(AssistantLog).delete()
 
-    session = SessionLocal()
-    session.query(SdsSectionUpdatedByAi).delete()
-    session.commit()
+    db.query(SdsSectionUpdatedByAi).delete()
 
-    session = SessionLocal()
-    session.query(SdsType).delete()
-    session.commit()
+    db.query(SdsType).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection1Importer).delete()
-    session.commit()
+    db.query(SdsSection15Cas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection1Manufacturer).delete()
-    session.commit()
+    db.query(SdsSection15Material).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15Cas).delete()
-    session.commit()
+    db.query(SdsSection15).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15Material).delete()
-    session.commit()
+    db.query(SdsSection14).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15).delete()
-    session.commit()
+    db.query(SdsSection9BoilingPoint).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection14).delete()
-    session.commit()
+    db.query(SdsSection9FlashPoint).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9BoilingPoint).delete()
-    session.commit()
+    db.query(SdsSection9).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9FlashPoint).delete()
-    session.commit()
+    db.query(SdsSection8).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9).delete()
-    session.commit()
+    db.query(SdsSection8ACGIHCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8).delete()
-    session.commit()
+    db.query(SdsSection8ACGIHMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHCas).delete()
-    session.commit()
+    db.query(SdsSection8ACGIH).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHMaterial).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMELCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIH).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMELMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELCas).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMEL).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELMaterial).delete()
-    session.commit()
+    db.query(SdsSection8JSOHCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMEL).delete()
-    session.commit()
+    db.query(SdsSection8JSOHMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOHCas).delete()
-    session.commit()
+    db.query(SdsSection8JSOH).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOHMaterial).delete()
-    session.commit()
+    db.query(SdsSection3Cas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOH).delete()
-    session.commit()
+    db.query(SdsSection3Material).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3Cas).delete()
-    session.commit()
+    db.query(SdsSection3).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3Material).delete()
-    session.commit()
+    db.query(SdsSection2Hazard).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3).delete()
-    session.commit()
+    db.query(SdsSection2).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2Hazard).delete()
-    session.commit()
+    db.query(SdsSection2Label).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2).delete()
-    session.commit()
+    db.query(SdsSection1Importer).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2Label).delete()
-    session.commit()
+    db.query(SdsSection1Manufacturer).delete()
 
-    session = SessionLocal()
-    session.query(SdsProduct).delete()
-    session.commit()
+    db.query(SdsProduct).delete()
 
-    session = SessionLocal()
-    session.query(SdsDepartment).delete()
-    session.commit()
+    db.query(SdsDepartment).delete()
 
-    session = SessionLocal()
-    session.query(SdsTag).delete()
-    session.commit()
+    db.query(SdsTag).delete()
 
-    session = SessionLocal()
-    session.query(Tag).delete()
-    session.commit()
+    db.query(Tag).delete()
 
-    session = SessionLocal()
-    session.query(Sds).delete()
-    session.commit()
+    db.query(Sds).delete()
 
-    session = SessionLocal()
-    session.query(DepartmentUser).delete()
-    session.commit()
+    db.query(DepartmentUser).delete()
 
-    session = SessionLocal()
-    session.query(Department).delete()
-    session.commit()
+    db.query(Department).delete()
 
-    session = SessionLocal()
-    session.query(WhitelistIp).delete()
-    session.commit()
+    db.query(User).delete()
 
-    session = SessionLocal()
-    session.query(User).delete()
-    session.commit()
+    db.query(WhitelistIp).delete()
 
-    session = SessionLocal()
-    session.query(Company).delete()
+    db.query(Company).delete()
 
-    session.commit()
-    # アップデートしたらsession.close_all_sessions()に変更
-    session.close_all()
+    db.commit()
+    # アップデートしたらdb.close_all_sessions()に変更
+    db.close_all()
 
 
 @pytest.fixture(scope="function")
@@ -5318,8 +5128,7 @@ def mock_send_email(mocker):
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_lists():
-    session = SessionLocal()
+def create_dynamic_lists(db: Session, worker_id):
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -5327,15 +5136,14 @@ def create_dynamic_lists():
         query="SELECT * FROM sds",
         company_id=customer_company_uuid,
     )
-    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_lists_with_admin_company():
-    session = SessionLocal()
+def create_dynamic_lists_with_admin_company(db: Session, worker_id):
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -5343,15 +5151,14 @@ def create_dynamic_lists_with_admin_company():
         query="SELECT * FROM sds",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
     )
-    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_list_results():
-    session = SessionLocal()
+def create_dynamic_list_results(db: Session, worker_id):
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -5359,7 +5166,7 @@ def create_dynamic_list_results():
         query="SELECT * FROM sds",
         company_id=customer_company_uuid,
     )
-    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
 
     dynamic_list_result_in = schemas.DynamicListResultCreate(
@@ -5367,67 +5174,63 @@ def create_dynamic_list_results():
         dynamic_list_id=res.id,
         sds_id=customer_company_sds_uuid,
     )
-    dynamic_list_result = crud.dynamic_list_result.create(session, obj_in=dynamic_list_result_in)  # noqa: F841
+    dynamic_list_result = crud.dynamic_list_result.create(db, obj_in=dynamic_list_result_in)  # noqa: F841
     res2 = copy.deepcopy(dynamic_list_result)
-    session.commit()
+    db.commit()
     return res2
 
 
 @pytest.fixture(scope="function")
-def create_admin_departments():
-    session = SessionLocal()
+def create_admin_departments(db: Session, worker_id):
     res = []
     department1_in = schemas.DepartmentCreate(
         name="第一テスト部",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
     )
-    department1 = crud.department.create(session, obj_in=department1_in)
+    department1 = crud.department.create(db, obj_in=department1_in)
     department2_in = schemas.DepartmentCreate(
         name="第二テスト部",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
     )
-    department2 = crud.department.create(session, obj_in=department2_in)
+    department2 = crud.department.create(db, obj_in=department2_in)
 
     res.append(copy.deepcopy(department1))
     res.append(copy.deepcopy(department2))
 
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_departments():
-    session = SessionLocal()
+def create_departments(db: Session, worker_id):
     res = []
     department1_in = schemas.DepartmentCreate(
         name="第一テスト部",
         company_id=customer_company_uuid,
     )
-    department1 = crud.department.create(session, obj_in=department1_in)
+    department1 = crud.department.create(db, obj_in=department1_in)
     department2_in = schemas.DepartmentCreate(
         name="第二テスト部",
         company_id=customer_company_uuid,
     )
-    department2 = crud.department.create(session, obj_in=department2_in)
+    department2 = crud.department.create(db, obj_in=department2_in)
 
     res.append(copy.deepcopy(department1))
     res.append(copy.deepcopy(department2))
 
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_company_tags():
-    session = SessionLocal()
-
+def create_company_tags(db: Session, worker_id):
     tags = []
     for i in range(10):
         tag_in = schemas.TagCreate(
             company_id=customer_company_uuid,
             name=str(i),
         )
-        tag = crud.tag.create(session, obj_in=tag_in)
+        tag = crud.tag.create(db, obj_in=tag_in)
         tags.append(copy.deepcopy(tag))
     obj_in = [
         schemas.sds_tag.SdsTagBase(
@@ -5437,7 +5240,7 @@ def create_company_tags():
         )
         for tag in tags
     ]
-    crud.sdsTag.update_tags(session, company_id=customer_company_uuid, sds_id=customer_company_sds_uuid, obj_in=obj_in)
+    crud.sdsTag.update_tags(db, company_id=customer_company_uuid, sds_id=customer_company_sds_uuid, obj_in=obj_in)
 
-    session.commit()
+    db.commit()
     return tags
