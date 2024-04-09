@@ -4,6 +4,7 @@ from typing import Optional
 
 import pytest
 from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import StatusId, RoleId, PlanId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
@@ -85,7 +86,7 @@ def test_get_assistant_logs(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     r = client.get(

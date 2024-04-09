@@ -3,6 +3,7 @@ import base64
 import uuid
 
 from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
@@ -139,7 +140,7 @@ def test_create_company_with_user_fail_with_manager(
     }
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -205,7 +206,7 @@ def test_get_companies(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
@@ -277,7 +278,7 @@ def test_get_company_sds(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_assort.uuid}/pdf",  # noqa
@@ -344,7 +345,7 @@ def test_create_company(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "name": "1",
@@ -421,7 +422,7 @@ def test_update_company(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     JST = timezone(timedelta(hours=+9), 'JST')
     data = {
@@ -515,7 +516,7 @@ def test_delete_company(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",

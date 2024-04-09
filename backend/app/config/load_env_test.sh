@@ -19,8 +19,6 @@ if [ -z "$SDS_SCAN_DB_HOST" ]; then
   set +a
 fi
 
-export SENTRY_DSN=""
-
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
 

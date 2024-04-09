@@ -3,6 +3,7 @@ import uuid
 
 import pytest
 from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import LanguageId, StatusId, RoleId, PlanId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
@@ -71,7 +72,7 @@ def test_update_sds_type(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "id": 1,

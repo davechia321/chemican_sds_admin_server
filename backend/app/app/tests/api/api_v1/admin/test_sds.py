@@ -4,6 +4,7 @@ import uuid
 
 import pytest
 from app import crud, schemas, models
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import (
     PlanId,
     RoleId,
@@ -77,7 +78,7 @@ def test_update_sds(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "note": "test",
@@ -682,7 +683,7 @@ def test_update_sds_by_status_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "note": "test",
@@ -1278,7 +1279,7 @@ def test_create_assistant_log_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/start",  # noqa
@@ -1363,7 +1364,7 @@ def test_create_assistant_log_cross_check_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/crosscheck/start",  # noqa
@@ -1469,7 +1470,7 @@ def test_get_sdses_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit={limit}&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
@@ -1563,7 +1564,7 @@ def test_update_sds_status_id_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
@@ -1668,7 +1669,7 @@ def test_delete_sds_by_role_id(
 
     access_token = generate_jwt_token(
         uuid=admin_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa

@@ -7,7 +7,10 @@ import boto3
 import pytest
 import requests
 from app import crud, schemas
-from app.constant.constant import LIMITED_LOGIN_WEEKS
+from app.constant.constant import (
+    LIMITED_LOGIN_WEEKS,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+)
 from app.constant.enum import (LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
@@ -209,7 +212,7 @@ def normal_user_token_headers(client: TestClient, db: Session, worker_id, mocker
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
-        delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=datetime.timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     return {
@@ -261,7 +264,7 @@ def other_company_user_token_headers(
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
-        delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=datetime.timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     return {

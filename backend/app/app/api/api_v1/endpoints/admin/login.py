@@ -3,6 +3,7 @@ from typing import Any
 
 from app import crud, schemas
 from app.api import deps
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import RoleId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
@@ -41,7 +42,7 @@ def login(
         db.commit()
         access_token = generate_jwt_token(
             uuid=user.uuid,
-            delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
 
         return {
