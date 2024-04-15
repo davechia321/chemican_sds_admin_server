@@ -19,8 +19,7 @@ from app.schemas.company_plan_schedule import CompanyPlanScheduleCreate
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from google.cloud import storage
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
@@ -341,7 +340,7 @@ def update_company(
                 content={"detail": "企業が存在しません"},
                 status_code=400,
             )
-        if len(prev_company.companyPlanSchedules) > 0:
+        if len(prev_company.company_plan_schedules) > 0:
             return JSONResponse(
                 content={"detail": "すでにプラン変更がスケジュールされています"},
                 status_code=400,
@@ -454,7 +453,7 @@ def update_company(
         return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
 
-@router.patch("/scheduled-plan-changes", response_model=schemas.company.CompanyResponse)
+@router.patch("/scheduled-plan-changes")
 def execute_scheduled_plan_changes(
     *,
     db: Session = Depends(deps.get_db),
@@ -462,8 +461,11 @@ def execute_scheduled_plan_changes(
 ) -> Any:
     try:
         # 対象のスケジュール一覧を取得
-        now = datetime.now()
-        companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=now)
+        checkdate = datetime.now()
+        companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=checkdate)
+
+        if len(companies) == 0:
+            return Response()
 
         companies_text = ""
         for company in companies:
@@ -476,16 +478,17 @@ def execute_scheduled_plan_changes(
         # プラン変更
         # TODO: 1企業ごとの非同期実行が望ましい
         for company in companies:
-            if len(company.companyPlanSchedules) != 1:
+            if len(company.company_plan_schedules) != 1:
                 raise Exception(
-                    f"{company.uuid}に想定外のスケジュール数:{len(company.companyPlanSchedules)}が設定されている"
+                    f"{company.uuid}に想定外のスケジュール数:{len(company.company_plan_schedules)}が設定されている"
                 )
-            schedule: CompanyPlanSchedule = company.companyPlanSchedules[0]
+            schedule: CompanyPlanSchedule = company.company_plan_schedules[0]
             from_uuids = (
                 schedule.convert_company_uuids.split(",")
                 if schedule.convert_company_uuids is not None
                 else []
             )
+            prev_plan_id = company.plan_id
             for from_uuid in from_uuids:
                 models.merge_company(
                     db,
@@ -495,12 +498,12 @@ def execute_scheduled_plan_changes(
                     to_company_id=schedule.company_id,
                 )
 
-            deleted_at = datetime.now()
+            now = datetime.now()
             updated_company = crud.company.scheduled_plan_change(
                 db,
                 uuid=company.uuid,
                 plan_id=schedule.next_plan_id,
-                deleted_at=deleted_at,
+                deleted_at=now,
             )
             db.commit()
 
@@ -516,11 +519,13 @@ def execute_scheduled_plan_changes(
                     migrate_text += "\n移行企業UUID:"
                     for from_uuid in from_uuids:
                         migrate_text += f"\n・{from_uuid}"
-            prev_plan_amount = models.get_plan_max_upload_amount(company.plan_id)
-            next_plan_amount = models.get_plan_max_upload_amount(updated_company.plan_id)
+            prev_plan_amount = models.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = models.get_plan_max_upload_amount(
+                updated_company.plan_id
+            )
             common_text = (
-                f"\n企業名: {company.name}\nUUID: {company.uuid}"
-                + f"\n変更前プラン: {PlanId(company.plan_id).to_string()}({prev_plan_amount})"
+                f"\n企業名: {updated_company.name}\nUUID: {updated_company.uuid}"
+                + f"\n変更前プラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
                 + f"\n現在のプラン: {PlanId(updated_company.plan_id).to_string()}({next_plan_amount})"
             )
             sendSuccess(

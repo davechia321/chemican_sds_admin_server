@@ -214,8 +214,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
-        company.deleted_at = obj_in.deleted_at
-        company.companyPlanSchedules = db_schedule
+        company.company_plan_schedules = db_schedule
 
         db.flush()
 
@@ -232,7 +231,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             raise Exception
 
         company.plan_id = plan_id
-        for schedule in company.companyPlanSchedules:
+        for schedule in company.company_plan_schedules:
             schedule.deleted_at = deleted_at
 
         db.flush()
@@ -250,7 +249,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             raise Exception
 
         company.deleted_at = deleted_at
-        for schedule in company.companyPlanSchedules:
+        for schedule in company.company_plan_schedules:
             schedule.deleted_at = deleted_at
 
         db.flush()

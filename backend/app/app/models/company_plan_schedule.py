@@ -18,4 +18,4 @@ class CompanyPlanSchedule(BaseModel):
     migrate_user = Column(Boolean, nullable=True)
     convert_company_uuids = Column(String, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
-    company = relationship("Company", back_populates="companyPlanSchedules")
+    company = relationship("Company", back_populates="company_plan_schedules")

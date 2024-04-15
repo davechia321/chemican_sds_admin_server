@@ -1,5 +1,4 @@
 from datetime import datetime
-from pprint import pprint
 from typing import Optional
 
 from pydantic import root_validator
@@ -19,7 +18,6 @@ class CompanyPlanScheduleBase(BaseSchema):
 
     @root_validator(pre=True)
     def validate_convert_company_uuids(cls, values):
-        pprint(values)
         if (values["migrate_sds"] or values["migrate_user"]) and len(
             values["convert_company_uuids"]
         ) == 0:

@@ -1,5 +1,4 @@
 from datetime import datetime
-from pprint import pprint
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Session, relationship
 from sqlalchemy.ext.declarative import declared_attr
@@ -8,9 +7,8 @@ from app import crud
 from app.core.config import settings
 from app.constant.enum import PlanId
 from app.models.base_model import BaseModel
-from google.cloud import storage
-
 from app.plugin.slack import sendError
+from google.cloud import storage
 
 
 class Company(BaseModel):
@@ -33,7 +31,9 @@ class Company(BaseModel):
     users = relationship("User", back_populates="company")
     sdses = relationship("Sds", back_populates="company")
     whitelist_ips = relationship("WhitelistIp", back_populates="company")
-    companyPlanSchedules = relationship("CompanyPlanSchedule", back_populates="company")
+    company_plan_schedules = relationship(
+        "CompanyPlanSchedule", back_populates="company"
+    )
 
 
 def get_plan_max_upload_amount(plan_id: int) -> str:
@@ -72,21 +72,26 @@ def merge_company(
                         copied_blob = bucket.copy_blob(
                             blob, bucket, destination_blob_name
                         )
-                        metageneration_match_precondition = copied_blob.metageneration
-                        copied_blob.metadata.company_id = to_company_id
-                        copied_blob.patch(
-                            if_metageneration_match=metageneration_match_precondition
-                        )
+                        new_metadata={}
+                        for key in copied_blob.metadata:
+                            if key == "company_id":
+                                new_metadata[key] = to_company_id
+                            else:
+                                new_metadata[key] = copied_blob.metadata[key]
+                        copied_blob.metadata=new_metadata
+                        copied_blob.patch()
 
                         bucket.delete_blob(blob.name)
 
                         crud.sds.update_company_id(db, from_sds.uuid, to_company_id)
                     except Exception as e:
-                        pprint(e)
+                        error_message = (
+                            f"SDSデータの移動中に予期せぬエラーが発生しました: {e}"
+                            + f"\nFrom: {from_company_id}\nTo: {to_company_id}\nSDS UUID: {from_sds.uuid}"
+                        )
+                        print(error_message)
                         sendError(
-                            url=settings.SLACK_WEBHOOK_URL_PLAN,
-                            text=f"SDSデータの移動中に予期せぬエラーが発生しました"
-                            + f"\nFrom: {to_company_id}\nTo: {to_company_id}",
+                            url=settings.SLACK_WEBHOOK_URL_PLAN, text=error_message
                         )
 
     # 企業に存在するユーザーを取得し、移行する。移行できなかったものはそのままにする
