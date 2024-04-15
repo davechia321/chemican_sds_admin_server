@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import and_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import get_password_hash
@@ -35,10 +35,11 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         self,
         db: Session,
         *,
+        searchQuery: str,
         skip: int = 0,
         limit: int = 15,
     ) -> List[CompanySummaryResponse]:
-        result = (
+        query = (
             db.query(
                 Company.uuid,
                 Company.name,
@@ -57,12 +58,26 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                 ),
             )
             .filter(Company.deleted_at.is_(None))
-            .order_by(Company.created_at.asc())
-            .offset(skip)
-            .limit(limit)
-            .all()
         )
-        return result
+        if searchQuery is not None and len(searchQuery) > 0:
+            query = query.filter(
+                or_(
+                    Company.name.ilike(f"%%{searchQuery}%%"),
+                    Company.uuid.ilike(f"%%{searchQuery}%%"),
+                )
+            )
+        return query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+
+    def count_company_summaries(self, db: Session, searchQuery: str) -> int:
+        query = db.query(Company).filter(Company.deleted_at.is_(None))
+        if searchQuery is not None and len(searchQuery) > 0:
+            query = query.filter(
+                or_(
+                    Company.name.ilike(f"%%{searchQuery}%%"),
+                    Company.uuid.ilike(f"%%{searchQuery}%%"),
+                )
+            )
+        return query.count()
 
     def count(self, db: Session) -> int:
         return db.query(Company).filter(Company.deleted_at.is_(None)).count()
@@ -112,7 +127,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
-    def get_all_before_scheduled_at(self, db: Session, *, scheduled_at: datetime) -> List[Company]:
+    def get_all_before_scheduled_at(
+        self, db: Session, *, scheduled_at: datetime
+    ) -> List[Company]:
         return (
             db.query(Company)
             .join(
@@ -220,7 +237,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         return company
 
-    def scheduled_plan_change(self, db: Session, *, uuid: str, plan_id: int, deleted_at: datetime) -> Company:
+    def scheduled_plan_change(
+        self, db: Session, *, uuid: str, plan_id: int, deleted_at: datetime
+    ) -> Company:
         company = (
             db.query(Company)
             .filter(Company.uuid == uuid)
