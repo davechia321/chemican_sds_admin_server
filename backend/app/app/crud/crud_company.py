@@ -112,6 +112,21 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
+    def get_all_before_scheduled_at(self, db: Session, *, scheduled_at: datetime) -> List[Company]:
+        return (
+            db.query(Company)
+            .join(
+                CompanyPlanSchedule,
+                and_(
+                    CompanyPlanSchedule.company_id == Company.uuid,
+                    CompanyPlanSchedule.deleted_at.is_(None),
+                ),
+            )
+            .filter(CompanyPlanSchedule.scheduled_at <= scheduled_at)
+            .filter(Company.deleted_at.is_(None))
+            .all()
+        )
+
     def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
         db_obj = Company(
             uuid=obj_in.uuid,
@@ -201,6 +216,24 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.deleted_at = obj_in.deleted_at
         company.deleted_at = obj_in.deleted_at
         company.companyPlanSchedules = db_schedule
+
+        db.flush()
+
+        return company
+
+    def scheduled_plan_change(self, db: Session, *, uuid: str, plan_id: int, deleted_at: datetime) -> Company:
+        company = (
+            db.query(Company)
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+        if company is None:
+            raise Exception
+
+        company.plan_id = plan_id
+        for schedule in company.companyPlanSchedules:
+            schedule.deleted_at = deleted_at
 
         db.flush()
 

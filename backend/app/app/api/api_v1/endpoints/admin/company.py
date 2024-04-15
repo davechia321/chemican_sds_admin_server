@@ -9,6 +9,7 @@ from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
+from app.models.company_plan_schedule import CompanyPlanSchedule
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification, sendSuccess, sendError
@@ -422,10 +423,12 @@ def update_company(
                     migrate_text += f"\n・{from_uuid}"
 
         if prev_plan_id != plan_id:
+            prev_plan_amount = models.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = models.get_plan_max_upload_amount(plan_id)
             common_text = (
                 f"\n企業名: {name}\nUUID: {company_id}"
-                + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({PlanId(prev_plan_id).to_max_upload() if PlanId(prev_plan_id).to_max_upload() < PlanId.ENTERPRISE else '上限なし'})"
-                + f"\n変更後プラン: {PlanId(plan_id).to_string()}({PlanId(plan_id).to_max_upload() if PlanId(plan_id).to_max_upload() < PlanId.ENTERPRISE else '上限なし'})"
+                + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
+                + f"\n変更後プラン: {PlanId(plan_id).to_string()}({next_plan_amount})"
             )
             if scheduled_at is None:
                 sendSuccess(
@@ -438,10 +441,10 @@ def update_company(
                     text=f"契約プランの変更がスケジュールされました{common_text}\nプラン変更予定日: {scheduled_at.strftime('%Y年%m月%d日')}{migrate_text}",
                 )
         elif len(migrate_text) > 0:
-                sendSuccess(
-                    url=settings.SLACK_WEBHOOK_URL_PLAN,
-                    text=f"企業のデータ移行が行われました\n企業名: {name}\nUUID: {company_id}\n{migrate_text}",
-                )
+            sendSuccess(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"企業のデータ移行が行われました\n企業名: {name}\nUUID: {company_id}\n{migrate_text}",
+            )
 
         return JSONResponse(content=jsonable_encoder(company))
 
@@ -449,6 +452,92 @@ def update_company(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
+
+
+@router.patch("/scheduled-plan-changes", response_model=schemas.company.CompanyResponse)
+def execute_scheduled_plan_changes(
+    *,
+    db: Session = Depends(deps.get_db),
+    _: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        # 対象のスケジュール一覧を取得
+        now = datetime.now()
+        companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=now)
+
+        companies_text = ""
+        for company in companies:
+            companies_text += f"\n・{company.name}({company.uuid})"
+        sendSuccess(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text=f"以下の企業の契約フラン変更を実行します{companies_text}",
+        )
+
+        # プラン変更
+        # TODO: 1企業ごとの非同期実行が望ましい
+        for company in companies:
+            if len(company.companyPlanSchedules) != 1:
+                raise Exception(
+                    f"{company.uuid}に想定外のスケジュール数:{len(company.companyPlanSchedules)}が設定されている"
+                )
+            schedule: CompanyPlanSchedule = company.companyPlanSchedules[0]
+            from_uuids = (
+                schedule.convert_company_uuids.split(",")
+                if schedule.convert_company_uuids is not None
+                else []
+            )
+            for from_uuid in from_uuids:
+                models.merge_company(
+                    db,
+                    schedule.migrate_sds,
+                    schedule.migrate_user,
+                    from_company_id=from_uuid,
+                    to_company_id=schedule.company_id,
+                )
+
+            deleted_at = datetime.now()
+            updated_company = crud.company.scheduled_plan_change(
+                db,
+                uuid=company.uuid,
+                plan_id=schedule.next_plan_id,
+                deleted_at=deleted_at,
+            )
+            db.commit()
+
+            # Slack通知
+            migrate_text = ""
+            if schedule.migrate_sds or schedule.migrate_user:
+                migrate_text += "\nデータ移行:"
+                if schedule.migrate_sds:
+                    migrate_text += "\n・SDS移行"
+                if schedule.migrate_user:
+                    migrate_text += "\n・ユーザー移行"
+                if len(from_uuids) > 0:
+                    migrate_text += "\n移行企業UUID:"
+                    for from_uuid in from_uuids:
+                        migrate_text += f"\n・{from_uuid}"
+            prev_plan_amount = models.get_plan_max_upload_amount(company.plan_id)
+            next_plan_amount = models.get_plan_max_upload_amount(updated_company.plan_id)
+            common_text = (
+                f"\n企業名: {company.name}\nUUID: {company.uuid}"
+                + f"\n変更前プラン: {PlanId(company.plan_id).to_string()}({prev_plan_amount})"
+                + f"\n現在のプラン: {PlanId(updated_company.plan_id).to_string()}({next_plan_amount})"
+            )
+            sendSuccess(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"スケジュールされた契約プラン変更が実行されました{common_text}{migrate_text}",
+            )
+
+        return JSONResponse(content=jsonable_encoder({"result count": len(companies)}))
+
+    except Exception as e:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text="契約プラン変更のスケジュールが失敗しました",
+        )
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"detail": "契約プラン変更失敗"}, status_code=400)
 
 
 @router.delete("/{company_id}", response_model=schemas.company.CompanyResponse)

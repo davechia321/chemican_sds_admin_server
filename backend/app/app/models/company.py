@@ -1,11 +1,10 @@
 from datetime import datetime
 from pprint import pprint
-from typing import List
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Session, relationship
 from sqlalchemy.ext.declarative import declared_attr
 
-from app import crud, models, schemas
+from app import crud
 from app.core.config import settings
 from app.constant.enum import PlanId
 from app.models.base_model import BaseModel
@@ -37,6 +36,14 @@ class Company(BaseModel):
     companyPlanSchedules = relationship("CompanyPlanSchedule", back_populates="company")
 
 
+def get_plan_max_upload_amount(plan_id: int) -> str:
+    return (
+        PlanId(plan_id).to_max_upload()
+        if PlanId(plan_id).to_max_upload() < PlanId.ENTERPRISE
+        else "上限なし"
+    )
+
+
 # 企業情報を別の企業にマージする
 def merge_company(
     db: Session,
@@ -55,7 +62,6 @@ def merge_company(
             for from_sds in from_sdses:
                 # Google storageからSDSデータを移動
                 # TODO: 遅すぎたら非同期にすること
-                destination_generation_match_precondition = 0
                 blobs = storage_client.list_blobs(
                     bucket, prefix=f"sds/{from_company_id}"
                 )
@@ -66,7 +72,7 @@ def merge_company(
                         copied_blob = bucket.copy_blob(
                             blob, bucket, destination_blob_name
                         )
-                        metageneration_match_precondition=copied_blob.metageneration
+                        metageneration_match_precondition = copied_blob.metageneration
                         copied_blob.metadata.company_id = to_company_id
                         copied_blob.patch(
                             if_metageneration_match=metageneration_match_precondition

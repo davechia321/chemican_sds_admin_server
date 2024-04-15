@@ -38,6 +38,7 @@ class CompanyPlanScheduleCreate(CompanyPlanScheduleBase):
 
 
 class CompanyPlanScheduleDelete(CompanyPlanScheduleBase):
+    id: int
     deleted_at: datetime
 
 
