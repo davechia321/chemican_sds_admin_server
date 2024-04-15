@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud, models, schemas
+from app import crud, schemas, usecase
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
@@ -13,7 +13,10 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification, sendSuccess, sendError
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.schemas.company_plan_schedule import CompanyPlanSchedule, CompanyPlanScheduleCreate
+from app.schemas.company_plan_schedule import (
+    CompanyPlanSchedule,
+    CompanyPlanScheduleCreate,
+)
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
@@ -114,13 +117,7 @@ def count_companies(
     try:
         result = crud.company.count(db=db)
 
-        return JSONResponse(
-            content=jsonable_encoder(
-                {
-                    "total": result,
-                }
-            )
-        )
+        return JSONResponse(content=jsonable_encoder({"total": result}))
 
     except Exception as e:
         db.rollback()
@@ -380,7 +377,7 @@ def update_company(
                 else []
             )
             for from_uuid in from_uuids:
-                models.merge_company(
+                usecase.merge_company(
                     db,
                     migrate_sds,
                     migrate_user,
@@ -415,8 +412,8 @@ def update_company(
                     migrate_text += f"\n・{from_uuid}"
 
         if prev_plan_id != plan_id:
-            prev_plan_amount = models.get_plan_max_upload_amount(prev_plan_id)
-            next_plan_amount = models.get_plan_max_upload_amount(plan_id)
+            prev_plan_amount = usecase.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = usecase.get_plan_max_upload_amount(plan_id)
             common_text = (
                 f"\n企業名: {name}\nUUID: {company_id}"
                 + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
@@ -483,7 +480,7 @@ def execute_scheduled_plan_changes(
             )
             prev_plan_id = company.plan_id
             for from_uuid in from_uuids:
-                models.merge_company(
+                usecase.merge_company(
                     db,
                     schedule.migrate_sds,
                     schedule.migrate_user,
@@ -512,8 +509,8 @@ def execute_scheduled_plan_changes(
                     migrate_text += "\n移行企業UUID:"
                     for from_uuid in from_uuids:
                         migrate_text += f"\n・{from_uuid}"
-            prev_plan_amount = models.get_plan_max_upload_amount(prev_plan_id)
-            next_plan_amount = models.get_plan_max_upload_amount(
+            prev_plan_amount = usecase.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = usecase.get_plan_max_upload_amount(
                 updated_company.plan_id
             )
             common_text = (
