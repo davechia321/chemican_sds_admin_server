@@ -64,29 +64,13 @@ class Sds(BaseModel):
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="sds", uselist=True, lazy="noload",
     )
-    assistant_log_section8_list = relationship(
-        "AssistantLogSection8", back_populates="sds", uselist=True, lazy="noload",
-    )
     sds_products = relationship(
         "SdsProduct",
         back_populates="sds",
         uselist=True,
         lazy="noload",
         primaryjoin="and_(Sds.uuid==SdsProduct.sds_id, SdsProduct.deleted_at.is_(None))",
-    )
-    sds_section1_manufacturers = relationship(
-        "SdsSection1Manufacturer",
-        back_populates="sds",
-        uselist=True,
-        cascade="all, delete-orphan",
-        lazy="noload",
-    )
-    sds_section1_importers = relationship(
-        "SdsSection1Importer",
-        back_populates="sds",
-        uselist=True,
-        cascade="all, delete-orphan",
-        lazy="noload",
+        order_by='SdsProduct.id.asc()'
     )
     sds_section8_list = relationship(
         "SdsSection8",
@@ -95,23 +79,8 @@ class Sds(BaseModel):
         lazy="noload",
         primaryjoin="and_(Sds.uuid==SdsSection8.sds_id, SdsSection8.deleted_at.is_(None))",
     )
-    sds_section8_jsoh_list = relationship(
-        "SdsSection8JSOH", back_populates="sds", uselist=True, lazy="noload",
-    )
-    sds_section8_dnel_dmel_list = relationship(
-        "SdsSection8DNELDMEL", back_populates="sds", uselist=True, lazy="noload",
-    )
-    sds_section8_acgih_list = relationship(
-        "SdsSection8ACGIH", back_populates="sds", uselist=True, lazy="noload",
-    )
-    sds_section9_list = relationship(
-        "SdsSection9", back_populates="sds", uselist=True, lazy="noload",
-    )
     sds_section14 = relationship(
         "SdsSection14", back_populates="sds", uselist=False, lazy="noload",
-    )
-    sds_section15_list = relationship(
-        "SdsSection15", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_type = relationship(
         "SdsType", back_populates="sds", uselist=False, lazy="noload",
@@ -122,3 +91,5 @@ class Sds(BaseModel):
     dynamic_list_result = relationship(
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
+    tags = relationship('Tag', secondary='sds_tag', back_populates='sds')
+

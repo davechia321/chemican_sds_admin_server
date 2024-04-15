@@ -7,13 +7,15 @@ import boto3
 import pytest
 import requests
 from app import crud, schemas
-from app.constant.constant import LIMITED_LOGIN_WEEKS
+from app.constant.constant import (
+    LIMITED_LOGIN_WEEKS,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+)
 from app.constant.enum import (LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
-from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -21,7 +23,6 @@ from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment
-from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
 from app.models.department import Department
 from app.models.department_user import DepartmentUser
@@ -51,6 +52,8 @@ from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
                                       SdsSection15Material)
 from app.models.sds_type import SdsType
 from app.models.sds_section_updated_by_ai import SdsSectionUpdatedByAi
+from app.models.sds_tag import SdsTag
+from app.models.tag import Tag
 from app.models.user import User
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.models.whitelist_ip import WhitelistIp
@@ -127,40 +130,89 @@ from app.tests.utils.utils import get_superuser_token_headers
 from botocore import stub
 from fastapi.testclient import TestClient
 from jose import jwt
+from pydantic import PostgresDsn
 from sqlalchemy import update
 from sqlalchemy.orm import Session
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+
+@pytest.fixture(scope="function", autouse=True)
+def db_for_api(mocker, worker_id) -> Generator:
+    # デバッグの際はecho=TrueにするとSQLがLog出力される
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = SessionLocal()
+
+    mocker.patch(
+        "app.api.deps.SessionLocal",
+        return_value=session,
+    )
+
+    yield session
+
+    session.close()
 
 
 @pytest.fixture(scope="function")
-def db() -> Generator:
-    yield SessionLocal()
+def db(mocker, worker_id) -> Generator:
+    # デバッグの際はecho=TrueにするとSQLがLog出力される
+    engine = create_engine(
+        PostgresDsn.build(
+            scheme="postgresql",
+            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
+            host=os.getenv("SDS_SCAN_DB_HOST"),
+            path=f"/app_test_{worker_id}",
+        ),
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=-1,
+    )
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = SessionLocal()
+
+    yield session
+
+    session.close()
 
 
 @pytest.fixture(scope="function")
-def client() -> Generator:
+def client(worker_id) -> Generator:
     with TestClient(app) as c:
         yield c
 
 
 @pytest.fixture(scope="function")
-def superuser_token_headers(client: TestClient) -> Dict[str, str]:
+def superuser_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
     return get_superuser_token_headers(client)
 
 
 @pytest.fixture(scope="function")
-def botuser_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def botuser_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email="f-oda+bot@good-mgr.com", db=db
     )
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
-    user = crud.user.get_by_email(db, email=customer_company_user_email)
+def normal_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
+    user = crud.user.get_by_email(db=db, email=customer_company_user_email)
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
-        delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=datetime.timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     return {
@@ -170,35 +222,35 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 
 
 @pytest.fixture(scope="function")
-def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def assistant_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def manager_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def manager_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=manager_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def supervisor_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=supervisor_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def supervisor_user2_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=supervisor_user2_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def assistant_user2_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user2_email, db=db
     )
@@ -206,13 +258,13 @@ def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str,
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient, db: Session, mocker
 ) -> Dict[str, str]:
     user = crud.user.get_by_email(db, email=other_customer_company_user_email)
 
     access_token = generate_jwt_token(
         uuid=user.uuid,
-        delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=datetime.timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
     return {
@@ -223,7 +275,7 @@ def other_company_user_token_headers(
 
 @pytest.fixture(scope="function")
 def language_detect_api_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient, db: Session, mocker
 ) -> Dict[str, str]:
     access_payload = {
         "token_type": "access_token",
@@ -241,8 +293,7 @@ def language_detect_api_token_headers(
 
 
 @pytest.fixture(scope="function")
-def create_superuser():
-    session = SessionLocal()
+def create_superuser(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -254,7 +305,7 @@ def create_superuser():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db=db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -270,19 +321,18 @@ def create_superuser():
         department=super_user_department,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
 
     res = {
         "user": copy.deepcopy(user),
         "company": copy.deepcopy(user),
     }
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_expired_unactivated_user():
-    session = SessionLocal()
+def create_expired_unactivated_user(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -294,7 +344,7 @@ def create_expired_unactivated_user():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -310,7 +360,7 @@ def create_expired_unactivated_user():
         department=super_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     two_weeks_ago = datetime.datetime.now(
     ) - datetime.timedelta(weeks=LIMITED_LOGIN_WEEKS)
@@ -319,16 +369,15 @@ def create_expired_unactivated_user():
         .where(User.uuid == user.uuid)
         .values(created_at=two_weeks_ago)
     )
-    session.execute(stmt)
+    db.execute(stmt)
 
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_halfways_unactivated_user():
-    session = SessionLocal()
+def create_halfways_unactivated_user(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -340,7 +389,7 @@ def create_halfways_unactivated_user():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -356,7 +405,7 @@ def create_halfways_unactivated_user():
         department=super_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     half_weeks_ago = datetime.datetime.now(
     ) - datetime.timedelta(days=LIMITED_LOGIN_WEEKS*7/2 - 1)
@@ -365,16 +414,15 @@ def create_halfways_unactivated_user():
         .where(User.uuid == user.uuid)
         .values(created_at=half_weeks_ago)
     )
-    session.execute(stmt)
+    db.execute(stmt)
 
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_recent_unactivated_user():
-    session = SessionLocal()
+def create_recent_unactivated_user(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -386,7 +434,7 @@ def create_recent_unactivated_user():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
@@ -402,16 +450,15 @@ def create_recent_unactivated_user():
         department=super_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_admin_company():
-    session = SessionLocal()
+def create_admin_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name=super_company_name,
         customer_id="",
@@ -423,15 +470,14 @@ def create_admin_company():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_admin_user():
-    session = SessionLocal()
+def create_admin_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
         first_name="アドミン太郎",
@@ -446,15 +492,14 @@ def create_admin_user():
         department=super_user_department,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_bot_user():
-    session = SessionLocal()
+def create_bot_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=bot_user_uuid,
         first_name="ボット",
@@ -469,15 +514,14 @@ def create_bot_user():
         department="",
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_manager_user():
-    session = SessionLocal()
+def create_deactivated_manager_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
@@ -492,15 +536,14 @@ def create_deactivated_manager_user():
         role_id=RoleId.MANAGER,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_manager_user():
-    session = SessionLocal()
+def create_manager_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
@@ -515,15 +558,14 @@ def create_manager_user():
         role_id=RoleId.MANAGER,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_supervisor_user():
-    session = SessionLocal()
+def create_deactivated_supervisor_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
@@ -538,15 +580,14 @@ def create_deactivated_supervisor_user():
         role_id=RoleId.SUPERVISOR,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_supervisor_user():
-    session = SessionLocal()
+def create_supervisor_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
@@ -561,15 +602,14 @@ def create_supervisor_user():
         role_id=RoleId.SUPERVISOR,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_supervisor_user2():
-    session = SessionLocal()
+def create_supervisor_user2(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=supervisor_user2_uuid,
         first_name=supervisor_user2_name,
@@ -584,15 +624,14 @@ def create_supervisor_user2():
         role_id=RoleId.SUPERVISOR,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivated_assistant_user():
-    session = SessionLocal()
+def create_deactivated_assistant_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
@@ -607,15 +646,14 @@ def create_deactivated_assistant_user():
         role_id=RoleId.ASSISTANT,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_user():
-    session = SessionLocal()
+def create_assistant_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
@@ -630,15 +668,14 @@ def create_assistant_user():
         role_id=RoleId.ASSISTANT,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_user2():
-    session = SessionLocal()
+def create_assistant_user2(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=assistant_user2_uuid,
         first_name=assistant_user2_name,
@@ -653,15 +690,14 @@ def create_assistant_user2():
         role_id=RoleId.ASSISTANT,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_company():
-    session = SessionLocal()
+def create_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -673,15 +709,14 @@ def create_company():
         renewed_at=None,
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_companies() -> List[Company]:
-    session = SessionLocal()
+def create_companies(db: Session, worker_id) -> List[Company]:
     res = []
     for i in range(10):
         company_in = schemas.CompanyCreate(
@@ -695,15 +730,14 @@ def create_companies() -> List[Company]:
             renewed_at=None,
             subscribed_at=None,
         )
-        company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+        company = crud.company.create(db, obj_in=company_in)  # noqa: F841
         res.append(copy.deepcopy(company))
-        session.commit()
+        db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_free_company():
-    session = SessionLocal()
+def create_subscribed_free_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -715,15 +749,14 @@ def create_subscribed_free_company():
         subscribed_at=None,
         renewed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_100_company():
-    session = SessionLocal()
+def create_subscribed_trial_100_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -737,15 +770,14 @@ def create_subscribed_trial_100_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_300_company():
-    session = SessionLocal()
+def create_subscribed_trial_300_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -759,15 +791,14 @@ def create_subscribed_trial_300_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_trial_500_company():
-    session = SessionLocal()
+def create_subscribed_trial_500_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -781,15 +812,14 @@ def create_subscribed_trial_500_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_starter_company():
-    session = SessionLocal()
+def create_subscribed_starter_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -803,15 +833,14 @@ def create_subscribed_starter_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_starter_2500_company():
-    session = SessionLocal()
+def create_subscribed_starter_2500_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -825,15 +854,14 @@ def create_subscribed_starter_2500_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_company():
-    session = SessionLocal()
+def create_subscribed_growth_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -847,15 +875,14 @@ def create_subscribed_growth_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_5000_company():
-    session = SessionLocal()
+def create_subscribed_growth_5000_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -869,15 +896,14 @@ def create_subscribed_growth_5000_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_growth_7500_company():
-    session = SessionLocal()
+def create_subscribed_growth_7500_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -891,15 +917,14 @@ def create_subscribed_growth_7500_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_business_company():
-    session = SessionLocal()
+def create_subscribed_business_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -913,15 +938,14 @@ def create_subscribed_business_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_enterprise_company():
-    session = SessionLocal()
+def create_subscribed_enterprise_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -935,15 +959,14 @@ def create_subscribed_enterprise_company():
         renewed_at=datetime.datetime.fromtimestamp(
             customer_company_renewed_at,),
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deleted_company():
-    session = SessionLocal()
+def create_deleted_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         phone=customer_company_phone,
@@ -956,15 +979,14 @@ def create_deleted_company():
         deleted_at=datetime.datetime.fromtimestamp(0),
         subscribed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_free_other_company():
-    session = SessionLocal()
+def create_subscribed_free_other_company(db: Session, worker_id):
     company_in = schemas.CompanyCreate(
         name="株式会社別の企業です",
         phone=other_customer_company_phone,
@@ -976,15 +998,14 @@ def create_subscribed_free_other_company():
         subscribed_at=None,
         renewed_at=None,
     )
-    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deactivate_user():
-    session = SessionLocal()
+def create_deactivate_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -999,15 +1020,14 @@ def create_deactivate_user():
         department=customer_company_user_department,
         is_active=False,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_user():
-    session = SessionLocal()
+def create_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1021,24 +1041,23 @@ def create_user():
         position=customer_company_user_position,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)
-    department = crud.department.create(session, obj_in=schemas.DepartmentCreate(
+    user = crud.user.create(db, obj_in=user_in)
+    department = crud.department.create(db, obj_in=schemas.DepartmentCreate(
         name=customer_company_user_department,
         company_id=customer_company_uuid,
     ))
-    crud.department_user.create(session, obj_in=schemas.DepartmentUserCreate(
+    crud.department_user.create(db, obj_in=schemas.DepartmentUserCreate(
         department_id=department.uuid,
         user_id=user.uuid
     ))
-    session.commit()
-    res = crud.user.get(session, customer_company_user_uuid)
+    db.commit()
+    res = crud.user.get(db, customer_company_user_uuid)
 
     return res
 
 
 @pytest.fixture(scope="function")
-def create_company_other_user():
-    session = SessionLocal()
+def create_company_other_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_other_user_uuid,
         first_name=customer_company_other_user_name,
@@ -1053,15 +1072,14 @@ def create_company_other_user():
         position=customer_company_other_user_position,
         department=customer_company_other_user_department,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_other_company_user():
-    session = SessionLocal()
+def create_other_company_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=other_customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1076,15 +1094,14 @@ def create_other_company_user():
         position=other_customer_company_user_position,
         department=other_customer_company_user_department,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_deleted_user():
-    session = SessionLocal()
+def create_deleted_user(db: Session, worker_id):
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
         first_name="緑谷出久",
@@ -1099,31 +1116,29 @@ def create_deleted_user():
         phone=customer_company_user_phone,
         position=customer_company_user_position,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_whitelist_ip():
-    session = SessionLocal()
+def create_whitelist_ip(db: Session, worker_id):
     whitelist_ip_in = schemas.WhitelistIpCreate(
         company_id=customer_company_uuid,
         ip_address="127.0.0.1",
         name="株式会社Before Test:IPアドレス",
     )
     whitelist_ip = crud.whitelist_ip.create(
-        session, obj_in=whitelist_ip_in
+        db, obj_in=whitelist_ip_in
     )  # noqa: F841
     res = copy.deepcopy(whitelist_ip)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_sds_completed() -> Sds:
-    session = SessionLocal()
+def create_sds_completed(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1325,7 +1340,7 @@ def create_sds_completed() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -1338,7 +1353,7 @@ def create_sds_completed() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -1366,15 +1381,14 @@ def create_sds_completed() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
     res = copy.deepcopy(sds)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_sds_processed() -> Sds:
-    session = SessionLocal()
+def create_sds_processed(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1573,7 +1587,7 @@ def create_sds_processed() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -1586,7 +1600,7 @@ def create_sds_processed() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -1614,10 +1628,10 @@ def create_sds_processed() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -1641,8 +1655,7 @@ def create_sds_processed() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_processing() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -1841,7 +1854,7 @@ def create_sds_second_check_processing() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -1854,7 +1867,7 @@ def create_sds_second_check_processing() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -1881,17 +1894,15 @@ def create_sds_second_check_processing() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
     res = copy.deepcopy(sds)
-    session.commit()
+    db.commit()
 
     return res
 
 
 @pytest.fixture(scope="function")
-def create_sdses_assort_done():
-    session = SessionLocal()
-
+def create_sdses_assort_done(db: Session, worker_id):
     sds_in_list = [
         schemas.sds.SdsCreate(
             id=0,
@@ -2090,7 +2101,7 @@ def create_sdses_assort_done():
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=0,
                             flash_point=f"{k}",
-                            flash_point_unit=f"{k}",
+                            unit_id=100,
                             flash_point_min=k,
                             flash_point_max=k,
                             flash_point_inequality_sign=k,
@@ -2103,7 +2114,7 @@ def create_sdses_assort_done():
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=0,
                             boiling_point=f"{k}",
-                            boiling_point_unit=f"{k}",
+                            unit_id=100,
                             boiling_point_min=k,
                             boiling_point_max=k,
                             boiling_point_inequality_sign=k,
@@ -2132,10 +2143,10 @@ def create_sdses_assort_done():
         )
         for i in range(50)
     ]
-    sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa E501
-    session.commit()
+    sdses = crud.sds.create_bulk(db, list_obj_in=sds_in_list)  # noqa E501
+    db.commit()
     sdses = crud.sds.get_sdses(
-        session,
+        db,
         company_id=customer_company_uuid,
         has_product=True,
         has_section1=True,
@@ -2159,8 +2170,7 @@ def create_sdses_assort_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_assort() -> Sds:
-    session = SessionLocal()
+def create_sds_assort(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2399,7 +2409,7 @@ def create_sds_assort() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -2412,7 +2422,7 @@ def create_sds_assort() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -2439,10 +2449,10 @@ def create_sds_assort() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2467,8 +2477,7 @@ def create_sds_assort() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_processing_nodata():
-    session = SessionLocal()
+def create_sds_first_check_processing_nodata(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2498,10 +2507,10 @@ def create_sds_first_check_processing_nodata():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2525,8 +2534,7 @@ def create_sds_first_check_processing_nodata():
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_processing():
-    session = SessionLocal()
+def create_sds_first_check_processing(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2728,7 +2736,7 @@ def create_sds_first_check_processing():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -2741,7 +2749,7 @@ def create_sds_first_check_processing():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -2768,10 +2776,10 @@ def create_sds_first_check_processing():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2795,8 +2803,7 @@ def create_sds_first_check_processing():
 
 
 @pytest.fixture(scope="function")
-def create_sds_before_assort():
-    session = SessionLocal()
+def create_sds_before_assort(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2824,10 +2831,10 @@ def create_sds_before_assort():
             sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2851,8 +2858,7 @@ def create_sds_before_assort():
 
 
 @pytest.fixture(scope="function")
-def create_sds_product_from_ai():
-    session = SessionLocal()
+def create_sds_product_from_ai(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -2934,10 +2940,10 @@ def create_sds_product_from_ai():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -2961,8 +2967,7 @@ def create_sds_product_from_ai():
 
 
 @pytest.fixture(scope="function")
-def create_sds_before_assort_with_product():
-    session = SessionLocal()
+def create_sds_before_assort_with_product(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3036,10 +3041,10 @@ def create_sds_before_assort_with_product():
             sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3063,8 +3068,7 @@ def create_sds_before_assort_with_product():
 
 
 @pytest.fixture(scope="function")
-def create_sds_first_check_done():
-    session = SessionLocal()
+def create_sds_first_check_done(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3266,7 +3270,7 @@ def create_sds_first_check_done():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -3279,7 +3283,7 @@ def create_sds_first_check_done():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -3306,10 +3310,10 @@ def create_sds_first_check_done():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3333,8 +3337,7 @@ def create_sds_first_check_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_done() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_done(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3545,7 +3548,7 @@ def create_sds_second_check_done() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -3558,7 +3561,7 @@ def create_sds_second_check_done() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -3611,10 +3614,10 @@ def create_sds_second_check_done() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3638,8 +3641,7 @@ def create_sds_second_check_done() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_second_check_done2() -> Sds:
-    session = SessionLocal()
+def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -3850,7 +3852,7 @@ def create_sds_second_check_done2() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -3863,7 +3865,7 @@ def create_sds_second_check_done2() -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -3916,10 +3918,10 @@ def create_sds_second_check_done2() -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -3943,8 +3945,7 @@ def create_sds_second_check_done2() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_processed():
-    session = SessionLocal()
+def create_sds_analisys_processed(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -4144,7 +4145,7 @@ def create_sds_analisys_processed():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -4157,7 +4158,7 @@ def create_sds_analisys_processed():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -4184,10 +4185,10 @@ def create_sds_analisys_processed():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -4211,8 +4212,7 @@ def create_sds_analisys_processed():
 
 
 @pytest.fixture(scope="function")
-def create_sds_uploading():
-    session = SessionLocal()
+def create_sds_uploading(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=customer_company_sds_uuid,
@@ -4247,10 +4247,10 @@ def create_sds_uploading():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -4274,8 +4274,7 @@ def create_sds_uploading():
 
 
 @pytest.fixture(scope="function")
-def create_other_company_sds_assort_done():
-    session = SessionLocal()
+def create_other_company_sds_assort_done(db: Session, worker_id):
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=other_customer_company_sds_uuid,
@@ -4474,7 +4473,7 @@ def create_other_company_sds_assort_done():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         flash_point=f"{k}",
-                        flash_point_unit=f"{k}",
+                        unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
                         flash_point_inequality_sign=k,
@@ -4487,7 +4486,7 @@ def create_other_company_sds_assort_done():
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         boiling_point=f"{k}",
-                        boiling_point_unit=f"{k}",
+                        unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
                         boiling_point_inequality_sign=k,
@@ -4514,10 +4513,10 @@ def create_other_company_sds_assort_done():
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
+    sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
+    db.commit()
     sds = crud.sds.get_sds(
-        session,
+        db,
         uuid=other_customer_company_sds_uuid,
         has_product=True,
         has_section1=True,
@@ -4541,8 +4540,7 @@ def create_other_company_sds_assort_done():
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=assistant_user_uuid,
@@ -4552,15 +4550,14 @@ def create_assistant_log() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_supervisor() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_supervisor(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4570,15 +4567,14 @@ def create_assistant_log_with_supervisor() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_manager() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_manager(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=manager_user_uuid,
@@ -4588,15 +4584,14 @@ def create_assistant_log_with_manager() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_with_admin() -> AssistantLog:
-    session = SessionLocal()
+def create_assistant_log_with_admin(db: Session, worker_id) -> AssistantLog:
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         id=None,
         user_id=super_user_uuid,
@@ -4606,15 +4601,14 @@ def create_assistant_log_with_admin() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(
-        db=session, obj_in=assistant_log_in)
+        db=db, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
-    session = SessionLocal()
+def create_assistant_log_cross_check_admin(db: Session, worker_id) -> AssistantLogCrossCheck:
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=super_user_uuid,
@@ -4623,15 +4617,14 @@ def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
         ended_at=None,
         deleted_at=None,
     )
-    log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+    log = crud.assistant_log_cross_check.create(db=db, obj_in=obj_in)
     res = copy.deepcopy(log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
-    session = SessionLocal()
+def create_assistant_log_cross_check(db: Session, worker_id) -> AssistantLogCrossCheck:
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4640,15 +4633,14 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
         ended_at=None,
         deleted_at=None,
     )
-    log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+    log = crud.assistant_log_cross_check.create(db=db, obj_in=obj_in)
     res = copy.deepcopy(log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:  # noqa E501
-    session = SessionLocal()
+def create_assistant_log_cross_check_comment(db: Session, worker_id) -> AssistantLogCrossCheckComment:  # noqa E501
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -4658,7 +4650,7 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
         deleted_at=None,
     )
     assistant_log_cross_check = crud.assistant_log_cross_check.create(
-        db=session, obj_in=obj_in
+        db=db, obj_in=obj_in
     )
     obj_in = schemas.assistant_log_cross_check_comment.AssistantLogCrossCheckCommentCreate(  # noqa E501
         id=None,
@@ -4668,15 +4660,14 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
         comment="Test comment",
     )
     log = crud.assistant_log_cross_check_comment.create(
-        db=session, obj_in=obj_in)
+        db=db, obj_in=obj_in)
     res = copy.deepcopy(log)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_assort() -> AssistantLogAssort:
-    session = SessionLocal()
+def create_assistant_log_assort(db: Session, worker_id) -> AssistantLogAssort:
     assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(  # noqa E501
         id=None,
         user_id=assistant_user_uuid,
@@ -4684,2069 +4675,208 @@ def create_assistant_log_assort() -> AssistantLogAssort:
         comment="Test comment",
     )
     assistant_log_assort = crud.assistant_log_assort.create(
-        db=session, obj_in=assistant_log_assort_in
+        db=db, obj_in=assistant_log_assort_in
     )
     res = copy.deepcopy(assistant_log_assort)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def teardown_before_test():
-    session = SessionLocal()
-    session.query(UserReanalysisComment).delete()
-    session.commit()
+def teardown_before_test(db: Session, worker_id):
+    db.query(UserReanalysisComment).delete()
 
-    session = SessionLocal()
-    session.query(DynamicListResult).delete()
-    session.commit()
+    db.query(DynamicListResult).delete()
 
-    session = SessionLocal()
-    session.query(DynamicList).delete()
-    session.commit()
+    db.query(DynamicList).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
+    db.query(AssistantLogAssort).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogAssort).delete()
-    session.commit()
+    db.query(AssistantLogCannotAnalysis).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCannotAnalysis).delete()
-    session.commit()
+    db.query(AssistantLogCrossCheckComment).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheckComment).delete()
-    session.commit()
+    db.query(AssistantLogCrossCheck).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheck).delete()
-    session.commit()
+    db.query(AssistantLog).delete()
 
-    session = SessionLocal()
-    session.query(AssistantLog).delete()
-    session.commit()
+    db.query(SdsSectionUpdatedByAi).delete()
 
-    session = SessionLocal()
-    session.query(SdsSectionUpdatedByAi).delete()
-    session.commit()
+    db.query(SdsType).delete()
 
-    session = SessionLocal()
-    session.query(SdsType).delete()
-    session.commit()
+    db.query(SdsSection15Cas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15Cas).delete()
-    session.commit()
+    db.query(SdsSection15Material).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15Material).delete()
-    session.commit()
+    db.query(SdsSection15).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection15).delete()
-    session.commit()
+    db.query(SdsSection14).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection14).delete()
-    session.commit()
+    db.query(SdsSection9BoilingPoint).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9BoilingPoint).delete()
-    session.commit()
+    db.query(SdsSection9FlashPoint).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9FlashPoint).delete()
-    session.commit()
+    db.query(SdsSection9).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection9).delete()
-    session.commit()
+    db.query(SdsSection8).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8).delete()
-    session.commit()
+    db.query(SdsSection8ACGIHCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHCas).delete()
-    session.commit()
+    db.query(SdsSection8ACGIHMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHMaterial).delete()
-    session.commit()
+    db.query(SdsSection8ACGIH).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8ACGIH).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMELCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELCas).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMELMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELMaterial).delete()
-    session.commit()
+    db.query(SdsSection8DNELDMEL).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMEL).delete()
-    session.commit()
+    db.query(SdsSection8JSOHCas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOHCas).delete()
-    session.commit()
+    db.query(SdsSection8JSOHMaterial).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOHMaterial).delete()
-    session.commit()
+    db.query(SdsSection8JSOH).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection8JSOH).delete()
-    session.commit()
+    db.query(SdsSection3Cas).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3Cas).delete()
-    session.commit()
+    db.query(SdsSection3Material).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3Material).delete()
-    session.commit()
+    db.query(SdsSection3).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection3).delete()
-    session.commit()
+    db.query(SdsSection2Hazard).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2Hazard).delete()
-    session.commit()
+    db.query(SdsSection2).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2).delete()
-    session.commit()
+    db.query(SdsSection2Label).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection2Label).delete()
-    session.commit()
+    db.query(SdsSection1Importer).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection1Importer).delete()
-    session.commit()
+    db.query(SdsSection1Manufacturer).delete()
 
-    session = SessionLocal()
-    session.query(SdsSection1Manufacturer).delete()
-    session.commit()
+    db.query(SdsProduct).delete()
 
-    session = SessionLocal()
-    session.query(SdsProduct).delete()
-    session.commit()
+    db.query(SdsDepartment).delete()
 
-    session = SessionLocal()
-    session.query(SdsDepartment).delete()
-    session.commit()
+    db.query(SdsTag).delete()
 
-    session = SessionLocal()
-    session.query(Sds).delete()
-    session.commit()
+    db.query(Tag).delete()
 
-    session = SessionLocal()
-    session.query(DepartmentUser).delete()
-    session.commit()
+    db.query(Sds).delete()
 
-    session = SessionLocal()
-    session.query(Department).delete()
-    session.commit()
+    db.query(DepartmentUser).delete()
 
-    session = SessionLocal()
-    session.query(User).delete()
-    session.commit()
+    db.query(Department).delete()
 
-    session = SessionLocal()
-    session.query(WhitelistIp).delete()
-    session.commit()
+    db.query(User).delete()
 
-    session = SessionLocal()
-    session.query(Company).delete()
+    db.query(WhitelistIp).delete()
 
-    session.commit()
-    # アップデートしたらsession.close_all_sessions()に変更
-    session.close_all()
+    db.query(Company).delete()
+
+    db.commit()
+    # アップデートしたらdb.close_all_sessions()に変更
+    db.close_all()
     yield
 
 
 @pytest.fixture(scope="function")
-def teardown():
-    yield
-    session = SessionLocal()
-    session.query(UserReanalysisComment).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(DynamicListResult).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(DynamicList).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheckComment).delete()
-    session.commit()
-    session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
-    session = SessionLocal()
-    session.query(AssistantLogAssort).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(AssistantLogCannotAnalysis).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(AssistantLogCrossCheck).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(AssistantLog).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSectionUpdatedByAi).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsType).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection1Importer).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection1Manufacturer).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection15Cas).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection15Material).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection15).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection14).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection9BoilingPoint).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection9FlashPoint).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection9).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHCas).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8ACGIHMaterial).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8ACGIH).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELCas).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMELMaterial).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8DNELDMEL).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8JSOHCas).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8JSOHMaterial).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection8JSOH).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection3Cas).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection3Material).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection3).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2Hazard).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2Label).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsProduct).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsDepartment).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(Sds).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(DepartmentUser).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(Department).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(WhitelistIp).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(User).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(Company).delete()
-
-    session.commit()
-    # アップデートしたらsession.close_all_sessions()に変更
-    session.close_all()
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_show_success(mocker):
-    mocker.patch(
-        "stripe.PromotionCode.retrieve",
-        return_value={
-            "id": "promo_1LazjyFfyrzQ8SuG1Pum08LL",
-            "object": "promotion_code",
-            "active": True,
-            "code": "SDSSCANTHREE",
-            "coupon": {
-                "id": "vHIrhKLn",
-                "object": "coupon",
-                "amount_off": None,
-                "created": 1661509578,
-                "currency": None,
-                "duration": "repeating",
-                "duration_in_months": 3,
-                "livemode": False,
-                "max_redemptions": None,
-                "metadata": {},
-                "name": "3ヶ月無料キャンペーン",
-                "percent_off": 100.0,
-                "redeem_by": None,
-                "times_redeemed": 4,
-                "valid": True,
-            },
-            "created": 1661509578,
-            "customer": None,
-            "expires_at": None,
-            "livemode": False,
-            "max_redemptions": None,
-            "metadata": {},
-            "restrictions": {
-                "first_time_transaction": False,
-                "minimum_amount": None,
-                "minimum_amount_currency": None,
-            },
-            "times_redeemed": 1,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_show_fail(mocker):
-    mocker.patch("stripe.PromotionCode.retrieve", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_index_success(mocker):
-    mocker.patch(
-        "stripe.PromotionCode.list",
-        return_value={
-            "object": "list",
-            "url": "/v1/promotion_codes",
-            "has_more": False,
-            "data": [
-                {
-                    "id": "promo_1LazjyFfyrzQ8SuG1Pum08LL",
-                    "object": "promotion_code",
-                    "active": True,
-                    "code": "SDSSCANTHREE",
-                    "coupon": {
-                        "id": "vHIrhKLn",
-                        "object": "coupon",
-                        "amount_off": None,
-                        "created": 1661509578,
-                        "currency": None,
-                        "duration": "repeating",
-                        "duration_in_months": 3,
-                        "livemode": False,
-                        "max_redemptions": None,
-                        "metadata": {},
-                        "name": "3ヶ月無料キャンペーン",
-                        "percent_off": 100.0,
-                        "redeem_by": None,
-                        "times_redeemed": 4,
-                        "valid": True,
-                    },
-                    "created": 1661509578,
-                    "customer": None,
-                    "expires_at": None,
-                    "livemode": False,
-                    "max_redemptions": None,
-                    "metadata": {},
-                    "restrictions": {
-                        "first_time_transaction": False,
-                        "minimum_amount": None,
-                        "minimum_amount_currency": None,
-                    },
-                    "times_redeemed": 1,
-                },
-            ],
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_index_empty(mocker):
-    mocker.patch(
-        "stripe.PromotionCode.list",
-        return_value={
-            "object": "list",
-            "url": "/v1/promotion_codes",
-            "has_more": False,
-            "data": [],
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_index_fail(mocker):
-    mocker.patch("stripe.PromotionCode.list", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_payment_methods_index_success(mocker):
-    mocker.patch(
-        "stripe.Customer.list_payment_methods",
-        return_value={
-            "object": "list",
-            "data": [
-                {
-                    "id": "card_1LcScZFfyrzQ8SuGoHDFOZSl",
-                    "object": "payment_method",
-                    "billing_details": {
-                        "address": {
-                            "city": None,
-                            "country": None,
-                            "line1": None,
-                            "line2": None,
-                            "postal_code": None,
-                            "state": None,
-                        },
-                        "email": None,
-                        "name": None,
-                        "phone": None,
-                    },
-                    "card": {
-                        "brand": "visa",
-                        "checks": {
-                            "address_line1_check": None,
-                            "address_postal_code_check": None,
-                            "cvc_check": "pass",
-                        },
-                        "country": "US",
-                        "exp_month": 1,
-                        "exp_year": 2023,
-                        "fingerprint": "bGrjqbD7Q4f5Scsr",
-                        "funding": "credit",
-                        "generated_from": None,
-                        "last4": "4242",
-                        "networks": {"available": ["visa"], "preferred": None},
-                        "three_d_secure_usage": {"supported": True},
-                        "wallet": None,
-                    },
-                    "created": 1661858923,
-                    "customer": customer_company_customer_id,
-                    "livemode": False,
-                    "metadata": {},
-                    "type": "card",
-                }
-            ],
-            "has_more": False,
-            "url": f"""
-                /v1/customers/{customer_company_customer_id}/payment_methods
-            """,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_payment_methods_index_success_empty(mocker):
-    mocker.patch(
-        "stripe.Customer.list_payment_methods",
-        return_value={
-            "object": "list",
-            "data": [],
-            "has_more": False,
-            "url": f"""
-                /v1/customers/{customer_company_customer_id}/payment_methods
-            """,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_payment_methods_index_fail(mocker):
-    mocker.patch("stripe.Customer.list_payment_methods", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_payment_methods_delete_success(mocker):
-    mocker.patch(
-        "stripe.PaymentMethod.detach",
-        return_value={
-            "object": "list",
-            "url": f"/v1/customers/{customer_company_customer_id}/payment_methods",
-            "has_more": False,
-            "data": [
-                {
-                    "id": customer_company_payment_method_id,
-                    "object": "payment_method",
-                    "billing_details": {
-                        "address": {
-                            "city": None,
-                            "country": None,
-                            "line1": None,
-                            "line2": None,
-                            "postal_code": None,
-                            "state": None,
-                        },
-                        "email": None,
-                        "name": None,
-                        "phone": None,
-                    },
-                    "card": {
-                        "brand": "visa",
-                        "checks": {
-                            "address_line1_check": None,
-                            "address_postal_code_check": None,
-                            "cvc_check": None,
-                        },
-                        "country": "US",
-                        "exp_month": 8,
-                        "exp_year": 2020,
-                        "fingerprint": "ToHYmf7a2XsdFcWd",
-                        "funding": "credit",
-                        "generated_from": None,
-                        "last4": "4242",
-                        "networks": {"available": ["visa"], "preferred": None},
-                        "three_d_secure_usage": {"supported": True},
-                        "wallet": None,
-                    },
-                    "created": 1556596978,
-                    "customer": None,
-                    "livemode": False,
-                    "metadata": {},
-                    "type": "card",
-                },
-            ],
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_price_show_success(mocker):
-    mocker.patch(
-        "stripe.Price.retrieve",
-        return_value={
-            "id": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
-            "object": "price",
-            "active": True,
-            "billing_scheme": "per_unit",
-            "created": 1661735608,
-            "currency": "jpy",
-            "custom_unit_amount": None,
-            "livemode": False,
-            "lookup_key": None,
-            "metadata": {},
-            "nickname": None,
-            "product": "prod_MKblHmJPXIj8xo",
-            "recurring": {
-                "aggregate_usage": None,
-                "interval": "day",
-                "interval_count": 1,
-                "trial_period_days": None,
-                "usage_type": "licensed",
-            },
-            "tax_behavior": "inclusive",
-            "tiers_mode": None,
-            "transform_quantity": None,
-            "type": "recurring",
-            "unit_amount": 100000,
-            "unit_amount_decimal": "100000",
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_price_show_fail(mocker):
-    mocker.patch("stripe.Price.retrieve", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_checkout_create_success(mocker):
-    mocker.patch(
-        "stripe.checkout.Session.create",
-        return_value={
-            "id": """
-                cs_test_a18DU8CQPsAGmjO6SccOhe6iGPoRkYOy82TujlkekGMWzfYgDnk8mgQRYF
-            """,
-            "object": "checkout.session",
-            "after_expiration": None,
-            "allow_promotion_codes": None,
-            "amount_subtotal": None,
-            "amount_total": None,
-            "automatic_tax": {"enabled": False, "status": None},
-            "billing_address_collection": None,
-            "cancel_url": "https://example.com/cancel",
-            "client_reference_id": None,
-            "consent": None,
-            "consent_collection": None,
-            "currency": None,
-            "customer": None,
-            "customer_creation": None,
-            "customer_details": None,
-            "customer_email": None,
-            "expires_at": 1661993540,
-            "livemode": False,
-            "locale": None,
-            "metadata": {},
-            "mode": "payment",
-            "payment_intent": "pi_1EUnBEF5IfL0eXz99dkRR60n",
-            "payment_link": None,
-            "payment_method_collection": None,
-            "payment_method_options": {},
-            "payment_method_types": ["card"],
-            "payment_status": "unpaid",
-            "phone_number_collection": {"enabled": False},
-            "recovered_from": None,
-            "setup_intent": None,
-            "shipping_address_collection": None,
-            "shipping_cost": None,
-            "shipping_details": None,
-            "shipping_options": [],
-            "status": "expired",
-            "submit_type": None,
-            "subscription": None,
-            "success_url": "https://example.com/success",
-            "total_details": None,
-            "url": """
-                https://checkout.stripe.com/pay/9e55825e-75b5-c112-03d2-c84759e21f5a
-            """,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_checkout_create_fail(mocker):
-    mocker.patch("stripe.checkout.Session.create", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_show_success(mocker):
-    mocker.patch(
-        "stripe.Customer.retrieve",
-        return_value={
-            "id": customer_company_customer_id,
-            "object": "customer",
-            "address": None,
-            "balance": 0,
-            "created": 1661489533,
-            "currency": "jpy",
-            "default_currency": "jpy",
-            "default_source": None,
-            "delinquent": False,
-            "description": "株式会社NEC",
-            "discount": None,
-            "email": "f-oda+nec@good-mgr.com",
-            "invoice_prefix": "261FA0B7",
-            "invoice_settings": {
-                "custom_fields": None,
-                "default_payment_method": None,
-                "footer": None,
-                "rendering_options": None,
-            },
-            "livemode": False,
-            "metadata": {"company_id": "f0621622-209d-7369-2f9d-66fd1d815b3f"},
-            "name": "株式会社NEC",
-            "next_invoice_sequence": 1,
-            "phone": None,
-            "preferred_locales": [],
-            "shipping": None,
-            "tax_exempt": "none",
-            "test_clock": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_show_fail(mocker):
-    mocker.patch("stripe.Customer.retrieve", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_create_success(mocker):
-    mocker.patch(
-        "stripe.Customer.create",
-        return_value={
-            "id": customer_company_customer_id,
-            "object": "customer",
-            "address": None,
-            "balance": 0,
-            "created": 1661489533,
-            "currency": None,
-            "default_currency": None,
-            "default_source": None,
-            "delinquent": False,
-            "description": "株式会社NEC",
-            "discount": None,
-            "email": "f-oda+nec@good-mgr.com",
-            "invoice_prefix": "261FA0B7",
-            "invoice_settings": {
-                "custom_fields": None,
-                "default_payment_method": None,
-                "footer": None,
-                "rendering_options": None,
-            },
-            "livemode": False,
-            "metadata": {"company_id": "f0621622-209d-7369-2f9d-66fd1d815b3f"},
-            "name": "株式会社NEC",
-            "next_invoice_sequence": 1,
-            "phone": None,
-            "preferred_locales": [],
-            "shipping": None,
-            "tax_exempt": "none",
-            "test_clock": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_create_fail(mocker):
-    mocker.patch("stripe.Customer.create", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_update_success(mocker):
-    mocker.patch(
-        "stripe.Customer.modify",
-        return_value={
-            "id": customer_company_customer_id,
-            "object": "customer",
-            "address": {
-                "city": "中野区",
-                "country": "JP",
-                "line1": "新井1-3-3-601",
-                "line2": "",
-                "postal_code": "165-0026",
-                "state": "東京都",
-            },
-            "balance": 0,
-            "created": 1662031680,
-            "currency": "jpy",
-            "default_currency": "jpy",
-            "default_source": "card_1LcScZFfyrzQ8SuGoHDFOZSl",
-            "delinquent": False,
-            "description": "株式会社BIGBANG",
-            "discount": None,
-            "email": "f-oda+bigbang@good-mgr.com",
-            "invoice_prefix": "4FFDF68D",
-            "invoice_settings": {
-                "custom_fields": None,
-                "default_payment_method": None,
-                "footer": None,
-                "rendering_options": None,
-            },
-            "livemode": False,
-            "metadata": {},
-            "name": "株式会社BIGBANG",
-            "next_invoice_sequence": 2,
-            "phone": "+81132321213213",
-            "preferred_locales": [],
-            "shipping": None,
-            "tax_exempt": "none",
-            "test_clock": "clock_1LcScFFfyrzQ8SuGHGByPLf9",
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_update_fail(mocker):
-    mocker.patch("stripe.Customer.modify", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_delete_success(mocker):
-    mocker.patch(
-        "stripe.Customer.delete",
-        return_value={
-            "id": customer_company_customer_id,
-            "object": "customer",
-            "deleted": True,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_customer_delete_fail(mocker):
-    mocker.patch("stripe.Customer.delete", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_show_success(mocker):
-    mocker.patch(
-        "stripe.Subscription.retrieve",
-        return_value={
-            "id": customer_company_subscription_id,
-            "object": "subscription",
-            "application": None,
-            "application_fee_percent": None,
-            "automatic_tax": {"enabled": False},
-            "billing_cycle_anchor": 1661327447,
-            "billing_thresholds": None,
-            "cancel_at": None,
-            "cancel_at_period_end": False,
-            "canceled_at": 1661386887,
-            "collection_method": "charge_automatically",
-            "created": 1661327447,
-            "currency": "jpy",
-            "current_period_end": 1664005847,
-            "current_period_start": 1661327447,
-            "customer": customer_company_customer_id,
-            "days_until_due": None,
-            "default_payment_method": customer_company_payment_method_id,
-            "default_source": None,
-            "default_tax_rates": [],
-            "description": None,
-            "discount": None,
-            "ended_at": 1661386887,
-            "items": {
-                "object": "list",
-                "data": [
-                    {
-                        "id": "si_MIq2dR4lTjJj5v",
-                        "object": "subscription_item",
-                        "billing_thresholds": None,
-                        "created": 1661327448,
-                        "metadata": {},
-                        "price": {
-                            "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                            "object": "price",
-                            "active": False,
-                            "billing_scheme": "per_unit",
-                            "created": 1660532015,
-                            "currency": "jpy",
-                            "custom_unit_amount": None,
-                            "livemode": False,
-                            "lookup_key": None,
-                            "metadata": {},
-                            "nickname": None,
-                            "product": "prod_MDB3FbJctb56zp",
-                            "recurring": {
-                                "aggregate_usage": None,
-                                "interval": "month",
-                                "interval_count": 1,
-                                "usage_type": "licensed",
-                            },
-                            "tax_behavior": "inclusive",
-                            "tiers_mode": None,
-                            "transform_quantity": None,
-                            "type": "recurring",
-                            "unit_amount": 150000,
-                            "unit_amount_decimal": "150000",
-                        },
-                        "quantity": 1,
-                        "subscription": customer_company_subscription_id,
-                        "tax_rates": [],
-                    }
-                ],
-                "has_more": False,
-                "url": f"""
-                    /v1/subscription_items?subscription={customer_company_subscription_id}
-                """,
-            },
-            "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
-            "livemode": False,
-            "metadata": {},
-            "next_pending_invoice_item_invoice": None,
-            "pause_collection": None,
-            "payment_settings": {
-                "payment_method_options": None,
-                "payment_method_types": None,
-                "save_default_payment_method": "off",
-            },
-            "pending_invoice_item_interval": None,
-            "pending_setup_intent": None,
-            "pending_update": None,
-            "schedule": customer_company_subscription_schedule_id,
-            "start_date": 1661327447,
-            "status": "canceled",
-            "test_clock": None,
-            "transfer_data": None,
-            "trial_end": None,
-            "trial_start": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_show_fail(mocker):
-    mocker.patch("stripe.Subscription.retrieve", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_create_success(mocker):
-    mocker.patch(
-        "stripe.Subscription.create",
-        return_value={
-            "id": customer_company_subscription_id,
-            "object": "subscription",
-            "application": None,
-            "application_fee_percent": None,
-            "automatic_tax": {"enabled": False},
-            "billing_cycle_anchor": 1661327447,
-            "billing_thresholds": None,
-            "cancel_at": None,
-            "cancel_at_period_end": False,
-            "canceled_at": 1661386887,
-            "collection_method": "charge_automatically",
-            "created": 1661327447,
-            "currency": "jpy",
-            "current_period_end": 1664005847,
-            "current_period_start": 1661327447,
-            "customer": customer_company_customer_id,
-            "days_until_due": None,
-            "default_payment_method": customer_company_payment_method_id,
-            "default_source": None,
-            "default_tax_rates": [],
-            "description": None,
-            "discount": None,
-            "ended_at": 1661386887,
-            "items": {
-                "object": "list",
-                "data": [
-                    {
-                        "id": "si_MIq2dR4lTjJj5v",
-                        "object": "subscription_item",
-                        "billing_thresholds": None,
-                        "created": 1661327448,
-                        "metadata": {},
-                        "price": {
-                            "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                            "object": "price",
-                            "active": False,
-                            "billing_scheme": "per_unit",
-                            "created": 1660532015,
-                            "currency": "jpy",
-                            "custom_unit_amount": None,
-                            "livemode": False,
-                            "lookup_key": None,
-                            "metadata": {},
-                            "nickname": None,
-                            "product": "prod_MDB3FbJctb56zp",
-                            "recurring": {
-                                "aggregate_usage": None,
-                                "interval": "month",
-                                "interval_count": 1,
-                                "usage_type": "licensed",
-                            },
-                            "tax_behavior": "inclusive",
-                            "tiers_mode": None,
-                            "transform_quantity": None,
-                            "type": "recurring",
-                            "unit_amount": 150000,
-                            "unit_amount_decimal": "150000",
-                        },
-                        "quantity": 1,
-                        "subscription": customer_company_subscription_id,
-                        "tax_rates": [],
-                    }
-                ],
-                "has_more": False,
-                "url": f"""
-                    /v1/subscription_items?subscription={customer_company_subscription_id}
-                """,
-            },
-            "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
-            "livemode": False,
-            "metadata": {},
-            "next_pending_invoice_item_invoice": None,
-            "pause_collection": None,
-            "payment_settings": {
-                "payment_method_options": None,
-                "payment_method_types": None,
-                "save_default_payment_method": "off",
-            },
-            "pending_invoice_item_interval": None,
-            "pending_setup_intent": None,
-            "pending_update": None,
-            "schedule": customer_company_subscription_schedule_id,
-            "start_date": 1661327447,
-            "status": "active",
-            "test_clock": None,
-            "transfer_data": None,
-            "trial_end": None,
-            "trial_start": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_create_fail(mocker):
-    mocker.patch("stripe.Subscription.create", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_update_success(mocker):
-    mocker.patch(
-        "stripe.Subscription.modify",
-        return_value={
-            "id": customer_company_subscription_id,
-            "object": "subscription",
-            "application": None,
-            "application_fee_percent": None,
-            "automatic_tax": {"enabled": False},
-            "billing_cycle_anchor": 1661327447,
-            "billing_thresholds": None,
-            "cancel_at": None,
-            "cancel_at_period_end": False,
-            "canceled_at": 1661386887,
-            "collection_method": "charge_automatically",
-            "created": 1661327447,
-            "currency": "jpy",
-            "current_period_end": 1664005847,
-            "current_period_start": 1661327447,
-            "customer": customer_company_customer_id,
-            "days_until_due": None,
-            "default_payment_method": customer_company_payment_method_id,
-            "default_source": None,
-            "default_tax_rates": [],
-            "description": None,
-            "discount": None,
-            "ended_at": 1661386887,
-            "items": {
-                "object": "list",
-                "data": [
-                    {
-                        "id": "si_MIq2dR4lTjJj5v",
-                        "object": "subscription_item",
-                        "billing_thresholds": None,
-                        "created": 1661327448,
-                        "metadata": {},
-                        "price": {
-                            "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                            "object": "price",
-                            "active": False,
-                            "billing_scheme": "per_unit",
-                            "created": 1660532015,
-                            "currency": "jpy",
-                            "custom_unit_amount": None,
-                            "livemode": False,
-                            "lookup_key": None,
-                            "metadata": {},
-                            "nickname": None,
-                            "product": "prod_MDB3FbJctb56zp",
-                            "recurring": {
-                                "aggregate_usage": None,
-                                "interval": "month",
-                                "interval_count": 1,
-                                "usage_type": "licensed",
-                            },
-                            "tax_behavior": "inclusive",
-                            "tiers_mode": None,
-                            "transform_quantity": None,
-                            "type": "recurring",
-                            "unit_amount": 150000,
-                            "unit_amount_decimal": "150000",
-                        },
-                        "quantity": 1,
-                        "subscription": customer_company_subscription_id,
-                        "tax_rates": [],
-                    }
-                ],
-                "has_more": False,
-                "url": f"""
-                    /v1/subscription_items?subscription={customer_company_subscription_id}
-                """,
-            },
-            "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
-            "livemode": False,
-            "metadata": {"order_id": "6735"},
-            "next_pending_invoice_item_invoice": None,
-            "pause_collection": None,
-            "payment_settings": {
-                "payment_method_options": None,
-                "payment_method_types": None,
-                "save_default_payment_method": "off",
-            },
-            "pending_invoice_item_interval": None,
-            "pending_setup_intent": None,
-            "pending_update": None,
-            "schedule": customer_company_subscription_schedule_id,
-            "start_date": 1661327447,
-            "status": "canceled",
-            "test_clock": None,
-            "transfer_data": None,
-            "trial_end": None,
-            "trial_start": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_update_fail(mocker):
-    mocker.patch("stripe.Subscription.modify", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_delete_success(mocker):
-    mocker.patch(
-        "stripe.Subscription.delete",
-        return_value={
-            "id": customer_company_subscription_id,
-            "object": "subscription",
-            "application": None,
-            "application_fee_percent": None,
-            "automatic_tax": {"enabled": True},
-            "billing_cycle_anchor": 1662442520,
-            "billing_thresholds": None,
-            "cancel_at": None,
-            "cancel_at_period_end": False,
-            "canceled_at": 1663028320,
-            "collection_method": "charge_automatically",
-            "created": 1662442520,
-            "currency": "jpy",
-            "current_period_end": 1665034520,
-            "current_period_start": 1662442520,
-            "customer": "cus_MJ6hEExPZcvXnV",
-            "days_until_due": None,
-            "default_payment_method": customer_company_payment_method_id,
-            "default_source": None,
-            "default_tax_rates": [],
-            "description": None,
-            "discount": None,
-            "ended_at": None,
-            "items": {
-                "object": "list",
-                "data": [
-                    {
-                        "id": "si_MNfnRT3T9DRdKI",
-                        "object": "subscription_item",
-                        "billing_thresholds": None,
-                        "created": 1662442521,
-                        "metadata": {},
-                        "price": {
-                            "id": "price_1Ld5nNFfyrzQ8SuG7ySEWUCW",
-                            "object": "price",
-                            "active": True,
-                            "billing_scheme": "per_unit",
-                            "created": 1662009509,
-                            "currency": "jpy",
-                            "custom_unit_amount": None,
-                            "livemode": False,
-                            "lookup_key": None,
-                            "metadata": {},
-                            "nickname": None,
-                            "product": "prod_MLnOoN0d1NZFjC",
-                            "recurring": {
-                                "aggregate_usage": None,
-                                "interval": "month",
-                                "interval_count": 1,
-                                "usage_type": "licensed",
-                            },
-                            "tax_behavior": "exclusive",
-                            "tiers_mode": None,
-                            "transform_quantity": None,
-                            "type": "recurring",
-                            "unit_amount": 12000,
-                            "unit_amount_decimal": "12000",
-                        },
-                        "quantity": 1,
-                        "subscription": customer_company_subscription_id,
-                        "tax_rates": [],
-                    }
-                ],
-                "has_more": False,
-                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",  # noqa
-            },
-            "latest_invoice": "in_1LeuRQFfyrzQ8SuGO5FpfHw5",
-            "livemode": False,
-            "metadata": {},
-            "next_pending_invoice_item_invoice": None,
-            "pause_collection": None,
-            "payment_settings": {
-                "payment_method_options": None,
-                "payment_method_types": None,
-                "save_default_payment_method": "off",
-            },
-            "pending_invoice_item_interval": None,
-            "pending_setup_intent": None,
-            "pending_update": None,
-            "schedule": None,
-            "start_date": 1662442520,
-            "status": "canceled",
-            "test_clock": None,
-            "transfer_data": None,
-            "trial_end": None,
-            "trial_start": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_delete_fail(mocker):
-    mocker.patch(
-        "stripe.Subscription.delete", side_effect=Exception,
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_show_success(mocker):
-    mocker.patch(
-        "stripe.SubscriptionSchedule.retrieve",
-        return_value={
-            "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
-            "object": "subscription_schedule",
-            "application": None,
-            "canceled_at": 1661489192,
-            "completed_at": None,
-            "created": 1661414979,
-            "current_phase": {
-                "start_date": customer_company_subscribed_at,
-                "end_date": customer_company_renewed_at,
-            },
-            "customer": customer_company_customer_id,
-            "default_settings": {
-                "application_fee_percent": None,
-                "automatic_tax": {"enabled": False},
-                "billing_cycle_anchor": "automatic",
-                "billing_thresholds": None,
-                "collection_method": "charge_automatically",
-                "default_payment_method": None,
-                "description": None,
-                "invoice_settings": {"days_until_due": None},
-                "transfer_data": None,
-            },
-            "end_behavior": "release",
-            "livemode": False,
-            "metadata": {"company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"},
-            "phases": [
-                {
-                    "add_invoice_items": [],
-                    "application_fee_percent": None,
-                    "billing_cycle_anchor": None,
-                    "billing_thresholds": None,
-                    "collection_method": None,
-                    "coupon": None,
-                    "currency": "jpy",
-                    "default_payment_method": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "end_date": 1661488089,
-                    "invoice_settings": None,
-                    "items": [
-                        {
-                            "billing_thresholds": None,
-                            "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                            "quantity": 1,
-                            "tax_rates": [],
-                        }
-                    ],
-                    "metadata": {},
-                    "proration_behavior": "create_prorations",
-                    "start_date": 1661414977,
-                    "transfer_data": None,
-                    "trial_end": None,
-                },
-                {
-                    "add_invoice_items": [],
-                    "application_fee_percent": None,
-                    "automatic_tax": {"enabled": False},
-                    "billing_cycle_anchor": None,
-                    "billing_thresholds": None,
-                    "collection_method": None,
-                    "coupon": None,
-                    "currency": "jpy",
-                    "default_payment_method": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "end_date": 1692950977,
-                    "invoice_settings": None,
-                    "items": [
-                        {
-                            "billing_thresholds": None,
-                            "price": "price_1Laq35FfyrzQ8SuGhS9oNiA1",
-                            "quantity": 1,
-                            "tax_rates": [],
-                        }
-                    ],
-                    "metadata": {},
-                    "proration_behavior": "create_prorations",
-                    "start_date": 1661488089,
-                    "transfer_data": None,
-                    "trial_end": None,
-                },
-            ],
-            "released_at": None,
-            "released_subscription": None,
-            "status": "canceled",
-            "subscription": customer_company_subscription_id,
-            "test_clock": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_show_fail(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.retrieve", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
-    mocker.patch(
-        "stripe.SubscriptionSchedule.create",
-        return_value={
-            "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
-            "object": "subscription_schedule",
-            "application": None,
-            "canceled_at": 1661489192,
-            "completed_at": None,
-            "created": 1661925797,
-            "current_phase": {
-                "start_date": customer_company_subscribed_at,
-                "end_date": customer_company_renewed_at,
-            },
-            "customer": customer_company_customer_id,
-            "default_settings": {
-                "application_fee_percent": None,
-                "automatic_tax": {"enabled": False},
-                "billing_cycle_anchor": "automatic",
-                "billing_thresholds": None,
-                "collection_method": "charge_automatically",
-                "default_payment_method": None,
-                "description": None,
-                "invoice_settings": {"days_until_due": None},
-                "transfer_data": None,
-            },
-            "end_behavior": "release",
-            "livemode": False,
-            "metadata": {"company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"},
-            "phases": [
-                {
-                    "add_invoice_items": [],
-                    "application_fee_percent": None,
-                    "billing_cycle_anchor": None,
-                    "billing_thresholds": None,
-                    "collection_method": None,
-                    "coupon": None,
-                    "currency": "jpy",
-                    "default_payment_method": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "end_date": customer_company_renewed_at,
-                    "invoice_settings": None,
-                    "items": [
-                        {
-                            "billing_thresholds": None,
-                            "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                            "quantity": 1,
-                            "tax_rates": [],
-                        }
-                    ],
-                    "metadata": {},
-                    "proration_behavior": "create_prorations",
-                    "start_date": customer_company_subscribed_at,
-                    "transfer_data": None,
-                    "trial_end": None,
-                }
-            ],
-            "released_at": None,
-            "released_subscription": None,
-            "status": "canceled",
-            "subscription": customer_company_subscription_id,
-            "test_clock": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_create_success_with_coupon(mocker):
-    mocker.patch(
-        "stripe.SubscriptionSchedule.create",
-        return_value={
-            "id": "sub_sched_1LeawHFfyrzQ8SuG9wb7pym8",
-            "object": "subscription_schedule",
-            "application": None,
-            "canceled_at": None,
-            "completed_at": None,
-            "created": 1662367553,
-            "current_phase": {
-                "end_date": customer_company_renewed_at,
-                "start_date": customer_company_subscribed_at,
-            },
-            "customer": "cus_MNHsM45xfNaSCr",
-            "default_settings": {
-                "application_fee_percent": None,
-                "automatic_tax": {"enabled": False},
-                "billing_cycle_anchor": "automatic",
-                "billing_thresholds": None,
-                "collection_method": "charge_automatically",
-                "default_payment_method": None,
-                "default_source": None,
-                "description": "和光純薬株式会社",
-                "invoice_settings": None,
-                "transfer_data": None,
-            },
-            "end_behavior": "release",
-            "livemode": False,
-            "metadata": {"company_id": "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"},
-            "phases": [
-                {
-                    "add_invoice_items": [],
-                    "application_fee_percent": None,
-                    "billing_cycle_anchor": None,
-                    "billing_thresholds": None,
-                    "collection_method": None,
-                    "coupon": "YHIwe5T6",
-                    "currency": "jpy",
-                    "default_payment_method": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "end_date": 1662453952,
-                    "invoice_settings": None,
-                    "items": [
-                        {
-                            "billing_thresholds": None,
-                            "plan": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
-                            "price": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
-                            "quantity": 1,
-                            "tax_rates": [],
-                        }
-                    ],
-                    "metadata": {},
-                    "proration_behavior": "create_prorations",
-                    "start_date": 1662367552,
-                    "transfer_data": None,
-                    "trial_end": None,
-                }
-            ],
-            "released_at": None,
-            "released_subscription": None,
-            "renewal_interval": None,
-            "status": "active",
-            "subscription": customer_company_subscription_id,
-            "test_clock": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_create_fail(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.create", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_update_success(mocker):
-    mocker.patch(
-        "stripe.SubscriptionSchedule.modify",
-        return_value={
-            "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
-            "object": "subscription_schedule",
-            "application": None,
-            "canceled_at": 1661489192,
-            "completed_at": None,
-            "created": 1661414979,
-            "current_phase": {
-                "start_date": customer_company_subscribed_at,
-                "end_date": customer_company_renewed_at,
-            },
-            "customer": customer_company_customer_id,
-            "default_settings": {
-                "application_fee_percent": None,
-                "automatic_tax": {"enabled": False},
-                "billing_cycle_anchor": "automatic",
-                "billing_thresholds": None,
-                "collection_method": "charge_automatically",
-                "default_payment_method": None,
-                "description": None,
-                "invoice_settings": {"days_until_due": None},
-                "transfer_data": None,
-            },
-            "end_behavior": "release",
-            "livemode": False,
-            "metadata": {"company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"},
-            "phases": [
-                {
-                    "add_invoice_items": [],
-                    "application_fee_percent": None,
-                    "billing_cycle_anchor": None,
-                    "billing_thresholds": None,
-                    "collection_method": None,
-                    "coupon": None,
-                    "currency": "jpy",
-                    "default_payment_method": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "end_date": customer_company_renewed_at,
-                    "invoice_settings": None,
-                    "items": [
-                        {
-                            "billing_thresholds": None,
-                            "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                            "quantity": 1,
-                            "tax_rates": [],
-                        }
-                    ],
-                    "metadata": {},
-                    "proration_behavior": "create_prorations",
-                    "start_date": customer_company_subscribed_at,
-                    "transfer_data": None,
-                    "trial_end": None,
-                },
-                {
-                    "add_invoice_items": [],
-                    "application_fee_percent": None,
-                    "automatic_tax": {"enabled": False},
-                    "billing_cycle_anchor": None,
-                    "billing_thresholds": None,
-                    "collection_method": None,
-                    "coupon": None,
-                    "currency": "jpy",
-                    "default_payment_method": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "end_date": 1692950977,
-                    "invoice_settings": None,
-                    "items": [
-                        {
-                            "billing_thresholds": None,
-                            "price": "price_1Laq35FfyrzQ8SuGhS9oNiA1",
-                            "quantity": 1,
-                            "tax_rates": [],
-                        }
-                    ],
-                    "metadata": {},
-                    "proration_behavior": "create_prorations",
-                    "start_date": 1661488089,
-                    "transfer_data": None,
-                    "trial_end": None,
-                },
-            ],
-            "released_at": None,
-            "released_subscription": None,
-            "status": "canceled",
-            "subscription": customer_company_subscription_id,
-            "test_clock": None,
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_update_fail(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.modify", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_webhook_payment_intent_succeed(mocker):
-    mocker.patch(
-        "stripe.Webhook.construct_event",
-        return_value={
-            "id": "evt_1Lf3esFfyrzQ8SuGYCWj23ZE",
-            "object": "event",
-            "api_version": "2020-08-27",
-            "created": 1662477950,
-            "data": {
-                "object": {
-                    "id": "in_1Lf27RFfyrzQ8SuGmrbjXT2l",
-                    "object": "invoice",
-                    "account_country": "JP",
-                    "account_name": "Good Moneyger",
-                    "account_tax_ids": None,
-                    "amount_due": 50000,
-                    "amount_paid": 50000,
-                    "amount_remaining": 0,
-                    "application": None,
-                    "application_fee_amount": None,
-                    "attempt_count": 1,
-                    "attempted": True,
-                    "auto_advance": False,
-                    "automatic_tax": {"enabled": False, "status": None},
-                    "billing_reason": "subscription_create",
-                    "charge": "ch_3Lf3eqFfyrzQ8SuG1FsWacji",
-                    "collection_method": "charge_automatically",
-                    "created": 1662472033,
-                    "currency": "jpy",
-                    "custom_fields": None,
-                    "customer": customer_company_customer_id,
-                    "customer_address": None,
-                    "customer_email": "f-oda+nissan@good-mgr.com",
-                    "customer_name": "株式会社日産",
-                    "customer_phone": None,
-                    "customer_shipping": None,
-                    "customer_tax_exempt": "none",
-                    "customer_tax_ids": [],
-                    "default_payment_method": None,
-                    "default_source": None,
-                    "default_tax_rates": [],
-                    "description": None,
-                    "discount": None,
-                    "discounts": [],
-                    "due_date": None,
-                    "ending_balance": 0,
-                    "footer": None,
-                    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA?s=ap",  # noqa
-                    "invoice_pdf": "https://pay.stripe.com/invoice/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA/pdf?s=ap",  # noqa
-                    "last_finalization_error": None,
-                    "lines": {
-                        "object": "list",
-                        "data": [
-                            {
-                                "id": "il_1Lf27RFfyrzQ8SuGlLIMCVX8",
-                                "object": "line_item",
-                                "amount": 50000,
-                                "amount_excluding_tax": 50000,
-                                "currency": "jpy",
-                                "description": """
-                                    1 × SDS_500件プラン (at ¥50,000 / month)
-                                """,
-                                "discount_amounts": [],
-                                "discountable": True,
-                                "discounts": [],
-                                "livemode": False,
-                                "metadata": {},
-                                "period": {"end": 1665064032, "start": 1662472032, },
-                                "plan": {
-                                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
-                                    "object": "plan",
-                                    "active": True,
-                                    "aggregate_usage": None,
-                                    "amount": 50000,
-                                    "amount_decimal": "50000",
-                                    "billing_scheme": "per_unit",
-                                    "created": 1662452238,
-                                    "currency": "jpy",
-                                    "interval": "month",
-                                    "interval_count": 1,
-                                    "livemode": False,
-                                    "metadata": {},
-                                    "nickname": None,
-                                    "product": "prod_MNiOaL7AlGiXUf",
-                                    "tiers_mode": None,
-                                    "transform_usage": None,
-                                    "trial_period_days": None,
-                                    "usage_type": "licensed",
-                                },
-                                "price": {
-                                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
-                                    "object": "price",
-                                    "active": True,
-                                    "billing_scheme": "per_unit",
-                                    "created": 1662452238,
-                                    "currency": "jpy",
-                                    "custom_unit_amount": None,
-                                    "livemode": False,
-                                    "lookup_key": None,
-                                    "metadata": {},
-                                    "nickname": None,
-                                    "product": "prod_MNiOaL7AlGiXUf",
-                                    "recurring": {
-                                        "aggregate_usage": None,
-                                        "interval": "month",
-                                        "interval_count": 1,
-                                        "trial_period_days": None,
-                                        "usage_type": "licensed",
-                                    },
-                                    "tax_behavior": "exclusive",
-                                    "tiers_mode": None,
-                                    "transform_quantity": None,
-                                    "type": "recurring",
-                                    "unit_amount": 50000,
-                                    "unit_amount_decimal": "50000",
-                                },
-                                "proration": False,
-                                "proration_details": {"credited_items": None},
-                                "quantity": 1,
-                                "subscription": "sub_1Lf27QFfyrzQ8SuGUGaz1D7Y",
-                                "subscription_item": "si_MNniqKqJ2X6yZY",
-                                "tax_amounts": [],
-                                "tax_rates": [],
-                                "type": "subscription",
-                                "unit_amount_excluding_tax": "50000",
-                            }
-                        ],
-                        "has_more": False,
-                        "total_count": 1,
-                        "url": """
-                            /v1/invoices/in_1Lf27RFfyrzQ8SuGmrbjXT2l/lines
-                        """,
-                    },
-                    "livemode": False,
-                    "metadata": {},
-                    "next_payment_attempt": None,
-                    "number": "E34E6D2B-0002",
-                    "on_behalf_of": None,
-                    "paid": True,
-                    "paid_out_of_band": False,
-                    "payment_intent": "pi_3Lf3eqFfyrzQ8SuG1Cr5Kvdm",
-                    "payment_settings": {
-                        "default_mandate": None,
-                        "payment_method_options": None,
-                        "payment_method_types": None,
-                    },
-                    "period_end": 1662472032,
-                    "period_start": 1662472032,
-                    "post_payment_credit_notes_amount": 0,
-                    "pre_payment_credit_notes_amount": 0,
-                    "quote": None,
-                    "receipt_number": None,
-                    "rendering_options": None,
-                    "starting_balance": 0,
-                    "statement_descriptor": None,
-                    "status": "paid",
-                    "status_transitions": {
-                        "finalized_at": 1662477947,
-                        "marked_uncollectible_at": None,
-                        "paid_at": 1662477947,
-                        "voided_at": None,
-                    },
-                    "subscription": customer_company_subscription_id,
-                    "subtotal": 50000,
-                    "subtotal_excluding_tax": 50000,
-                    "tax": None,
-                    "test_clock": None,
-                    "total": 50000,
-                    "total_discount_amounts": [],
-                    "total_excluding_tax": 50000,
-                    "total_tax_amounts": [],
-                    "transfer_data": None,
-                    "webhooks_delivered_at": 1662472033,
-                }
-            },
-            "livemode": False,
-            "pending_webhooks": 2,
-            "request": {"id": None, "idempotency_key": None},
-            "type": "invoice.payment_succeeded",
-        },
-    )
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_webhook_customer_subscription_updated_special_plan(mocker):
-    mocker.patch(
-        "stripe.Webhook.construct_event",
-        return_value={
-            "id": "evt_1LhnllFfyrzQ8SuGnOl6MbIV",
-            "object": "event",
-            "api_version": "2020-08-27",
-            "created": 1663131857,
-            "data": {
-                "object": {
-                    "id": "sub_1LhnlCFfyrzQ8SuGd2Ifq9zB",
-                    "object": "subscription",
-                    "application": None,
-                    "application_fee_percent": None,
-                    "automatic_tax": {"enabled": False},
-                    "billing_cycle_anchor": 1663131822,
-                    "billing_thresholds": None,
-                    "cancel_at": None,
-                    "cancel_at_period_end": False,
-                    "canceled_at": None,
-                    "collection_method": "charge_automatically",
-                    "created": 1663131822,
-                    "currency": "jpy",
-                    "current_period_end": 1663218222,
-                    "current_period_start": 1663131822,
-                    "customer": customer_company_customer_id,
-                    "days_until_due": None,
-                    "default_payment_method": None,
-                    "default_source": None,
-                    "default_tax_rates": [],
-                    "description": "株式会社みずほ銀行",
-                    "discount": None,
-                    "ended_at": None,
-                    "items": {
-                        "object": "list",
-                        "data": [
-                            {
-                                "id": "si_MQf5aLR53a0qzZ",
-                                "object": "subscription_item",
-                                "billing_thresholds": None,
-                                "created": 1663131857,
-                                "metadata": {},
-                                "plan": {
-                                    "id": settings.STRIPE_PRICE_ENTERPRISE,
-                                    "object": "plan",
-                                    "active": True,
-                                    "aggregate_usage": None,
-                                    "amount": 100000,
-                                    "amount_decimal": "100000",
-                                    "billing_scheme": "per_unit",
-                                    "created": 1661735608,
-                                    "currency": "jpy",
-                                    "interval": "day",
-                                    "interval_count": 1,
-                                    "livemode": False,
-                                    "metadata": {},
-                                    "nickname": None,
-                                    "product": "prod_MKblHmJPXIj8xo",
-                                    "tiers_mode": None,
-                                    "transform_usage": None,
-                                    "trial_period_days": None,
-                                    "usage_type": "licensed",
-                                },
-                                "price": {
-                                    "id": settings.STRIPE_PRICE_ENTERPRISE,
-                                    "object": "price",
-                                    "active": True,
-                                    "billing_scheme": "per_unit",
-                                    "created": 1661735608,
-                                    "currency": "jpy",
-                                    "custom_unit_amount": None,
-                                    "livemode": False,
-                                    "lookup_key": None,
-                                    "metadata": {},
-                                    "nickname": None,
-                                    "product": "prod_MKblHmJPXIj8xo",
-                                    "recurring": {
-                                        "aggregate_usage": None,
-                                        "interval": "day",
-                                        "interval_count": 1,
-                                        "trial_period_days": None,
-                                        "usage_type": "licensed",
-                                    },
-                                    "tax_behavior": "inclusive",
-                                    "tiers_mode": None,
-                                    "transform_quantity": None,
-                                    "type": "recurring",
-                                    "unit_amount": 100000,
-                                    "unit_amount_decimal": "100000",
-                                },
-                                "quantity": 1,
-                                "subscription": customer_company_subscription_id,
-                                "tax_rates": [],
-                            }
-                        ],
-                        "has_more": False,
-                        "total_count": 1,
-                        "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",  # noqa
-                    },
-                    "latest_invoice": "in_1LhnlCFfyrzQ8SuGOaIqgUwe",
-                    "livemode": False,
-                    "metadata": {},
-                    "next_pending_invoice_item_invoice": None,
-                    "pause_collection": None,
-                    "payment_settings": {
-                        "payment_method_options": None,
-                        "payment_method_types": None,
-                        "save_default_payment_method": None,
-                    },
-                    "pending_invoice_item_interval": None,
-                    "pending_setup_intent": None,
-                    "pending_update": None,
-                    "plan": {
-                        "id": settings.STRIPE_PRICE_ENTERPRISE,
-                        "object": "plan",
-                        "active": True,
-                        "aggregate_usage": None,
-                        "amount": 100000,
-                        "amount_decimal": "100000",
-                        "billing_scheme": "per_unit",
-                        "created": 1661735608,
-                        "currency": "jpy",
-                        "interval": "day",
-                        "interval_count": 1,
-                        "livemode": False,
-                        "metadata": {},
-                        "nickname": None,
-                        "product": "prod_MKblHmJPXIj8xo",
-                        "tiers_mode": None,
-                        "transform_usage": None,
-                        "trial_period_days": None,
-                        "usage_type": "licensed",
-                    },
-                    "quantity": 1,
-                    "schedule": customer_company_subscription_schedule_id,
-                    "start_date": 1663131821,
-                    "status": "active",
-                    "test_clock": None,
-                    "transfer_data": None,
-                    "trial_end": None,
-                    "trial_start": None,
-                },
-                "previous_attributes": {
-                    "items": {
-                        "data": [
-                            {
-                                "id": "si_MQf5iEqlyaoC2e",
-                                "object": "subscription_item",
-                                "billing_thresholds": None,
-                                "created": 1663131822,
-                                "metadata": {},
-                                "plan": {
-                                    "id": settings.STRIPE_PRICE_FREE,
-                                    "object": "plan",
-                                    "active": True,
-                                    "aggregate_usage": None,
-                                    "amount": 10000,
-                                    "amount_decimal": "10000",
-                                    "billing_scheme": "per_unit",
-                                    "created": 1661736293,
-                                    "currency": "jpy",
-                                    "interval": "day",
-                                    "interval_count": 1,
-                                    "livemode": False,
-                                    "metadata": {},
-                                    "nickname": None,
-                                    "product": "prod_MKbwEtyQTohjLr",
-                                    "tiers_mode": None,
-                                    "transform_usage": None,
-                                    "trial_period_days": None,
-                                    "usage_type": "licensed",
-                                },
-                                "price": {
-                                    "id": settings.STRIPE_PRICE_FREE,
-                                    "object": "price",
-                                    "active": True,
-                                    "billing_scheme": "per_unit",
-                                    "created": 1661736293,
-                                    "currency": "jpy",
-                                    "custom_unit_amount": None,
-                                    "livemode": False,
-                                    "lookup_key": None,
-                                    "metadata": {},
-                                    "nickname": None,
-                                    "product": "prod_MKbwEtyQTohjLr",
-                                    "recurring": {
-                                        "aggregate_usage": None,
-                                        "interval": "day",
-                                        "interval_count": 1,
-                                        "trial_period_days": None,
-                                        "usage_type": "licensed",
-                                    },
-                                    "tax_behavior": "inclusive",
-                                    "tiers_mode": None,
-                                    "transform_quantity": None,
-                                    "type": "recurring",
-                                    "unit_amount": 10000,
-                                    "unit_amount_decimal": "10000",
-                                },
-                                "quantity": 1,
-                                "subscription": customer_company_subscription_id,
-                                "tax_rates": [],
-                            }
-                        ]
-                    },
-                    "plan": {
-                        "id": settings.STRIPE_PRICE_FREE,
-                        "amount": 10000,
-                        "amount_decimal": "10000",
-                        "created": 1661736293,
-                        "product": "prod_MKbwEtyQTohjLr",
-                    },
-                },
-            },
-            "livemode": False,
-            "pending_webhooks": 2,
-            "request": {
-                "id": "req_bEJwi2qwpq76dy",
-                "idempotency_key": "4e80070f-2c1b-4f44-aa8f-6592a9682fe3",
-            },
-            "type": "customer.subscription.updated",
-        },
-    )
-    yield
+def teardown(db: Session, worker_id):
+    print(worker_id)
+    yield    
+    db.query(UserReanalysisComment).delete()
+
+    db.query(DynamicListResult).delete()
+
+    db.query(DynamicList).delete()
+
+    db.query(AssistantLogAssort).delete()
+
+    db.query(AssistantLogCannotAnalysis).delete()
+
+    db.query(AssistantLogCrossCheckComment).delete()
+
+    db.query(AssistantLogCrossCheck).delete()
+
+    db.query(AssistantLog).delete()
+
+    db.query(SdsSectionUpdatedByAi).delete()
+
+    db.query(SdsType).delete()
+
+    db.query(SdsSection15Cas).delete()
+
+    db.query(SdsSection15Material).delete()
+
+    db.query(SdsSection15).delete()
+
+    db.query(SdsSection14).delete()
+
+    db.query(SdsSection9BoilingPoint).delete()
+
+    db.query(SdsSection9FlashPoint).delete()
+
+    db.query(SdsSection9).delete()
+
+    db.query(SdsSection8).delete()
+
+    db.query(SdsSection8ACGIHCas).delete()
+
+    db.query(SdsSection8ACGIHMaterial).delete()
+
+    db.query(SdsSection8ACGIH).delete()
+
+    db.query(SdsSection8DNELDMELCas).delete()
+
+    db.query(SdsSection8DNELDMELMaterial).delete()
+
+    db.query(SdsSection8DNELDMEL).delete()
+
+    db.query(SdsSection8JSOHCas).delete()
+
+    db.query(SdsSection8JSOHMaterial).delete()
+
+    db.query(SdsSection8JSOH).delete()
+
+    db.query(SdsSection3Cas).delete()
+
+    db.query(SdsSection3Material).delete()
+
+    db.query(SdsSection3).delete()
+
+    db.query(SdsSection2Hazard).delete()
+
+    db.query(SdsSection2).delete()
+
+    db.query(SdsSection2Label).delete()
+
+    db.query(SdsSection1Importer).delete()
+
+    db.query(SdsSection1Manufacturer).delete()
+
+    db.query(SdsProduct).delete()
+
+    db.query(SdsDepartment).delete()
+
+    db.query(SdsTag).delete()
+
+    db.query(Tag).delete()
+
+    db.query(Sds).delete()
+
+    db.query(DepartmentUser).delete()
+
+    db.query(Department).delete()
+
+    db.query(User).delete()
+
+    db.query(WhitelistIp).delete()
+
+    db.query(Company).delete()
+
+    db.commit()
+    # アップデートしたらdb.close_all_sessions()に変更
+    db.close_all()
 
 
 @pytest.fixture(scope="function")
@@ -7001,8 +5131,7 @@ def mock_send_email(mocker):
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_lists():
-    session = SessionLocal()
+def create_dynamic_lists(db: Session, worker_id):
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -7010,15 +5139,14 @@ def create_dynamic_lists():
         query="SELECT * FROM sds",
         company_id=customer_company_uuid,
     )
-    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_lists_with_admin_company():
-    session = SessionLocal()
+def create_dynamic_lists_with_admin_company(db: Session, worker_id):
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -7026,15 +5154,14 @@ def create_dynamic_lists_with_admin_company():
         query="SELECT * FROM sds",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
     )
-    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_dynamic_list_results():
-    session = SessionLocal()
+def create_dynamic_list_results(db: Session, worker_id):
     dynamic_list_in = schemas.DynamicListCreate(
         name="テスト",
         description="テスト",
@@ -7042,7 +5169,7 @@ def create_dynamic_list_results():
         query="SELECT * FROM sds",
         company_id=customer_company_uuid,
     )
-    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
 
     dynamic_list_result_in = schemas.DynamicListResultCreate(
@@ -7050,51 +5177,73 @@ def create_dynamic_list_results():
         dynamic_list_id=res.id,
         sds_id=customer_company_sds_uuid,
     )
-    dynamic_list_result = crud.dynamic_list_result.create(session, obj_in=dynamic_list_result_in)  # noqa: F841
+    dynamic_list_result = crud.dynamic_list_result.create(db, obj_in=dynamic_list_result_in)  # noqa: F841
     res2 = copy.deepcopy(dynamic_list_result)
-    session.commit()
+    db.commit()
     return res2
 
 
 @pytest.fixture(scope="function")
-def create_admin_departments():
-    session = SessionLocal()
+def create_admin_departments(db: Session, worker_id):
     res = []
     department1_in = schemas.DepartmentCreate(
         name="第一テスト部",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
     )
-    department1 = crud.department.create(session, obj_in=department1_in)
+    department1 = crud.department.create(db, obj_in=department1_in)
     department2_in = schemas.DepartmentCreate(
         name="第二テスト部",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
     )
-    department2 = crud.department.create(session, obj_in=department2_in)
+    department2 = crud.department.create(db, obj_in=department2_in)
 
     res.append(copy.deepcopy(department1))
     res.append(copy.deepcopy(department2))
 
-    session.commit()
+    db.commit()
     return res
 
 
 @pytest.fixture(scope="function")
-def create_departments():
-    session = SessionLocal()
+def create_departments(db: Session, worker_id):
     res = []
     department1_in = schemas.DepartmentCreate(
         name="第一テスト部",
         company_id=customer_company_uuid,
     )
-    department1 = crud.department.create(session, obj_in=department1_in)
+    department1 = crud.department.create(db, obj_in=department1_in)
     department2_in = schemas.DepartmentCreate(
         name="第二テスト部",
         company_id=customer_company_uuid,
     )
-    department2 = crud.department.create(session, obj_in=department2_in)
+    department2 = crud.department.create(db, obj_in=department2_in)
 
     res.append(copy.deepcopy(department1))
     res.append(copy.deepcopy(department2))
 
-    session.commit()
+    db.commit()
     return res
+
+
+@pytest.fixture(scope="function")
+def create_company_tags(db: Session, worker_id):
+    tags = []
+    for i in range(10):
+        tag_in = schemas.TagCreate(
+            company_id=customer_company_uuid,
+            name=str(i),
+        )
+        tag = crud.tag.create(db, obj_in=tag_in)
+        tags.append(copy.deepcopy(tag))
+    obj_in = [
+        schemas.sds_tag.SdsTagBase(
+            company_id=customer_company_uuid,
+            sds_id=customer_company_sds_uuid,
+            tag_id=tag.id,
+        )
+        for tag in tags
+    ]
+    crud.sdsTag.update_tags(db, company_id=customer_company_uuid, sds_id=customer_company_sds_uuid, obj_in=obj_in)
+
+    db.commit()
+    return tags

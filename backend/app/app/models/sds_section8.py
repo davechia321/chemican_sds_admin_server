@@ -137,8 +137,6 @@ class SdsSection8ACGIH(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section8_acgih_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_acgih_list", lazy="noload"
     )
@@ -258,8 +256,6 @@ class SdsSection8JSOH(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section8_jsoh_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_jsoh_list", lazy="noload"
     )
@@ -381,9 +377,6 @@ class SdsSection8DNELDMEL(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section8_dnel_dmel_list", lazy="noload"
-    )
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_dnel_dmel_list", lazy="noload"
     )

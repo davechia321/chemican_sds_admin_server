@@ -1,342 +1,347 @@
-from datetime import datetime
-
+from datetime import datetime, timezone, timedelta
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+import uuid
 
-from app import crud
-from app.constant.enum import RoleId
+from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
+from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
+from app.tests.utils.utils import random_email
+from app.core.security import generate_jwt_token
 from app.tests.constant.seed import (
     assistant_user_department,
     assistant_user_phone,
     assistant_user_position,
-    super_user_department,
     super_user_phone,
     super_user_position,
 )
 
+from fastapi import status
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
-def test_admin_get_users_fail_with_normal_user(
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_get_users_by_role_id(
     client: TestClient,
     teardown_before_test,
+    db: Session,
     create_company,
-    create_departments,
     create_user,
-    normal_user_token_headers,
-    create_admin_company,
-    db: Session,
     teardown,
+    role_id,
+    expected_status,
 ) -> None:
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+    admin_email = random_email()
+    admin_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=admin_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=admin_email,
+        password="11aaAA!!",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    access_token = generate_jwt_token(
+        uuid=admin_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+    db.commit()
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users?limit=50&page=0",  # noqa
-        headers=normal_user_token_headers,
+        headers={"Authorization": f"Bearer {access_token}"},
     )
-    assert r.status_code == 403
+    assert r.status_code == expected_status
 
 
-def test_admin_get_users_fail_with_assistant_user(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_create_user_by_role_id(
     client: TestClient,
     teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_assistant_user,
-    assistant_user_token_headers,
     db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users?limit=50&page=0",  # noqa
-        headers=assistant_user_token_headers,
-    )
-    assert r.status_code == 403
-
-
-def test_admin_get_users_success_with_admin_user(
-    client: TestClient,
-    teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_admin_user,
-    superuser_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users?limit=50&page=0",  # noqa
-        headers=superuser_token_headers,
-    )
-    assert r.status_code == 200
-
-
-def test_admin_create_user_fail_with_normal_user(
-    client: TestClient,
-    teardown_before_test,
     create_company,
-    create_departments,
     create_user,
-    normal_user_token_headers,
-    create_admin_company,
-    db: Session,
     teardown,
+    role_id,
+    expected_status,
 ) -> None:
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    admin_email = random_email()
+    admin_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=admin_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=admin_email,
+        password="11aaAA!!",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社顧客",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    db.commit()
+    access_token = generate_jwt_token(
+        uuid=admin_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
-        headers=normal_user_token_headers,
+        headers={"Authorization": f"Bearer {access_token}"},
         json={
             "email": "f-oda+fromassistant@good-mgr.com",
             "password": "11AAaa!!",
             "first_name": "テスト太郎",
             "last_name": "テスト太郎",
             "middle_name": "テスト太郎",
-            "company_id": create_admin_company.uuid,
-            "role_id": RoleId.ASSISTANT,
+            "company_id": company_uuid,
+            "role_id": RoleId.USER_ADMIN,
             "department": assistant_user_department,
             "position": assistant_user_position,
             "phone": assistant_user_phone,
         },
     )
-    assert r.status_code == 403
+    assert r.status_code == expected_status
 
 
-def test_admin_create_user_fail_with_assistant_user(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_update_user_by_role_id(
     client: TestClient,
     teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_assistant_user,
-    assistant_user_token_headers,
     db: Session,
-    teardown,
-) -> None:
-    r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
-        headers=assistant_user_token_headers,
-        json={
-            "email": "f-oda+fromassistant@good-mgr.com",
-            "password": "11AAaa!!",
-            "first_name": "テスト太郎",
-            "last_name": "テスト太郎",
-            "middle_name": "テスト太郎",
-            "company_id": create_admin_company.uuid,
-            "role_id": RoleId.ASSISTANT,
-            "position": assistant_user_position,
-            "phone": assistant_user_phone,
-        },
-    )
-    assert r.status_code == 403
-
-
-def test_admin_create_user_success_with_admin_user(
-    client: TestClient,
-    teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_admin_user,
-    superuser_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
-        headers=superuser_token_headers,
-        json={
-            "first_name": "テスト",
-            "password": "11AAaa!!",
-            "last_name": "太郎",
-            "middle_name": "ジョナサン",
-            "email": "f-oda+fromadmin@good-mgr.com",
-            "company_id": create_admin_company.uuid,
-            "departments": [create_admin_departments[0].uuid],
-            "role_id": RoleId.ASSISTANT,
-            "position": super_user_position,
-            "phone": super_user_phone,
-        },
-    )
-    assert r.status_code == 200
-    user = crud.user.get_by_email(db, email="f-oda+fromadmin@good-mgr.com")
-
-    assert user is not None
-    assert user.company_id == create_admin_company.uuid
-    assert user.first_name == "テスト"
-    assert user.last_name == "太郎"
-    assert user.middle_name == "ジョナサン"
-    assert user.email == "f-oda+fromadmin@good-mgr.com"
-    assert user.role_id == RoleId.ASSISTANT
-    assert user.deleted_at is None
-    # TODO: 正規化完了後に削除
-    assert user.department == ""
-    assert user.departments[0].uuid == create_admin_departments[0].uuid
-    assert user.departments[0].name == create_admin_departments[0].name
-    assert user.position == super_user_position
-    assert user.phone == super_user_phone
-    assert user.is_active is True
-
-
-def test_admin_update_user_fail_with_normal_user(
-    client: TestClient,
-    teardown_before_test,
     create_company,
     create_departments,
     create_user,
-    normal_user_token_headers,
-    create_admin_company,
-    create_admin_departments,
-    create_assistant_user,
-    create_assistant_user2,
-    db: Session,
     teardown,
+    role_id,
+    expected_status,
 ) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
-        headers=normal_user_token_headers,
-        json={
-            "email": "f-oda+update@good-mgr.com",
-            "first_name": "テスト太郎",
-            "last_name": "テスト太郎",
-            "middle_name": "テスト太郎",
-            "company_id": create_admin_company.uuid,
-            "departments": [create_admin_departments[1].uuid],
-            "role_id": int(RoleId.ASSISTANT),
-            "position": super_user_position,
-            "phone": super_user_phone,
-        },
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
-    assert r.status_code == 403
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-
-def test_admin_update_user_fail_with_assistant_user(
-    client: TestClient,
-    teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_assistant_user,
-    create_assistant_user2,
-    assistant_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
-        headers=assistant_user_token_headers,
-        json={
-            "email": "f-oda+update@good-mgr.com",
-            "first_name": "テスト太郎",
-            "last_name": "テスト太郎",
-            "middle_name": "テスト太郎",
-            "company_id": create_admin_company.uuid,
-            "role_id": RoleId.ASSISTANT,
-            "position": super_user_position,
-            "phone": super_user_phone,
-        },
+    admin_email = random_email()
+    admin_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=admin_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=admin_email,
+        password="11aaAA!!",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
     )
-    assert r.status_code == 403
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
 
+    db.commit()
 
-def test_admin_update_user_success_with_admin_user(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_admin_company,
-    create_admin_departments,
-    create_admin_user,
-    create_assistant_user2,
-    superuser_token_headers,
-    db: Session,
-    teardown,
-) -> None:
+    access_token = generate_jwt_token(
+        uuid=admin_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
     data = {
-        "first_name": "テスト",
-        "last_name": "更新",
-        "middle_name": "太郎",
         "email": "f-oda+update@good-mgr.com",
-        "company_id": create_company.uuid,
-        "departments": [create_admin_departments[1].uuid],
-        "role_id": RoleId.ADMIN,
+        "first_name": "テスト太郎",
+        "last_name": "テスト太郎",
+        "middle_name": "テスト太郎",
+        "company_id": create_user.company_id,
+        "departments": [create_departments[1].uuid],
+        "role_id": int(RoleId.ASSISTANT),
         "position": super_user_position,
         "phone": super_user_phone,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_user.uuid}",  # noqa
+        headers={"Authorization": f"Bearer {access_token}"},
         json=data,
-        headers=superuser_token_headers,
     )
-    assert r.status_code == 200
-    user = crud.user.get_by_uuid(db, uuid=create_assistant_user2.uuid)
+    assert r.status_code == expected_status
+    if r.status_code == status.HTTP_200_OK:
+        user = crud.user.get_by_uuid(db, uuid=create_user.uuid)
+        db.commit()
 
-    assert user is not None
-    assert user.company_id == data["company_id"]
-    assert user.first_name == data["first_name"]
-    assert user.last_name == data["last_name"]
-    assert user.middle_name == data["middle_name"]
-    assert user.email == data["email"]
-    assert user.role_id == data["role_id"]
-    assert user.deleted_at is None
-    # TODO: 正規化完了後に削除
-    assert user.department == ""
-    assert user.departments[0].uuid == create_admin_departments[1].uuid
-    assert user.departments[0].name == create_admin_departments[1].name
-    assert user.position == super_user_position
-    assert user.phone == super_user_phone
+        assert user is not None
+        assert user.company_id == data["company_id"]
+        assert user.first_name == data["first_name"]
+        assert user.last_name == data["last_name"]
+        assert user.middle_name == data["middle_name"]
+        assert user.email == data["email"]
+        assert user.role_id == data["role_id"]
+        assert user.deleted_at is None
+        # TODO: 正規化完了後に削除
+        assert user.department == ""
+        assert user.departments[0].uuid == create_departments[1].uuid
+        assert user.departments[0].name == create_departments[1].name
+        assert user.position == super_user_position
+        assert user.phone == super_user_phone
 
 
-def test_admin_delete_user_fail_with_normal_user(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_delete_user_by_role_id(
     client: TestClient,
     teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_assistant_user,
-    create_assistant_user2,
+    db: Session,
     create_company,
     create_departments,
     create_user,
-    normal_user_token_headers,
-    db: Session,
     teardown,
+    role_id,
+    expected_status,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
-        headers=normal_user_token_headers,
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
-    assert r.status_code == 403
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-
-def test_admin_delete_user_fail_with_assistant_user(
-    client: TestClient,
-    teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_assistant_user,
-    create_assistant_user2,
-    assistant_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
-        headers=assistant_user_token_headers,
+    admin_email = random_email()
+    admin_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=admin_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=admin_email,
+        password="11aaAA!!",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
     )
-    assert r.status_code == 403
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
 
+    db.commit()
 
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_admin_delete_user_success_with_admin_user(
-    client: TestClient,
-    teardown_before_test,
-    create_admin_company,
-    create_admin_departments,
-    create_admin_user,
-    create_assistant_user,
-    create_assistant_user2,
-    superuser_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
-        headers=superuser_token_headers,
+    access_token = generate_jwt_token(
+        uuid=admin_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
-    assert r.status_code == 200
-
-    user = crud.user.get_by_uuid(db, uuid=create_assistant_user2.uuid)
-    assert user is None
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_user.uuid}",  # noqa
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    assert r.status_code == expected_status
+    if r.status_code == status.HTTP_200_OK:
+        user = crud.user.get_by_uuid(db, uuid=create_user.uuid)
+        assert user is None

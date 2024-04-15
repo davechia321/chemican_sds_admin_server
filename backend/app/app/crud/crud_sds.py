@@ -55,6 +55,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
+                 .options(joinedload(Sds.tags))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
 
         if has_assistant_log is True:
@@ -171,64 +172,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         sds = query.first()
 
-        sds.sds_products.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-        sds.sds_section8_list.sort(
-            key=lambda x: x.id, reverse=is_order_by_desc)
-        for product in sds.sds_products:
-            product.sds_section1_importers.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section1_manufacturers.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section2_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc
-            )
-            for section2 in product.sds_section2_list:
-                section2.sds_section2_hazard_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section3.material_list.sort(
-                key=lambda x: x.material_name, reverse=is_order_by_desc)
-            for material in product.sds_section3.material_list:
-                material.cas_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_acgih_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for acgih in product.sds_section8_acgih_list:
-                acgih.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in acgih.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_jsoh_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for jsoh in product.sds_section8_jsoh_list:
-                jsoh.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in jsoh.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_dnel_dmel_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for dnel_dmel in product.sds_section8_dnel_dmel_list:
-                dnel_dmel.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in dnel_dmel.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_flash_point_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_boiling_point_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section15_list.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc)
-            for section15 in product.sds_section15_list:
-                section15.material_list.sort(
-                    key=lambda x: x.id, reverse=is_order_by_desc)
-                for material in section15.material_list:
-                    material.cas_list.sort(
-                        key=lambda x: x.id, reverse=is_order_by_desc)
-
         return sds
 
     def get_uuid_by_keywords(
@@ -299,6 +242,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         revised_at: str = "",
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
         has_product: bool = False,
         has_section1: bool = False,
@@ -319,9 +263,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         is_order_by_desc: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list = set()
+        common_uuid_list_by_keyword = set()
+        common_uuid_list_by_tag = set()
         if keyword_list:
-            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+        if tag_id_list:
+            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
+            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
+
         subquery = (
             db.query(Sds)
             .join(Sds.company)
@@ -336,7 +285,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list))
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        if tag_id_list:
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -378,6 +329,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     .options(joinedload(Sds.created_user))
                     .options(joinedload(Sds.updated_user))
                     .options(joinedload(Sds.departments))
+                    .options(joinedload(Sds.tags))
                     .filter(Sds.uuid.in_(id_list)))
         if has_assistant_log is True:
             getQuery = getQuery.options(
@@ -599,12 +551,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         user_id_list: list[str] = [],
         company_id: str = "",
         keyword_list: List[str] = [],
+        department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
     ) -> int:
         # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list = set()
+        common_uuid_list_by_keyword = set()
+        common_uuid_list_by_tag = set()
         if keyword_list:
-            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+        if tag_id_list:
+            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
+            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
 
         subquery = (
             db.query(Sds)
@@ -620,7 +578,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
 
         if keyword_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list))
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        if tag_id_list:
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
+        if department_id_list:
+            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
         if show_deleted_sds is False:
@@ -636,6 +598,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         keyword_list: List[str] = [],
         department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
@@ -876,7 +839,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection9FlashPoint(
                             sds_id=obj_in.uuid,
                             flash_point=flash_point.flash_point,  # noqa E501
-                            flash_point_unit=flash_point.flash_point_unit,  # noqa E501
+                            unit_id=flash_point.unit_id,  # noqa E501
                             flash_point_min=flash_point.flash_point_min,  # noqa E501
                             flash_point_max=flash_point.flash_point_max,  # noqa E501
                             flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
@@ -889,7 +852,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection9BoilingPoint(
                             sds_id=obj_in.uuid,
                             boiling_point=boiling_point.boiling_point,  # noqa E501
-                            boiling_point_unit=boiling_point.boiling_point_unit,  # noqa E501
+                            unit_id=boiling_point.unit_id,  # noqa E501
                             boiling_point_min=boiling_point.boiling_point_min,  # noqa E501
                             boiling_point_max=boiling_point.boiling_point_max,  # noqa E501
                             boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
@@ -1212,7 +1175,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection9FlashPoint(
                                 sds_id=obj_in.uuid,
                                 flash_point=flash_point.flash_point,
-                                flash_point_unit=flash_point.flash_point_unit,
+                                unit_id=flash_point.unit_id,
                                 flash_point_min=flash_point.flash_point_min,
                                 flash_point_max=flash_point.flash_point_max,
                                 flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
@@ -1224,7 +1187,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection9BoilingPoint(
                                 sds_id=obj_in.uuid,
                                 boiling_point=boiling_point.boiling_point,
-                                boiling_point_unit=boiling_point.boiling_point_unit,  # noqa E501
+                                unit_id=boiling_point.unit_id,  # noqa E501
                                 boiling_point_min=boiling_point.boiling_point_min,  # noqa E501
                                 boiling_point_max=boiling_point.boiling_point_max,  # noqa E501
                                 boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
@@ -1291,7 +1254,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cannot_analysis))
             .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.assistant_log_section8_list))
             .first()
         )
 

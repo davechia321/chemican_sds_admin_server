@@ -34,7 +34,6 @@ class SdsBase(BaseSchema):
     tag_ids: Optional[List[int]] = Field(default=[], description="List of tag IDs associated with the SDS")
 
 
-
 # Shared properties
 class SdsResponse(SdsBase):
     id: int
@@ -42,6 +41,7 @@ class SdsResponse(SdsBase):
     company_id: str
     timestamp: int
     created_by: Optional[str]
+    namen: str
     replaced_name: str
     sds_products: List[SdsProductResponse]
     sds_section8_list: List[SdsSection8Response]

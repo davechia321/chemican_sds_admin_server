@@ -52,7 +52,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
-            .options(noload(AssistantLog.sds, Sds.sds_section9_list))
             .options(noload(AssistantLog.sds, Sds.sds_section14))
             .options(joinedload(AssistantLog.user))
             .filter(AssistantLog.user_id == user_id)
@@ -84,7 +83,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
-            .options(noload(AssistantLog.sds, Sds.sds_section9_list))
             .options(noload(AssistantLog.sds, Sds.sds_section14))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa

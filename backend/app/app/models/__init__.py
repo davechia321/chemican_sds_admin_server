@@ -4,7 +4,6 @@ from .assistant_log_cannot_analysis import AssistantLogCannotAnalysis  # noqa
 from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
-from .assistant_log_section8 import AssistantLogSection8  # noqa
 from .company import (Company, get_plan_max_upload_amount, merge_company)  # noqa
 from .department import Department  # noqa
 from .department_user import DepartmentUser  # noqa
@@ -23,6 +22,7 @@ from .m_sds_section2 import (MSdsSection2GHSCategory,  # noqa
 from .m_sds_section8_category import MSdsSection8Category  # noqa
 from .m_status import MStatus  # noqa
 from .role_permmision import RolePermission  # noqa
+from .m_temparature_unit import MTemparatureUnit  # noqa
 from .sds import Sds  # noqa
 from .sds_department import SdsDepartment  # noqa
 from .sds_product import SdsProduct  # noqa

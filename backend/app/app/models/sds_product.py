@@ -37,6 +37,7 @@ class SdsProduct(BaseModel):
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection1Manufacturer.sds_product_id, SdsSection1Manufacturer.deleted_at.is_(None))",  # noqa: E501
+        order_by='SdsSection1Manufacturer.id.asc()'
     )
     sds_section1_importers = relationship(
         "SdsSection1Importer",
@@ -45,6 +46,7 @@ class SdsProduct(BaseModel):
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection1Importer.sds_product_id, SdsSection1Importer.deleted_at.is_(None))",
+        order_by='SdsSection1Importer.id.asc()'
     )
     sds_section2_label = relationship(
         "SdsSection2Label",
@@ -61,6 +63,7 @@ class SdsProduct(BaseModel):
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection2.sds_product_id, SdsSection2.deleted_at.is_(None))",
+        order_by='SdsSection2.item_id.asc()'
     )
     sds_section3 = relationship(
         "SdsSection3",
@@ -76,6 +79,7 @@ class SdsProduct(BaseModel):
         uselist=True,
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection8JSOH.sds_product_id, SdsSection8JSOH.deleted_at.is_(None))",
+        order_by='SdsSection8JSOH.id.asc()'
     )
     sds_section8_dnel_dmel_list = relationship(
         "SdsSection8DNELDMEL",
@@ -83,6 +87,7 @@ class SdsProduct(BaseModel):
         uselist=True,
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection8DNELDMEL.sds_product_id, SdsSection8DNELDMEL.deleted_at.is_(None))",
+        order_by='SdsSection8DNELDMEL.id.asc()'
     )
     sds_section8_acgih_list = relationship(
         "SdsSection8ACGIH",
@@ -90,6 +95,7 @@ class SdsProduct(BaseModel):
         uselist=True,
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection8ACGIH.sds_product_id, SdsSection8ACGIH.deleted_at.is_(None))",
+        order_by='SdsSection8ACGIH.id.asc()'
     )
     sds_section9_list = relationship(
         "SdsSection9",
@@ -98,6 +104,7 @@ class SdsProduct(BaseModel):
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection9.sds_product_id, SdsSection9.deleted_at.is_(None))",
+        order_by='SdsSection9.id.asc()'
     )
     sds_section9_flash_point_list = relationship(
         "SdsSection9FlashPoint",
@@ -106,6 +113,7 @@ class SdsProduct(BaseModel):
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection9FlashPoint.sds_product_id, SdsSection9FlashPoint.deleted_at.is_(None))",  # noqa
+        order_by='SdsSection9FlashPoint.id.asc()'
     )
     sds_section9_boiling_point_list = relationship(
         "SdsSection9BoilingPoint",
@@ -114,6 +122,7 @@ class SdsProduct(BaseModel):
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection9BoilingPoint.sds_product_id, SdsSection9BoilingPoint.deleted_at.is_(None))",  # noqa
+        order_by='SdsSection9BoilingPoint.id.asc()'
     )
     sds_section15_list = relationship(
         "SdsSection15",
@@ -121,4 +130,5 @@ class SdsProduct(BaseModel):
         uselist=True,
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection15.sds_product_id, SdsSection15.deleted_at.is_(None))",
+        order_by='SdsSection15.law_id.asc()'
     )

@@ -17,12 +17,7 @@ from .assistant_log_cross_check import (  # noqa; noqa
     AssistantLogCrossCheckUpdate,
 )
 from .assistant_log_cross_check_comment import (  # noqa; noqa
-    AssistantLogCrossCheckCommentBase,
-    AssistantLogCrossCheckCommentCreate,
-)
-from .assistant_log_section8 import AssistantLogSection8Base  # noqa; noqa
-from .assistant_log_section8 import AssistantLogSection8Create  # noqa
-from .assistant_log_section8 import AssistantLogSection8Update
+    AssistantLogCrossCheckCommentBase, AssistantLogCrossCheckCommentCreate)
 from .base import BaseSchema  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .company_plan_schedule import (
@@ -155,7 +150,6 @@ from .sds_section_updated_by_ai import (
 )
 from .sds_tag import SdsTagBase, SdsTagRequest
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
-from .stripe import Stripe, StripeCreate  # noqa
 from .tag import Tag, TagCreate, TagNameUpdate, TagUpdate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa

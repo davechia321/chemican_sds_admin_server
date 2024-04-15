@@ -33,9 +33,6 @@ class SdsSection1Manufacturer(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section1_manufacturers", uselist=True, lazy="noload"
-    )
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section1_manufacturers", lazy="noload"
     )
@@ -68,9 +65,6 @@ class SdsSection1Importer(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section1_importers", uselist=True, lazy="noload"
-    )
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section1_importers", lazy="noload"
     )

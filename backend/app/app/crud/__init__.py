@@ -5,7 +5,6 @@ from .crud_assistant_log_cannot_analysis import \
 from .crud_assistant_log_cross_check import assistant_log_cross_check  # noqa
 from .crud_assistant_log_cross_check_comment import \
     assistant_log_cross_check_comment  # noqa
-from .crud_assistant_log_section8 import assistant_log_section8  # noqa
 from .crud_company import company
 from .crud_department import department  # noqa
 from .crud_department_user import department_user  # noqa

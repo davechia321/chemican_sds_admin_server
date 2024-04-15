@@ -21,7 +21,7 @@ class SdsSection9BoilingPoint(BaseModel):
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     boiling_point = Column(String, server_default="", nullable=False)
-    boiling_point_unit = Column(String, server_default="", nullable=False)
+    unit_id = Column(Integer, ForeignKey("m_temparature_unit.id"))
     boiling_point_min = Column(Float, server_default=None, nullable=True)
     boiling_point_max = Column(Float, server_default=None, nullable=True)
     boiling_point_inequality_sign = Column(Integer, ForeignKey("m_inequality_sign.id"), server_default="0", nullable=False)
@@ -55,7 +55,7 @@ class SdsSection9FlashPoint(BaseModel):
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     flash_point = Column(String, server_default="", nullable=False)
-    flash_point_unit = Column(String, server_default="", nullable=False)
+    unit_id = Column(Integer, ForeignKey("m_temparature_unit.id"))
     flash_point_min = Column(Float, server_default=None, nullable=True)
     flash_point_max = Column(Float, server_default=None, nullable=True)
     flash_point_inequality_sign = Column(Integer, ForeignKey("m_inequality_sign.id"), server_default="0", nullable=False)
@@ -102,7 +102,6 @@ class SdsSection9(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section9_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section9_list", lazy="noload"
     )
