@@ -1,19 +1,18 @@
 """create_company_plan_schedule_table
 
-Revision ID: 468636eab3a1
-Revises: 886e1dd45f3b
-Create Date: 2024-03-31 23:12:18.378010
+Revision ID: 0945c5107b0f
+Revises: 40744b04f036
+Create Date: 2024-04-15 21:48:32.311423
 
 """
-
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 
 # revision identifiers, used by Alembic.
-revision = "468636eab3a1"
-down_revision = "886e1dd45f3b"
+revision = '0945c5107b0f'
+down_revision = '40744b04f036'
 branch_labels = None
 depends_on = None
 
