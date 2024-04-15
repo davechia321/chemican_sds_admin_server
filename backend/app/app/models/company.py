@@ -1,4 +1,5 @@
 from datetime import datetime
+from pprint import pprint
 from typing import List
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Session, relationship
@@ -9,6 +10,8 @@ from app.core.config import settings
 from app.constant.enum import PlanId
 from app.models.base_model import BaseModel
 from google.cloud import storage
+
+from app.plugin.slack import sendError
 
 
 class Company(BaseModel):
@@ -34,32 +37,60 @@ class Company(BaseModel):
     companyPlanSchedules = relationship("CompanyPlanSchedule", back_populates="company")
 
 
-def convert_companies(
+# 企業情報を別の企業にマージする
+def merge_company(
     db: Session,
     migrate_sds: bool,
     migrate_user: bool,
-    from_uuids: List[str],
-    to_uuid: str,
+    from_company_id: str,
+    to_company_id: str,
 ):
-    # storage_client = storage.Client()
-    # bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
 
-    deleted_at = datetime.now()
-    for from_uuid in from_uuids:
-        if migrate_sds:
-            # sdsの企業IDを変更
-            crud.sds.change_company(db, from_uuid, to_uuid)
-            # TODO: 上のsds IDに相当するGCのストレージを移動 非同期で投げっぱなし（エラー時はSlack通知
+    # 企業に存在するSDSを取得し、移行＆削除。移行できなかったものはそのままにする
+    if migrate_sds:
+        from_sdses = crud.sds.get_all_by_company_id(db, from_company_id)
+        if len(from_sdses) > 0:
+            for from_sds in from_sdses:
+                # Google storageからSDSデータを移動
+                # TODO: 遅すぎたら非同期にすること
+                destination_generation_match_precondition = 0
+                blobs = storage_client.list_blobs(
+                    bucket, prefix=f"sds/{from_company_id}"
+                )
+                for blob in blobs:
+                    file_name = blob.name.split("/")[-1]
+                    destination_blob_name = str(f"sds/{to_company_id}/{file_name}")
+                    try:
+                        copied_blob = bucket.copy_blob(
+                            blob, bucket, destination_blob_name
+                        )
+                        metageneration_match_precondition=copied_blob.metageneration
+                        copied_blob.metadata.company_id = to_company_id
+                        copied_blob.patch(
+                            if_metageneration_match=metageneration_match_precondition
+                        )
 
-            # 移行済み企業を削除
-            crud.company.delete(db, uuid=from_uuid, deleted_at=deleted_at)
-            crud.sds.delete_company_sdses(
-                db, company_id=from_uuid, deleted_at=deleted_at
-            )
-            crud.department.delete_company_departments(db, company_id=from_uuid)
-        if migrate_user:
-            crud.user.change_company(db, from_uuid, to_uuid)
-        if migrate_sds or migrate_user:
-            crud.user.delete_company_users(
-                db, company_id=from_uuid, deleted_at=deleted_at
-            )
+                        bucket.delete_blob(blob.name)
+
+                        crud.sds.update_company_id(db, from_sds.uuid, to_company_id)
+                    except Exception as e:
+                        pprint(e)
+                        sendError(
+                            url=settings.SLACK_WEBHOOK_URL_PLAN,
+                            text=f"SDSデータの移動中に予期せぬエラーが発生しました"
+                            + f"\nFrom: {to_company_id}\nTo: {to_company_id}",
+                        )
+
+    # 企業に存在するユーザーを取得し、移行する。移行できなかったものはそのままにする
+    if migrate_user:
+        from_users = crud.user.get_all_by_company_id(db, from_company_id)
+        for from_user in from_users:
+            crud.user.update_company_id(db, from_user.uuid, to_company_id)
+
+    # 移行済み企業を削除
+    if migrate_sds or migrate_user:
+        deleted_at = datetime.now()
+        crud.company.delete(db, uuid=from_company_id, deleted_at=deleted_at)
+        crud.department.delete_company_departments(db, company_id=from_company_id)

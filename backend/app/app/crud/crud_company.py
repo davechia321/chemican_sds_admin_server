@@ -97,6 +97,21 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
+    def get_with_schedule(self, db: Session, *, uuid: str) -> Optional[Company]:
+        return (
+            db.query(Company)
+            .outerjoin(
+                CompanyPlanSchedule,
+                and_(
+                    CompanyPlanSchedule.company_id == Company.uuid,
+                    CompanyPlanSchedule.deleted_at.is_(None),
+                ),
+            )
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+
     def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
         db_obj = Company(
             uuid=obj_in.uuid,
@@ -156,12 +171,8 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj: Company,
         obj_in: CompanyUpdate,
     ) -> Company:
-        company = (
-            db.query(Company)
-            .filter(Company.uuid == db_obj.uuid)
-            .filter(Company.deleted_at.is_(None))
-            .first()
-        )
+        company = self.get_with_schedule(db, uuid=db_obj.uuid)
+
         if company is None:
             raise Exception
 

@@ -1570,17 +1570,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
         )
 
-    def change_company(self, db: Session, from_company_uuid: str, to_company_uuid: str):
-        sdses = (
+    def get_all_by_company_id(self, db: Session, company_id: str) -> List[Sds]:
+        return (
             db.query(Sds)
-            .filter(Sds.company_id == from_company_uuid)
+            .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .all()
         )
-        if sdses is None or len(sdses) == 0:
-            return
-        for sds in sdses:
-            sds.company_id = to_company_uuid
+
+    def update_company_id(self, db: Session, sds_uuid: str, company_id: str):
+        sds = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .first()
+        )
+        sds.company_id = company_id
         db.flush()
 
 

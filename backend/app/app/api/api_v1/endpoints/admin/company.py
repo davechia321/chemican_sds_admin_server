@@ -11,7 +11,7 @@ from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.slack import sendSlackNotification
+from app.plugin.slack import sendSlackNotification, sendSuccess, sendError
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.company_plan_schedule import CompanyPlanScheduleCreate
@@ -331,13 +331,18 @@ def update_company(
     _: User = Depends(deps.is_admin),
 ) -> Any:
     try:
-        prev_company = crud.company.get(
+        prev_company = crud.company.get_with_schedule(
             db,
             uuid=company_id,
         )
         if prev_company is None:
             return JSONResponse(
-                content={"data": "企業が存在しません"},
+                content={"detail": "企業が存在しません"},
+                status_code=400,
+            )
+        if len(prev_company.companyPlanSchedules) > 0:
+            return JSONResponse(
+                content={"detail": "すでにプラン変更がスケジュールされています"},
                 status_code=400,
             )
         prev_plan_id = prev_company.plan_id
@@ -376,8 +381,19 @@ def update_company(
             )
 
         if scheduled_at is None:
-            from_uuids = convert_company_uuids.split(",") if convert_company_uuids is not None else []
-            models.convert_companies(db, migrate_sds, migrate_user, from_uuids=from_uuids, to_uuid=company_id)
+            from_uuids = (
+                convert_company_uuids.split(",")
+                if convert_company_uuids is not None
+                else []
+            )
+            for from_uuid in from_uuids:
+                models.merge_company(
+                    db,
+                    migrate_sds,
+                    migrate_user,
+                    from_company_id=from_uuid,
+                    to_company_id=company_id,
+                )
 
         company = crud.company.update(
             db,
@@ -387,16 +403,44 @@ def update_company(
         db.commit()
         db.refresh(company)
 
+        # Slack通知
+        migrate_text = ""
+        if migrate_sds or migrate_user:
+            migrate_text += "\nデータ移行:"
+            if migrate_sds:
+                migrate_text += "\n・SDS移行"
+            if migrate_user:
+                migrate_text += "\n・ユーザー移行"
+            from_uuids = (
+                convert_company_uuids.split(",")
+                if convert_company_uuids is not None
+                else []
+            )
+            if len(from_uuids) > 0:
+                migrate_text += "\n移行企業UUID:"
+                for from_uuid in from_uuids:
+                    migrate_text += f"\n・{from_uuid}"
+
         if prev_plan_id != plan_id:
+            common_text = (
+                f"\n企業名: {name}\nUUID: {company_id}"
+                + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({PlanId(prev_plan_id).to_max_upload() if PlanId(prev_plan_id).to_max_upload() < PlanId.ENTERPRISE else '上限なし'})"
+                + f"\n変更後プラン: {PlanId(plan_id).to_string()}({PlanId(plan_id).to_max_upload() if PlanId(plan_id).to_max_upload() < PlanId.ENTERPRISE else '上限なし'})"
+            )
             if scheduled_at is None:
-                sendSlackNotification(
+                sendSuccess(
                     url=settings.SLACK_WEBHOOK_URL_PLAN,
-                    text=f"契約プランが変更されました\n企業名: {name}\n現在のプラン: {PlanId(prev_plan_id).to_string()}\n変更後プラン: {PlanId(plan_id).to_string()}",
+                    text=f"契約プランが変更されました{common_text}{migrate_text}",
                 )
             else:
-                sendSlackNotification(
+                sendSuccess(
                     url=settings.SLACK_WEBHOOK_URL_PLAN,
-                    text=f"契約プランの変更がスケジュールされました\n企業名: {name}\n現在のプラン: {PlanId(prev_plan_id).to_string()}\n変更後プラン: {PlanId(plan_id).to_string()}\nプラン変更予定日: {scheduled_at.strftime('%Y年%m月%d日')}",
+                    text=f"契約プランの変更がスケジュールされました{common_text}\nプラン変更予定日: {scheduled_at.strftime('%Y年%m月%d日')}{migrate_text}",
+                )
+        elif len(migrate_text) > 0:
+                sendSuccess(
+                    url=settings.SLACK_WEBHOOK_URL_PLAN,
+                    text=f"企業のデータ移行が行われました\n企業名: {name}\nUUID: {company_id}\n{migrate_text}",
                 )
 
         return JSONResponse(content=jsonable_encoder(company))
@@ -404,7 +448,7 @@ def update_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
 
 @router.delete("/{company_id}", response_model=schemas.company.CompanyResponse)
