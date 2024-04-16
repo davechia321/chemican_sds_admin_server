@@ -1,7 +1,5 @@
-from enum import IntEnum
+from enum import IntEnum, Enum
 from typing import List
-
-from app.core.config import settings
 
 
 class PlanId(IntEnum):
