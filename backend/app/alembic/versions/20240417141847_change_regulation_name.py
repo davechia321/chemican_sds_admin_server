@@ -1,8 +1,8 @@
 """change_regulation_name
 
 Revision ID: f8527b1701e6
-Revises: ec489908461b
-Create Date: 2024-04-17 10:18:47.631383
+Revises: ded27174327a
+Create Date: 2024-04-17 14:18:47.631383
 
 """
 from alembic import op
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = 'f8527b1701e6'
-down_revision = 'ec489908461b'
+down_revision = 'ded27174327a'
 branch_labels = None
 depends_on = None
 
