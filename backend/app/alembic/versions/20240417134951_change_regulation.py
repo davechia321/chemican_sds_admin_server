@@ -17,7 +17,7 @@ depends_on = None
 
 
 def upgrade():
-    op.execute(f"DELETE FROM sds_section15 WHERE regulation1_id = 200020033 AND law_id = 200020000")
+    op.execute(f"DELETE FROM sds_section15 WHERE regulation1_id = 200020033 AND law_id = 100020000")
     op.execute(f"DELETE FROM m_regulation WHERE id = 200020033")
     pass
 
