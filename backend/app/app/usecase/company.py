@@ -54,8 +54,6 @@ def merge_company(
                         copied_blob.patch()
 
                         bucket.delete_blob(blob.name)
-
-                        crud.sds.update_company_id(db, from_sds.uuid, to_company_id)
                     except Exception as e:
                         error_message = (
                             f"SDSデータの移動中に予期せぬエラーが発生しました: {e}"
@@ -65,6 +63,7 @@ def merge_company(
                         sendError(
                             url=settings.SLACK_WEBHOOK_URL_PLAN, text=error_message
                         )
+                crud.sds.update_company_id(db, from_sds.uuid, to_company_id)
 
     # 企業に存在するユーザーを取得し、移行する
     if migrate_user:
@@ -74,6 +73,13 @@ def merge_company(
 
     # 移行済み企業を削除
     if migrate_sds or migrate_user:
+        crud.sdsTag.delete_by_company_id(db, company_id=from_company_id)
+
+        departments = crud.department.get_by_company_id(db, company_id=from_company_id)
+        department_uuids = [v.uuid for v in departments]
+        crud.sds_department.delete_by_department_uuids(db, department_uuids=department_uuids)
+        crud.department_user.delete_by_department_uuids(db, department_uuids=department_uuids)
+
         deleted_at = datetime.now()
         crud.company.delete(db, uuid=from_company_id, deleted_at=deleted_at)
         crud.department.delete_company_departments(db, company_id=from_company_id)
