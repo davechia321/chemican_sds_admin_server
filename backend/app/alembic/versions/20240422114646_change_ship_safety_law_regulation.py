@@ -37,7 +37,7 @@ def upgrade():
     op.execute("UPDATE sds_section15 SET law_id = 100120000, regulation1_id = 200120006 WHERE law_id = 100110000 AND regulation1_id = 200110007;")
     op.execute("UPDATE sds_section15 SET law_id = 100120000, regulation1_id = 200120007 WHERE law_id = 100110000 AND regulation1_id = 200110008;")
     op.execute("UPDATE sds_section15 SET law_id = 100120000, regulation1_id = 200120008 WHERE law_id = 100110000 AND regulation1_id = 200110009;")
-    op.execute("UPDATE sds_section15 SET law_id = 100120000, regulation1_id = 200120009 WHERE law_id = 100110000 AND regulation1_id = 200110010;")
+    op.execute("UPDATE sds_section15 SET law_id = 100120000, regulation1_id = 200120009 WHERE law_id = 100120000 AND regulation1_id = 200110010;")
 
     op.execute("DELETE FROM m_regulation WHERE id = 200110001;")
     op.execute("DELETE FROM m_regulation WHERE id = 200110002;")
