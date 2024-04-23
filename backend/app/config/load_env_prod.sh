@@ -57,3 +57,5 @@ export EMAILS_FROM_NAME="Chemican"
 
 export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --secret="PROD_CLOUD_TASKS_DYNAMIC_LIST_QUEUE")
 export BOT_USER_UUID=$(gcloud secrets versions access latest --secret="PROD_BOT_USER_UUID")
+
+export OKTA_LOGIN_URL=$(gcloud secrets versions access latest --secret="OKTA_LOGIN_URL")
