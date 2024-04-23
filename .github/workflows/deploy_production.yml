@@ -165,8 +165,6 @@ jobs:
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           # 環境変数の読み込みとテスト実行
           cd backend/app/scripts
-          # alembicのmigrationを実行
-          ./migration.sh test upgrade auto
           # pytest実行
           ./test.sh
         env:
@@ -184,27 +182,6 @@ jobs:
           if [ ! -z "$pid" ]; then
             sudo kill $pid
           fi
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-
-      # Cloud SQL Proxyのインストールと起動
-      - name: Install and start Cloud SQL Proxy
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
-          chmod +x cloud_sql_proxy
-          mkdir /tmp/cloudsql
-          ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
-          sleep 10  # Allow time for the proxy to start
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-        
-      # Cloud SQLのバックアップとマイグレーション
-      - name: Backup Cloud SQL and alembic upgrade
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          cd backend/app/scripts
-          ./cloud_sql_migration.sh prod upgrade
         env:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 

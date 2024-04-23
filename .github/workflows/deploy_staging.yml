@@ -37,6 +37,13 @@ jobs:
           echo -e "$SSH_KEY" > /home/runner/.ssh/id_rsa
           chmod 600 /home/runner/.ssh/id_rsa
 
+      - name: Check out sds_scan_database
+        uses: actions/checkout@v4
+        with:
+          repository: GoodMoneyger/sds_scan_database
+          path: database
+          ssh-key: ${{ secrets.SSH_KEY_FOR_SDS_SCAN_DATABASE }}
+
       # 最新のコミットメッセージを取得
       - id: get_commit
         run: |
@@ -107,6 +114,11 @@ jobs:
         env:
           BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
+      - name: Install dependencies
+        working-directory: database
+        run: |
+          poetry install
+
       - name: Configure Poetry
         if: env.BACKEND_CHANGED != '' 
         run: |
@@ -161,8 +173,6 @@ jobs:
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           # 環境変数の読み込みとテスト実行
           cd backend/app/scripts
-          # alembicのmigrationを実行
-          ./migration.sh test upgrade auto
           # pytest実行
           ./test.sh
         env:
@@ -184,27 +194,6 @@ jobs:
         env:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 
-      # Cloud SQL Proxyのインストールと起動
-      - name: Install and start Cloud SQL Proxy
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
-          chmod +x cloud_sql_proxy
-          mkdir /tmp/cloudsql
-          ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='TEST_SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
-          sleep 10  # Allow time for the proxy to start
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-        
-      # Cloud SQLのバックアップとマイグレーション
-      - name: Backup Cloud SQL and alemic upgrade
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          cd backend/app/scripts
-          ./cloud_sql_migration.sh stg upgrade
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-      
       # backendをCloud Runにデプロイ
       - name: Deploy to Google Cloud Run
         if: env.BACKEND_CHANGED != '' 

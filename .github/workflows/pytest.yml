@@ -102,8 +102,6 @@ jobs:
         gcloud config set project sds-scan
         # 環境変数の読み込みとテスト実行
         cd backend/app/scripts
-        # alembicのmigrationを実行
-        ./migration.sh test upgrade auto
         # pytest実行
         ./test.sh
       env:
