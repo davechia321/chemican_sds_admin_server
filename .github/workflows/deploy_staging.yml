@@ -26,10 +26,16 @@ jobs:
           --health-retries 5
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # fetch all history so we can access tags
+      - name: Check out repository
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY_FOR_SDS_SCAN_DATABASE }}
+        run: |
+          mkdir -p /home/runner/.ssh/
+          echo -e "$SSH_KEY" > /home/runner/.ssh/id_rsa
+          chmod 600 /home/runner/.ssh/id_rsa
 
       # 最新のコミットメッセージを取得
       - id: get_commit
@@ -108,13 +114,18 @@ jobs:
         env:
           BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
-      - name: Install dependencies
+      - name: Install dependencies(sds_scan_admin_server)
         if: env.BACKEND_CHANGED != '' 
         run: |
           cd backend/app
           poetry install
         env:
           BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
+
+      - name: Install dependencies(sds_scan_database)
+        working-directory: sds_scan_database
+        run: |
+          poetry install
 
       - name: Setup databases
         run: |
@@ -126,6 +137,22 @@ jobs:
             SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
             SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
 
+      - name: Migration for pytest
+        working-directory: sds_scan_database
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+          # 環境変数の読み込みとテスト実行
+          cd scripts
+          # alembicのmigrationを実行
+          ./migration.sh test upgrade auto
+        env:
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+      
       # pytest実行
       - name: Run pytest
         if: env.BACKEND_CHANGED != '' 

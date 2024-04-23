@@ -23,8 +23,20 @@ jobs:
           --health-retries 5
 
     steps:
+    - uses: actions/checkout@v4
     - name: Check out repository
-      uses: actions/checkout@v2
+      env:
+        SSH_KEY: ${{ secrets.SSH_KEY_FOR_SDS_SCAN_DATABASE }}
+      run: |
+        mkdir -p /home/runner/.ssh/
+        echo -e "$SSH_KEY" > /home/runner/.ssh/id_rsa
+        chmod 600 /home/runner/.ssh/id_rsa
+
+    - name: Checkout submodules
+      shell: bash
+      run: |
+        git submodule sync --recursive
+        git submodule update --init --force --recursive
 
     - name: Set up Python
       uses: actions/setup-python@v2
@@ -39,9 +51,14 @@ jobs:
       run: |
         echo "$HOME/.local/bin" >> $GITHUB_PATH
 
-    - name: Install dependencies
+    - name: Install dependencies(sds_scan_admin_server)
       run: |
         cd backend/app
+        poetry install
+
+    - name: Install dependencies(sds_scan_database)
+      working-directory: sds_scan_database
+      run: |
         poetry install
     
     - name: 'GCP Service Account Authorization'
@@ -61,6 +78,22 @@ jobs:
       env:
           SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
           SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
+    - name: Migration
+      working-directory: sds_scan_database
+      run: |
+        # GCP Service Accountの認証
+        gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+        gcloud config set project sds-scan
+        # 環境変数の読み込みとテスト実行
+        cd scripts
+        # alembicのmigrationを実行
+        ./migration.sh test upgrade auto
+      env:
+        SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+        SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+        SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+        SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
 
     - name: Run pytest
       run: |
