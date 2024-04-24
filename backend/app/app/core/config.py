@@ -12,8 +12,6 @@ class Settings(BaseSettings):
     ORIGIN_URL: str
     API_SERVER_PATH_PREFIX: str = "/api/v1"
     API_SERVER_HOST: AnyHttpUrl
-    OKTA_LOGIN_PATH_PREFIX: str = "/api/v1"
-    OKTA_LOGIN_URL: AnyHttpUrl
     SECRET_KEY: str = secrets.token_urlsafe(32)
 
     BACKEND_CORS_ORIGINS: List[AnyHttpUrl] = []
