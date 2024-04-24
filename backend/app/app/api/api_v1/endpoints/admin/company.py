@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud, schemas, usecase
+from app import crud, schemas, libs
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
@@ -400,7 +400,7 @@ def update_company(
                 else []
             )
             for from_uuid in from_uuids:
-                usecase.merge_company(
+                libs.merge_company(
                     db,
                     migrate_sds,
                     migrate_user,
@@ -435,8 +435,8 @@ def update_company(
                     migrate_text += f"\n・{from_uuid}"
 
         if prev_plan_id != plan_id:
-            prev_plan_amount = usecase.get_plan_max_upload_amount(prev_plan_id)
-            next_plan_amount = usecase.get_plan_max_upload_amount(plan_id)
+            prev_plan_amount = libs.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = libs.get_plan_max_upload_amount(plan_id)
             common_text = (
                 f"\n企業名: {name}\nUUID: {company_id}"
                 + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
@@ -503,7 +503,7 @@ def execute_scheduled_plan_changes(
             )
             prev_plan_id = company.plan_id
             for from_uuid in from_uuids:
-                usecase.merge_company(
+                libs.merge_company(
                     db,
                     schedule.migrate_sds,
                     schedule.migrate_user,
@@ -532,10 +532,8 @@ def execute_scheduled_plan_changes(
                     migrate_text += "\n移行企業UUID:"
                     for from_uuid in from_uuids:
                         migrate_text += f"\n・{from_uuid}"
-            prev_plan_amount = usecase.get_plan_max_upload_amount(prev_plan_id)
-            next_plan_amount = usecase.get_plan_max_upload_amount(
-                updated_company.plan_id
-            )
+            prev_plan_amount = libs.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = libs.get_plan_max_upload_amount(updated_company.plan_id)
             common_text = (
                 f"\n企業名: {updated_company.name}\nUUID: {updated_company.uuid}"
                 + f"\n変更前プラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
