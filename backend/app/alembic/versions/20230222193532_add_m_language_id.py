@@ -1,7 +1,7 @@
 """add_new_status_id_to_m_language
 
-Revision ID: c861ed071b91
-Revises: 156e969287e6
+Revision ID: c991ed071b91
+Revises: c861ed071b91
 Create Date: 2023-02-22 17:35:32.296965
 
 """

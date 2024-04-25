@@ -1,7 +1,7 @@
 """add m_permission table
 
 Revision ID: b55048c008da
-Revises: 4326b883bc71
+Revises: c7d5e0633ab6
 Create Date: 2024-03-16 13:42:08.646858
 
 """

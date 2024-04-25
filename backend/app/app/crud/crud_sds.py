@@ -699,6 +699,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 concentration=ss3.concentration,
                                 encs_number=ss3.encs_number,
                                 ishl_number=ss3.ishl_number,
+                                is_statement=ss3.is_statement,
                                 concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
                                 concentration_unit=ss3.concentration_unit,
                                 concentration_min=ss3.concentration_min,

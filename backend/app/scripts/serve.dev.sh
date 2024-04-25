@@ -8,4 +8,4 @@ set +a
 
 set -e
 
-exec uvicorn app.main:app --reload
+exec uvicorn app.main:app --reload  --port 8001
