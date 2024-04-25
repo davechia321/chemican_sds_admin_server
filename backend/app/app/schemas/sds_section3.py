@@ -42,6 +42,7 @@ class SdsSection3MaterialBase(BaseSchema):
     concentration: str
     encs_number: str
     ishl_number: str
+    is_statement: bool
     concentration_inequality_sign: int
     concentration_unit: str
     concentration_min: Optional[float]
