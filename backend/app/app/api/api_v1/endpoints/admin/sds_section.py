@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 import traceback
 from typing import Any, List, Optional
 
@@ -90,6 +90,10 @@ def create_sds_section0(
         if prev_section_update.is_updated_section0 is True:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        admin_note = ""
+        if sds.revised_at is not None and (date.today() - sds.revised_at).days >= 1825:
+            admin_note = "改訂日から既に5年が経過しています。サプライヤーに最新状況を確認しましょう。（SDSをケミカンにアップロードした日と最新改訂日との差が5年以上経過しているSDSは1-3章までしかデータ化されません）\nサプライヤーからこのままお使いくださいとの連絡をもらった場合は、改訂日を編集の上、再データ化依頼を行なってください。（その場合は15章までデータ化されます）"
+
         crud.sds_section.update_section0(
             db=db,
             sds_id=sds_id,
@@ -102,7 +106,7 @@ def create_sds_section0(
                 revised_at=sds.revised_at,
                 status_id=prev_sds.status_id,
                 note=prev_sds.note,
-                admin_note=prev_sds.admin_note,
+                admin_note=prev_sds.admin_note + admin_note,
                 sds_section8_list=prev_sds.sds_section8_list,
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
