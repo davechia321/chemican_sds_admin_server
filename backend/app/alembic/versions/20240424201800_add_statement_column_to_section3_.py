@@ -1,7 +1,7 @@
 """add_statement_column_to_section3_material
 
 Revision ID: 39d07700ba77
-Revises: b180b4bf04d6
+Revises: 5c01023f7c58
 Create Date: 2024-04-24 20:18:00.844958
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '39d07700ba77'
-down_revision = 'b180b4bf04d6'
+down_revision = '5c01023f7c58'
 branch_labels = None
 depends_on = None
 
