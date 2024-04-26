@@ -844,6 +844,7 @@ def test_create_sds_section3(
             assert material.concentration == f"{j}"
             assert material.encs_number == f"{j}"
             assert material.ishl_number == f"{j}"
+            assert material.is_statement == True
             assert material.concentration_inequality_sign == 1
             assert material.concentration_unit == "%"
             assert material.concentration_min == j

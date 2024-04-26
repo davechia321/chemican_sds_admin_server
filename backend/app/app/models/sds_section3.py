@@ -1,6 +1,6 @@
 from app.models.base_model import BaseModel
 from sqlalchemy import (Column, DateTime, Float, ForeignKey, Integer, Sequence,
-                        String, Boolean)
+                        String, Boolean, text)
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -60,7 +60,7 @@ class SdsSection3Material(BaseModel):
     concentration_unit = Column(String, server_default="", nullable=False)
     concentration_min = Column(Float, server_default=None, nullable=True)
     concentration_max = Column(Float, server_default=None, nullable=True)
-    is_statement = Column(Boolean, server_default="", nullable=False)
+    is_statement = Column(Boolean, server_default=text("false"), nullable=False)
     created_at = Column(
         DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
