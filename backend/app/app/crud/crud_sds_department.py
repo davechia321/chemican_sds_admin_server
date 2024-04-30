@@ -18,5 +18,12 @@ class CRUDSdsDepartment(CRUDBase[SdsDepartment, SdsDepartmentCreate, None]):
         db.flush()
         return list_db_obj
 
+    def delete_by_department_uuids(self, db: Session, department_uuids: list[str]):
+        db.query(SdsDepartment).filter(
+            SdsDepartment.department_id.in_(department_uuids)
+        ).delete()
+
+        db.flush()
+
 
 sds_department = CRUDSdsDepartment(SdsDepartment)
