@@ -1,7 +1,7 @@
 """create_company_plan_schedule_table
 
 Revision ID: 0945c5107b0f
-Revises: 5c01023f7c58
+Revises: dd6e9caf5732
 Create Date: 2024-04-30 21:48:32.311423
 
 """
@@ -12,7 +12,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = '0945c5107b0f'
-down_revision = '5c01023f7c58'
+down_revision = 'dd6e9caf5732'
 branch_labels = None
 depends_on = None
 
