@@ -92,13 +92,10 @@ jobs:
 
       # backend用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Backend'
-        if: env.BACKEND_CHANGED != '' 
         id: auth_backend
         uses: 'google-github-actions/auth@v1'
         with:
           credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
-        env:
-          BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
       #pytest実行のためpythonとpoetryイントール
       - name: Set up Python
@@ -107,26 +104,17 @@ jobs:
           python-version: '3.9.x'
 
       - name: Install Poetry
-        if: env.BACKEND_CHANGED != '' 
         run: |
           curl -sSL https://install.python-poetry.org | python3 -
-        env:
-          BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
       - name: Configure Poetry
-        if: env.BACKEND_CHANGED != '' 
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH
-        env:
-          BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
       - name: Install dependencies(sds_scan_admin_server)
-        if: env.BACKEND_CHANGED != '' 
         run: |
           cd backend/app
           poetry install
-        env:
-          BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
       - name: Install dependencies(sds_scan_database)
         working-directory: sds_scan_database
