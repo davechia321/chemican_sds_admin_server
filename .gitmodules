@@ -1,0 +1,3 @@
+[submodule "sds_scan_database"]
+	path = sds_scan_database
+	url = git@github.com:GoodMoneyger/sds_scan_database.git

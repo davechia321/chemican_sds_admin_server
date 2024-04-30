@@ -26,11 +26,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # fetch all history so we can access tags
-
+      - name: Check out repository
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY_FOR_SDS_SCAN_DATABASE }}
+        run: |
+          mkdir -p /home/runner/.ssh/
+          echo -e "$SSH_KEY" > /home/runner/.ssh/id_rsa
+          chmod 600 /home/runner/.ssh/id_rsa
+    
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check
         run: |
@@ -116,11 +122,16 @@ jobs:
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH
           
-      - name: Install dependencies
+      - name: Install dependencies(sds_scan_admin_server)
         run: |
           cd backend/app
           poetry install
 
+      - name: Install dependencies(sds_scan_database)
+        working-directory: sds_scan_database
+        run: |
+          poetry install
+        
       - name: Setup databases
         run: |
           PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw0;"
@@ -131,6 +142,22 @@ jobs:
             SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
             SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
 
+      - name: Migration for pytest
+        working-directory: sds_scan_database
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+          # 環境変数の読み込みとテスト実行
+          cd scripts
+          # alembicのmigrationを実行
+          ./migration.sh test upgrade auto
+        env:
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
       # pytest実行
       - name: Run pytest
         run: |
@@ -138,8 +165,6 @@ jobs:
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           # 環境変数の読み込みとテスト実行
           cd backend/app/scripts
-          # alembicのmigrationを実行
-          ./migration.sh test upgrade auto
           # pytest実行
           ./test.sh
         env:
@@ -157,27 +182,6 @@ jobs:
           if [ ! -z "$pid" ]; then
             sudo kill $pid
           fi
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-
-      # Cloud SQL Proxyのインストールと起動
-      - name: Install and start Cloud SQL Proxy
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
-          chmod +x cloud_sql_proxy
-          mkdir /tmp/cloudsql
-          ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
-          sleep 10  # Allow time for the proxy to start
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-        
-      # Cloud SQLのバックアップとマイグレーション
-      - name: Backup Cloud SQL and alembic upgrade
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          cd backend/app/scripts
-          ./cloud_sql_migration.sh prod upgrade
         env:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 
