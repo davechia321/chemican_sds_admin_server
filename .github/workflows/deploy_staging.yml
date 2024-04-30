@@ -37,12 +37,11 @@ jobs:
           echo -e "$SSH_KEY" > /home/runner/.ssh/id_rsa
           chmod 600 /home/runner/.ssh/id_rsa
 
-      - name: Check out sds_scan_database
-        uses: actions/checkout@v4
-        with:
-          repository: GoodMoneyger/sds_scan_database
-          path: database
-          ssh-key: ${{ secrets.SSH_KEY_FOR_SDS_SCAN_DATABASE }}
+      - name: Checkout submodules
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --recursive
 
       # 最新のコミットメッセージを取得
       - id: get_commit

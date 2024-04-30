@@ -36,7 +36,13 @@ jobs:
           mkdir -p /home/runner/.ssh/
           echo -e "$SSH_KEY" > /home/runner/.ssh/id_rsa
           chmod 600 /home/runner/.ssh/id_rsa
-    
+
+      - name: Checkout submodules
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --recursive
+
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check
         run: |
