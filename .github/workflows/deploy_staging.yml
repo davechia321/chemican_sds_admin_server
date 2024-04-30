@@ -113,11 +113,6 @@ jobs:
         env:
           BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
 
-      - name: Install dependencies
-        working-directory: database
-        run: |
-          poetry install
-
       - name: Configure Poetry
         if: env.BACKEND_CHANGED != '' 
         run: |
