@@ -176,11 +176,8 @@ jobs:
 
       # backendをCloud Runにデプロイ
       - name: Deploy to Google Cloud Run
-        if: env.BACKEND_CHANGED != '' 
         run: |
           ./scripts/deploy.backend.sh stg
-        env:
-          BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
       
       # Slackに通知
       - name: Notify Slack
