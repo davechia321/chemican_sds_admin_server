@@ -149,7 +149,6 @@ jobs:
       
       # pytest実行
       - name: Run pytest
-        if: env.BACKEND_CHANGED != '' 
         run: |
           # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
@@ -162,7 +161,6 @@ jobs:
           SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
           SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
           SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-          BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
       
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
