@@ -83,8 +83,8 @@ def check_sds_exists_and_password_protected(sdses, company, user):
     〒104-0045
     東京都中央区築地 3-7-1
 
-    会社ウェブサイト： https://chemican.net/
-    ケミカンウェブサイト： https://sdsocr.com/
+    会社ウェブサイト： https://chemican.com/corporate
+    ケミカンウェブサイト： https://chemican.com
     お問い合わせ： n-mogi.r9i@chemican.net
     ===================================
     """,
