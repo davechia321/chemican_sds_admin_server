@@ -1,6 +1,7 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
+from app.constant.enum import SourceTypeId
 from app.crud.base import CRUDBase
 from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
@@ -94,6 +95,11 @@ class CRUDDynamicListResult(
     def get_all_by_dynamic_list_id(self, db: Session, dynamic_list_id: int) -> List[DynamicListResult]:
         return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id).all()
 
+    def get_all_ids_by_dynamic_list_id(self, db: Session, dynamic_list_id: int) -> List[Tuple[int, str]]:
+        return db.query(DynamicListResult.id, DynamicListResult.sds_id).filter(
+            DynamicListResult.dynamic_list_id == dynamic_list_id
+        ).all()
+
     def count(self, db: Session, *, company_id: Optional[str] = None) -> int:
         if company_id is None:
             return db.query(DynamicListResult).filter(DynamicListResult.deleted_at.is_(None)).count()
@@ -105,5 +111,17 @@ class CRUDDynamicListResult(
                 .count()
             )
 
+
+    def batch_delete_unneeded_results(self, db: Session, dynamic_list_id: int, current_sds_ids: List[str]) -> None:
+        db.query(DynamicListResult).filter(
+            DynamicListResult.dynamic_list_id == dynamic_list_id,
+            DynamicListResult.sds_id.notin_(current_sds_ids),
+            DynamicListResult.source == SourceTypeId.BATCH.value,
+            DynamicListResult.deleted_at.is_(None)
+        ).update(
+            {DynamicListResult.deleted_at: datetime.now()},
+            synchronize_session=False
+        )
+        db.commit()
 
 dynamic_list_result = CRUDDynamicListResult(DynamicListResult)
