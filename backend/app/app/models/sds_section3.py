@@ -60,7 +60,7 @@ class SdsSection3Material(BaseModel):
     concentration_unit = Column(String, server_default="", nullable=False)
     concentration_min = Column(Float, server_default=None, nullable=True)
     concentration_max = Column(Float, server_default=None, nullable=True)
-    is_statement = Column(Boolean, server_default=text("false"), nullable=False)
+    is_stated = Column(Boolean, server_default='False', nullable=False)
     created_at = Column(
         DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(

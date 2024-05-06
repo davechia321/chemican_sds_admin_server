@@ -787,7 +787,7 @@ def test_create_sds_section3(
                     "concentration": f"{str(j)}",
                     "encs_number": f"{str(j)}",
                     "ishl_number": f"{str(j)}",
-                    "is_statement": "true",
+                    "is_stated": "true",
                     "concentration_inequality_sign": 1,
                     "concentration_unit": "%",
                     "concentration_min": j,
@@ -844,7 +844,7 @@ def test_create_sds_section3(
             assert material.concentration == f"{j}"
             assert material.encs_number == f"{j}"
             assert material.ishl_number == f"{j}"
-            assert material.is_statement == True
+            assert material.is_stated == True
             assert material.concentration_inequality_sign == 1
             assert material.concentration_unit == "%"
             assert material.concentration_min == j
@@ -908,7 +908,7 @@ def test_create_sds_section3_fail_with_manager(
                     "concentration": f"{str(j)}",
                     "encs_number": f"{str(j)}",
                     "ishl_number": f"{str(j)}",
-                    "is_statement": "true",
+                    "is_stated": True,
                     "concentration_inequality_sign": 1,
                     "concentration_unit": "%",
                     "concentration_min": j,
@@ -963,7 +963,7 @@ def test_create_sds_section3_fail_with_supervisor(
                     "concentration": f"{str(j)}",
                     "encs_number": f"{str(j)}",
                     "ishl_number": f"{str(j)}",
-                    "is_statement": "true",
+                    "is_stated": "true",
                     "concentration_inequality_sign": 1,
                     "concentration_unit": "%",
                     "concentration_min": j,
@@ -1018,7 +1018,7 @@ def test_create_sds_section3_fail_with_assistant(
                     "concentration": f"{str(j)}",
                     "encs_number": f"{str(j)}",
                     "ishl_number": f"{str(j)}",
-                    "is_statement": "true",
+                    "is_stated": "true",
                     "concentration_inequality_sign": 1,
                     "concentration_unit": "%",
                     "concentration_min": j,
