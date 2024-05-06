@@ -281,7 +281,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
-        
+
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
@@ -300,7 +300,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         order_conditions = []
         if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
-            
+
             if revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
             elif revised_at == 'desc':
@@ -312,7 +312,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 order_conditions.append(Sds.created_at.desc())
 
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
-            
+
         else:
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2,))
             order_conditions.append(Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc())
@@ -588,7 +588,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         return subquery.group_by(Sds).count()
-    
+
     def all_sdses_condition(
         self,
         db: Session,
@@ -1533,6 +1533,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .all()
         )
+
+    def get_all_by_company_id(self, db: Session, company_id: str) -> List[Sds]:
+        return (
+            db.query(Sds)
+            .filter(Sds.company_id == company_id)
+            .filter(Sds.deleted_at.is_(None))
+            .all()
+        )
+
+    def update_company_id(self, db: Session, sds_uuid: str, company_id: str):
+        sds = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .first()
+        )
+        sds.company_id = company_id
+        db.flush()
 
 
 sds = CRUDSds(Sds)

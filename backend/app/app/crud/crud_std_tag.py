@@ -18,12 +18,12 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
           )
           for obj_in in list_obj_in
         ]
-      
+
         db.add_all(list_obj_in)
         db.flush()
 
         return list_obj_in
-    
+
     def get_tags(self, db: Session, *, company_id: str, sds_id: str) -> list[SdsTag]:  # Proper indentation
         return db.query(SdsTag).filter(
           and_(
@@ -50,6 +50,10 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
     def delete_tags_id(self, db: Session, *, tag_id: int):
         db.query(SdsTag).filter(SdsTag.tag_id == tag_id).delete()
         db.commit()
+
+    def delete_by_company_id(self, db: Session, company_id: str):
+        db.query(SdsTag).filter(SdsTag.company_id == company_id).delete()
+        db.flush()
 
 
 sdsTag = CRUDAssistantSdsTag(SdsTag)

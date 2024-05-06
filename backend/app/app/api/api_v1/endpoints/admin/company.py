@@ -3,20 +3,24 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud, schemas
+from app import crud, schemas, libs
 from app.api import deps
-from app.constant.enum import RoleId
+from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.slack import sendSlackNotification
+from app.plugin.slack import sendSlackNotification, sendSuccess, sendError
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.company_plan_schedule import (
+    CompanyPlanSchedule,
+    CompanyPlanScheduleCreate,
+)
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
@@ -72,6 +76,61 @@ def get_companies(
         )
 
 
+# 企業一覧ページで利用する企業情報
+@router.get("/summaries", response_model=List[schemas.company.CompanySummaryResponse])
+def get_company_summaries(
+    *,
+    db: Session = Depends(deps.get_db),
+    searchQuery: Optional[str] = Query(None),
+    limit: Optional[int] = Query(None),
+    page: Optional[int] = Query(None),
+    _: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        if limit is None:
+            limit = 50
+        if page is None:
+            page = 0
+
+        companies = crud.company.get_company_summaries(
+            db=db,
+            searchQuery=searchQuery,
+            skip=page * limit,
+            limit=limit,
+        )
+
+        return JSONResponse(content=jsonable_encoder(companies))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
+@router.get("/summaries/count", response_model=CountCompanies)
+def count_companies(
+    *,
+    db: Session = Depends(deps.get_db),
+    searchQuery: Optional[str] = Query(None),
+    _: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        result = crud.company.count_company_summaries(db, searchQuery)
+
+        return JSONResponse(content=jsonable_encoder({"total": result}))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
 @router.get("/count", response_model=CountCompanies)
 def count_companies(
     *,
@@ -81,9 +140,7 @@ def count_companies(
     try:
         result = crud.company.count(db=db)
 
-        return JSONResponse(content=jsonable_encoder({
-            "total": result,
-        }))
+        return JSONResponse(content=jsonable_encoder({"total": result}))
 
     except Exception as e:
         db.rollback()
@@ -199,7 +256,9 @@ def create_company_with_user(
         user = crud.user.get_by_email(db, email=email)
         if user:
             return JSONResponse(
-                content={"data": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"},
+                content={
+                    "data": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"
+                },
                 status_code=400,
             )
 
@@ -278,18 +337,28 @@ def update_company(
     plan_id: int = Body(...),
     subscribed_at: Optional[datetime] = Body(default=None),
     renewed_at: Optional[datetime] = Body(default=None),
-    current_user: User = Depends(deps.is_admin),
+    scheduled_at: Optional[datetime] = Body(default=None),
+    migrate_sds: Optional[bool] = Body(default=False),
+    migrate_user: Optional[bool] = Body(default=False),
+    convert_company_uuids: Optional[str] = Body(default=None),
+    _: User = Depends(deps.is_admin),
 ) -> Any:
     try:
-        prev_company = crud.company.get(
+        prev_company = crud.company.get_with_schedule(
             db,
             uuid=company_id,
         )
         if prev_company is None:
             return JSONResponse(
-                content={"data": "企業が存在しません"},
+                content={"detail": "企業が存在しません"},
                 status_code=400,
             )
+        if len(prev_company.company_plan_schedules) > 0:
+            return JSONResponse(
+                content={"detail": "すでにプラン変更がスケジュールされています"},
+                status_code=400,
+            )
+        prev_plan_id = prev_company.plan_id
 
         obj_in = CompanyUpdate(
             uuid=company_id,
@@ -302,22 +371,189 @@ def update_company(
             plan_id=plan_id,
             subscription_id="",
         )
+        if scheduled_at is not None:
+            schedule = CompanyPlanScheduleCreate(
+                company_id=company_id,
+                next_plan_id=plan_id,
+                scheduled_at=scheduled_at,
+                migrate_sds=migrate_sds,
+                migrate_user=migrate_user,
+                convert_company_uuids=convert_company_uuids,
+            )
+            obj_in = CompanyUpdate(
+                uuid=company_id,
+                name=name,
+                phone="",
+                customer_id="",
+                next_paid_at=None,
+                subscribed_at=subscribed_at,
+                renewed_at=renewed_at,
+                plan_id=prev_company.plan_id,
+                subscription_id="",
+                company_plan_schedule=schedule,
+            )
+
+        if scheduled_at is None:
+            from_uuids = (
+                convert_company_uuids.split(",")
+                if convert_company_uuids is not None
+                else []
+            )
+            for from_uuid in from_uuids:
+                libs.merge_company(
+                    db,
+                    migrate_sds,
+                    migrate_user,
+                    from_company_id=from_uuid,
+                    to_company_id=company_id,
+                )
 
         company = crud.company.update(
             db,
             db_obj=prev_company,
             obj_in=obj_in,
         )
-
         db.commit()
         db.refresh(company)
+
+        # Slack通知
+        migrate_text = ""
+        if migrate_sds or migrate_user:
+            migrate_text += "\nデータ移行:"
+            if migrate_sds:
+                migrate_text += "\n・SDS移行"
+            if migrate_user:
+                migrate_text += "\n・ユーザー移行"
+            from_uuids = (
+                convert_company_uuids.split(",")
+                if convert_company_uuids is not None
+                else []
+            )
+            if len(from_uuids) > 0:
+                migrate_text += "\n移行企業UUID:"
+                for from_uuid in from_uuids:
+                    migrate_text += f"\n・{from_uuid}"
+
+        if prev_plan_id != plan_id:
+            prev_plan_amount = libs.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = libs.get_plan_max_upload_amount(plan_id)
+            common_text = (
+                f"\n企業名: {name}\nUUID: {company_id}"
+                + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
+                + f"\n変更後プラン: {PlanId(plan_id).to_string()}({next_plan_amount})"
+            )
+            if scheduled_at is None:
+                sendSuccess(
+                    url=settings.SLACK_WEBHOOK_URL_PLAN,
+                    text=f"契約プランが変更されました{common_text}{migrate_text}",
+                )
+            else:
+                sendSuccess(
+                    url=settings.SLACK_WEBHOOK_URL_PLAN,
+                    text=f"契約プランの変更がスケジュールされました{common_text}\nプラン変更予定日: {scheduled_at.strftime('%Y年%m月%d日')}{migrate_text}",
+                )
+        elif len(migrate_text) > 0:
+            sendSuccess(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"企業のデータ移行が行われました\n企業名: {name}\nUUID: {company_id}\n{migrate_text}",
+            )
 
         return JSONResponse(content=jsonable_encoder(company))
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
+
+
+@router.patch("/scheduled-plan-changes")
+def execute_scheduled_plan_changes(
+    *,
+    db: Session = Depends(deps.get_db),
+    _: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        # 対象のスケジュール一覧を取得
+        checkdate = datetime.now()
+        companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=checkdate)
+
+        if len(companies) == 0:
+            return Response()
+
+        companies_text = ""
+        for company in companies:
+            companies_text += f"\n・{company.name}({company.uuid})"
+        sendSuccess(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text=f"以下の企業の契約フラン変更を実行します{companies_text}",
+        )
+
+        # プラン変更
+        # TODO: 1企業ごとの非同期実行が望ましい
+        for company in companies:
+            if len(company.company_plan_schedules) != 1:
+                raise Exception(
+                    f"{company.uuid}に想定外のスケジュール数:{len(company.company_plan_schedules)}が設定されている"
+                )
+            schedule: CompanyPlanSchedule = company.company_plan_schedules[0]
+            from_uuids = (
+                schedule.convert_company_uuids.split(",")
+                if schedule.convert_company_uuids is not None
+                else []
+            )
+            prev_plan_id = company.plan_id
+            for from_uuid in from_uuids:
+                libs.merge_company(
+                    db,
+                    schedule.migrate_sds,
+                    schedule.migrate_user,
+                    from_company_id=from_uuid,
+                    to_company_id=schedule.company_id,
+                )
+
+            now = datetime.now()
+            updated_company = crud.company.scheduled_plan_change(
+                db,
+                uuid=company.uuid,
+                plan_id=schedule.next_plan_id,
+                deleted_at=now,
+            )
+            db.commit()
+
+            # Slack通知
+            migrate_text = ""
+            if schedule.migrate_sds or schedule.migrate_user:
+                migrate_text += "\nデータ移行:"
+                if schedule.migrate_sds:
+                    migrate_text += "\n・SDS移行"
+                if schedule.migrate_user:
+                    migrate_text += "\n・ユーザー移行"
+                if len(from_uuids) > 0:
+                    migrate_text += "\n移行企業UUID:"
+                    for from_uuid in from_uuids:
+                        migrate_text += f"\n・{from_uuid}"
+            prev_plan_amount = libs.get_plan_max_upload_amount(prev_plan_id)
+            next_plan_amount = libs.get_plan_max_upload_amount(updated_company.plan_id)
+            common_text = (
+                f"\n企業名: {updated_company.name}\nUUID: {updated_company.uuid}"
+                + f"\n変更前プラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
+                + f"\n現在のプラン: {PlanId(updated_company.plan_id).to_string()}({next_plan_amount})"
+            )
+            sendSuccess(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"スケジュールされた契約プラン変更が実行されました{common_text}{migrate_text}",
+            )
+
+        return JSONResponse(content=jsonable_encoder({"result count": len(companies)}))
+
+    except Exception as e:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text="契約プラン変更のスケジュールが失敗しました",
+        )
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"detail": "契約プラン変更失敗"}, status_code=400)
 
 
 @router.delete("/{company_id}", response_model=schemas.company.CompanyResponse)
@@ -358,10 +594,7 @@ def delete_company(
             deleted_at=deleted_at,
         )
 
-        crud.department.delete_company_departments(
-            db,
-            company_id=company_id
-        )
+        crud.department.delete_company_departments(db, company_id=company_id)
 
         db.commit()
         db.refresh(company)
@@ -373,12 +606,16 @@ def delete_company(
         cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-@router.get("/{company_id}/departments", response_model=List[schemas.department.DepartmentResponse])
+
+@router.get(
+    "/{company_id}/departments",
+    response_model=List[schemas.department.DepartmentResponse],
+)
 def get_company_departments(
-        *,
-        db: Session = Depends(deps.get_db),
-        company_id: str = "",
-        current_user: User = Depends(deps.is_assistant_and_more),
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
         departments = crud.department.get_by_company_id(db=db, company_id=company_id)

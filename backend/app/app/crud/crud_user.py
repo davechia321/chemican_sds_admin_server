@@ -23,6 +23,14 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .all()
         )
 
+    def get_all_by_company_id(self, db: Session, company_id: str) -> List[User]:
+        return (
+            db.query(User)
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+
     def get_inactive_users_of_exact_age(self, db: Session, days: int) -> List[User]:
         target_date = datetime.datetime.now() - datetime.timedelta(days=days)
         return (
@@ -138,6 +146,16 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         return user
 
+    def update_company_id(self, db: Session, user_uuid: str, company_id: str):
+        user = (
+            db.query(User)
+            .filter(User.uuid == user_uuid)
+            .filter(User.deleted_at.is_(None))
+            .first()
+        )
+        user.company_id = company_id
+        db.flush()
+
     def delete(self, db: Session, *, email: str) -> User:
         user = (
             db.query(User)
@@ -174,6 +192,19 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         if not verify_password(password, user.hashed_password):
             return None
         return user
+
+    def change_company(self, db: Session, from_company_uuid: str, to_company_uuid: str):
+        users = (
+            db.query(User)
+            .filter(User.company_id == from_company_uuid)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+        if users is None or len(users) == 0:
+            return
+        for user in users:
+            user.company_id = to_company_uuid
+        db.flush()
 
 
 user = CRUDUser(User)

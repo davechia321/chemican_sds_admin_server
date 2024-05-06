@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
 from app.models import DepartmentUser
+from app.models.department import Department
 from app.schemas import DepartmentUserCreate
 
 
@@ -30,6 +31,13 @@ class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
             self, db: Session, *, user_id: str
     ) -> None:
         db.query(DepartmentUser).filter(DepartmentUser.user_id == user_id).delete(synchronize_session='fetch')
+        db.flush()
+
+    def delete_by_department_uuids(self, db: Session, department_uuids: list[str]):
+        db.query(DepartmentUser).filter(
+            DepartmentUser.department_id.in_(department_uuids)
+        ).delete()
+
         db.flush()
 
 
