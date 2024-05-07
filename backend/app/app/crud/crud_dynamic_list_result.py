@@ -95,10 +95,6 @@ class CRUDDynamicListResult(
     def get_all_by_dynamic_list_id(self, db: Session, dynamic_list_id: int) -> List[DynamicListResult]:
         return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id).all()
 
-    def get_all_ids_by_dynamic_list_id(self, db: Session, dynamic_list_id: int) -> List[Tuple[int, str]]:
-        return db.query(DynamicListResult.id, DynamicListResult.sds_id).filter(
-            DynamicListResult.dynamic_list_id == dynamic_list_id
-        ).all()
 
     def count(self, db: Session, *, company_id: Optional[str] = None) -> int:
         if company_id is None:

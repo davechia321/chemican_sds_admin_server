@@ -41,9 +41,6 @@ def create_dynamic_list_result(
         if authorization.credentials != access_token:
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
 
-        # 全ての前回の結果のIDとsds_idを取得
-        previous_results = crud.dynamic_list_result.get_all_ids_by_dynamic_list_id(
-            db, dynamic_list_id=dynamic_list_id)
         current_sds_ids = list({r.uuid for r in results})
 
         # 「現在の結果に存在しない前回の結果、かつsource="batch"のもの」についてdeleted_atを設定

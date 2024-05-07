@@ -19,7 +19,7 @@ class DynamicListResult(BaseModel):
         nullable=False,
     )
     company_id = Column(
-        String, ForeignKey("company.uuid", ondelete="CASCADE"), index=True, nullable=False
+        String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
     user_id = Column(
         String, ForeignKey("user.uuid", ondelete="CASCADE"), nullable=True
