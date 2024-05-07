@@ -190,6 +190,7 @@ def test_update_sds(
                             "concentration_unit": "%",
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
+                            "is_stated": True,
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
                             "deleted_at": None,
@@ -797,6 +798,7 @@ def test_update_sds_by_status_id(
                             "concentration_max": 80.5,
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
+                            "is_stated": True,
                             "deleted_at": None,
                             "cas_list": [
                                 {

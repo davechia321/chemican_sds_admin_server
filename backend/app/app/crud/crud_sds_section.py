@@ -1178,6 +1178,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
                 ishl_number=stmt.excluded.ishl_number,
+                is_stated=stmt.excluded.is_stated,
                 concentration_inequality_sign=stmt.excluded.concentration_inequality_sign,  # noqa E501
                 concentration_unit=stmt.excluded.concentration_unit,
                 concentration_min=stmt.excluded.concentration_min,
@@ -1222,6 +1223,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     seq_section3_material = Sequence(
                         "sds_section3_material_id_seq", start=1)
                     material_id = db.execute(seq_section3_material)
+                else :
+                    existing_material = db.query(SdsSection3Material).filter_by(id=material_id).first()
+                    material.is_stated = existing_material.is_stated    
                 sds_section3_material_list.append(
                     dict(
                         id=material_id,
@@ -1231,6 +1235,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
+                        is_stated=material.is_stated,
                         concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
