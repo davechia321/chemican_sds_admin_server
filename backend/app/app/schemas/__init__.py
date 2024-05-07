@@ -154,7 +154,7 @@ from .sds_section_updated_by_ai import (
 from .sds_tag import SdsTagBase, SdsTagRequest
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate
 from .tag import Tag, TagCreate, TagNameUpdate, TagUpdate
-from .token import Token, TokenPayload
+from .token import OktaApprove, OktaToken, Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate
 from .user_reanalysis_comment import UserReanalysisCommentBase
 from .user_reanalysis_comment import UserReanalysisCommentCreate
