@@ -24,11 +24,11 @@ class DynamicListResult(BaseModel):
     user_id = Column(
         String, ForeignKey("user.uuid", ondelete="CASCADE"), nullable=True
     )
-    sds_id = Column(String, ForeignKey("sds.uuid", ondelete="CASCADE"), nullable=False)
+    sds_id = Column(String, ForeignKey("sds.uuid", ondelete="CASCADE"), index=True, nullable=False)
     dynamic_list_id = Column(
-        Integer, ForeignKey("dynamic_list.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("dynamic_list.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    source = Column(Integer, nullable=False, server_default=str(SourceTypeId.BATCH.value))
+    source = Column(Integer, index=True, nullable=False, server_default=str(SourceTypeId.BATCH.value))
     cause = Column(String, nullable=False, server_default="")
     note = Column(String, nullable=False, server_default="")
 
