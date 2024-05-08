@@ -12,7 +12,7 @@ from app.constant.enum import (
 )
 from app.plugin.cloud_logger import CloudLogger
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -549,7 +549,7 @@ def create_sdses_section2_ghs(
     *,
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
-    body: List[schemas.SdsSection2Update],
+    body: List[schemas.SdsSection2Update] = Body(default=[]),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -1031,7 +1031,7 @@ def create_sdses_section15(
     *,
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
-    body: List[schemas.SdsSection15Create],
+    body: List[schemas.SdsSection15Create] = Body(default=[]),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
