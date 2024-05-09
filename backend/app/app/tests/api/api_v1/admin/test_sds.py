@@ -1687,3 +1687,179 @@ def test_delete_sds_by_role_id(
             assert sds.deleted_at == datetime.now()
         else:
             assert sds.deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_update_sds_by_ai_by_role(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_first_check_processing_nodata,
+    db: Session,
+    teardown,
+    role_id,
+    expected_status,
+    mocker,
+) -> None:
+    mocker.patch(
+        "google.cloud.pubsub_v1.PublisherClient.publish",
+        return_value=dict(id=""),
+    )
+    mocker.patch(
+        "google.cloud.pubsub_v1.PublisherClient.topic_path",
+        return_value=dict(id=""),
+    )
+    mocker.patch(
+        "google.oauth2.service_account.Credentials.from_service_account_info",
+        return_value=dict(id=""),
+    )
+    crud.sds.update_sds_status_id(
+        db=db,
+        obj_in=schemas.sds.SdsUpdateStatusId(
+            status_id=StatusId.ASSORT_DONE,
+        ),
+        sds_id=create_sds_first_check_processing_nodata.uuid,
+    )
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+    admin_email = random_email()
+    admin_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=admin_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=admin_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=admin_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}/analysis",  # noqa
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    assert r.status_code == expected_status
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["status_id", "expected_status"],
+    [
+      pytest.param(StatusId.UPLOADING, status.HTTP_200_OK, id="success"),
+      pytest.param(StatusId.ASSORT, status.HTTP_200_OK, id="success"),
+      pytest.param(StatusId.ASSORT_DONE, status.HTTP_200_OK, id="success"),
+      pytest.param(StatusId.FIRST_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(StatusId.FIRST_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(StatusId.SECOND_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(StatusId.SECOND_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(StatusId.COMPLETED, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(StatusId.PROCESSED, status.HTTP_400_BAD_REQUEST, id="fail"),
+    ],
+)
+def test_update_sds_by_ai_by_status(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_first_check_processing_nodata,
+    db: Session,
+    teardown,
+    status_id,
+    expected_status,
+    mocker,
+) -> None:
+    mocker.patch(
+        "google.cloud.pubsub_v1.PublisherClient.publish",
+        return_value=dict(id=""),
+    )
+    mocker.patch(
+        "google.cloud.pubsub_v1.PublisherClient.topic_path",
+        return_value=dict(id=""),
+    )
+    mocker.patch(
+        "google.oauth2.service_account.Credentials.from_service_account_info",
+        return_value=dict(id=""),
+    )
+    crud.sds.update_sds_status_id(
+        db=db,
+        obj_in=schemas.sds.SdsUpdateStatusId(
+            status_id=status_id,
+        ),
+        sds_id=create_sds_first_check_processing_nodata.uuid,
+    )
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+    admin_email = random_email()
+    admin_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=admin_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=admin_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ADMIN,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=admin_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}/analysis",  # noqa
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    assert r.status_code == expected_status
