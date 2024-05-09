@@ -83,6 +83,17 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .all()
         )
 
+    def get_users_by_email_company(self, db: Session, keywordList: str, company_id: str) -> List[User]:
+        query = db.query(User)
+        query = query.filter(User.deleted_at.is_(None))
+        if company_id:
+            query = query.filter(User.company_id == company_id)
+        if keywordList:
+            query = query.filter(User.email.ilike(f"%{keywordList}%")|User.first_name.ilike(f"%{keywordList}%")|User.middle_name.ilike(f"%{keywordList}%")|User.last_name.ilike(f"%{keywordList}%"))
+        query = query.options(joinedload(User.company))
+        results = query.all()
+        return results
+
     def create(self, db: Session, *, obj_in: UserCreate) -> User:
         db_obj = User(
             uuid=obj_in.uuid,
