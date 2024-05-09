@@ -985,7 +985,7 @@ def update_sds_by_ai(
             "replaced_name": sds.replaced_name,
             "resource_name": f"sds/{sds.company_id}/{sds.timestamp}.{sds.replaced_name}",
         }).encode("utf-8")
-        publish = publisher.publish(topic_path, data_bytes)
+        publisher.publish(topic_path, data_bytes)
 
         return JSONResponse(content={})
 
