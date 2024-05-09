@@ -53,3 +53,7 @@ export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --
 export BOT_USER_UUID=$(gcloud secrets versions access latest --secret="TEST_BOT_USER_UUID")
 
 export OKTA_LOGIN_URL=$(gcloud secrets versions access latest --secret="OKTA_LOGIN_URL")
+
+export SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT=$(gcloud secrets versions access latest --secret="SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT")
+export PDF_ANALYSIS_PUB_SUB_PROJECT_ID=$(gcloud secrets versions access latest --secret="STG_PUB_SUB_PROJECT_ID")
+export PDF_ANALYSIS_PUB_SUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="STG_PUB_SUB_TOPIC_ID")
