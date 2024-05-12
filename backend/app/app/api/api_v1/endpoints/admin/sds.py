@@ -1,4 +1,5 @@
 import re
+import json
 from datetime import date, datetime
 from typing import Any, List, Optional
 
@@ -10,10 +11,13 @@ from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
+
 from fastapi import APIRouter, Body, Depends, Form, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from google.cloud import pubsub_v1
+from google.oauth2 import service_account
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -934,3 +938,58 @@ def delete_company_sdses(
             content="処理中にエラーが発生しました。時間を置いて再度実行してください。",
             status_code=400,
         )
+
+
+@router.post("/{sds_id}/analysis")
+def update_sds_by_ai(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    is_admin: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        credentials = service_account.Credentials.from_service_account_info(
+            json.loads(settings.SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT)
+        )
+        project_id = settings.PDF_ANALYSIS_PUB_SUB_PROJECT_ID
+        topic_id = settings.PDF_ANALYSIS_PUB_SUB_TOPIC_ID
+        publisher = pubsub_v1.PublisherClient(credentials=credentials)
+        topic_path = publisher.topic_path(project_id, topic_id)
+
+        data_bytes = json.dumps({
+            "replaced_name": sds.replaced_name,
+            "resource_name": f"sds/{sds.company_id}/{sds.timestamp}.{sds.replaced_name}",
+        }).encode("utf-8")
+        publisher.publish(topic_path, data_bytes)
+
+        return JSONResponse(content={})
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
