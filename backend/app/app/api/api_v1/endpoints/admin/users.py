@@ -55,9 +55,7 @@ def admin_get_users(
         if companyId is None:
             companyId = ""
         keyword = re.escape(keyword.lower())
-        print("--------------------------------------aa"+keyword)
         users = crud.user.get_users_by_email_name_company(db=db,keyword=keyword,company_id=companyId)
-        #total = crud.user.count(db=db)
         total = crud.user.selected_count(db=db,keyword=keyword,company_id=companyId)
 
         res = jsonable_encoder({
