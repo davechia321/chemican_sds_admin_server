@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, datetime
 from typing import Any
 
 from pydantic import BaseModel
@@ -6,10 +6,11 @@ import requests
 
 from app import crud, schemas
 from app.api import deps
+from app.constant.regex import PASSWORD_PATTERN
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import RoleId
 from app.core.config import settings
-from app.core.security import generate_jwt_token
+from app.core.security import generate_jwt_token, verify_jwt_token, get_password_hash
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from fastapi import APIRouter, Body, Depends
@@ -156,6 +157,12 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 status_code=404,
                 content="The user with this username does not exist in the system.",
             )
+        elif user.role_id < RoleId.ASSISTANT:
+            return JSONResponse(status_code=403, content="Unauthorized")
+
+        elif not user.is_active:
+            return JSONResponse(status_code=400, content="Inactive user")
+
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
             delta=timedelta(
@@ -173,7 +180,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 <br>
 下記URLよりパスワードの変更を行ってください。<br>
 パスワード変更画面はこちらです。<br>
-{settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}<br>
+{settings.ORIGIN_URL}/#/admin/reset-password?token={password_reset_token}<br>
 <br>
 <br>
 <br>
@@ -212,6 +219,54 @@ SDSのデータ化は簡単２ステップです。<br>
         res = jsonable_encoder({"msg": "success"})
         return JSONResponse(content=res)
     except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
+@router.post("/reset-password/", response_model=schemas.Msg)
+def reset_password(
+    token: str = Body(...),
+    new_password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    """
+    Reset password
+    """
+    try:
+        decrypted_token = verify_jwt_token(token)
+        if not decrypted_token:
+            return JSONResponse(status_code=400, content="Invalid token")
+        uuid = decrypted_token["sub"]
+        user = crud.user.get_by_uuid(db, uuid=uuid)
+        if not user:
+            return JSONResponse(
+                status_code=404,
+                content="The user with this username does not exist in the system.",
+            )
+
+        elif user.role_id < RoleId.ASSISTANT:
+            return JSONResponse(status_code=403, content="Unauthorized")
+
+        elif not user.is_active:
+            return JSONResponse(status_code=400, content="Inactive user")
+
+        crud.user.update_password(
+            db,
+            db_obj=user,
+            obj_in=schemas.user.UserUpdatePassword(
+                password=new_password,
+            ),
+        )
+
+        db.commit()
+
+        return {"msg": "Password updated successfully"}
+
+    except Exception as e:
+        db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
