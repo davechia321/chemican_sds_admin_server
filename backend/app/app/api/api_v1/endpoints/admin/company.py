@@ -1,26 +1,27 @@
 import base64
+import os
 import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud, schemas, libs
+from app import crud, libs, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.slack import sendSlackNotification, sendSuccess, sendError
+from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.schemas.company_plan_schedule import (
-    CompanyPlanSchedule,
-    CompanyPlanScheduleCreate,
-)
+from app.schemas.company_plan_schedule import (CompanyPlanSchedule,
+                                               CompanyPlanScheduleCreate)
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import jwt
 from pydantic import BaseModel
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
@@ -469,10 +470,21 @@ def update_company(
 @router.patch("/scheduled-plan-changes")
 def execute_scheduled_plan_changes(
     *,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     db: Session = Depends(deps.get_db),
-    _: User = Depends(deps.is_admin),
 ) -> Any:
     try:
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+
         # 対象のスケジュール一覧を取得
         checkdate = datetime.now()
         companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=checkdate)
