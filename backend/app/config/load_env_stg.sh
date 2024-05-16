@@ -1,6 +1,7 @@
 #!/bin/bash
 export ENV="stg"
 export ORIGIN_URL=$(gcloud secrets versions access latest --secret="STG_ORIGIN_URL")
+export ADMIN_FRONTEND_URL=$(gcloud secrets versions access latest --secret="STG_ADMIN_FRONTEND_URL")
 export API_SERVER_HOST=$(gcloud secrets versions access latest --secret="STG_API_SERVER_HOST")
 export BACKEND_CORS_ORIGINS=$(gcloud secrets versions access latest --secret="STG_BACKEND_CORS_ORIGINS")
 

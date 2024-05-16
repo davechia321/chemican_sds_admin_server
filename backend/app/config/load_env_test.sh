@@ -1,6 +1,7 @@
 #!/bin/bash
 export ENV="test"
 export ORIGIN_URL=$(gcloud secrets versions access latest --secret="TEST_ORIGIN_URL")
+export ADMIN_FRONTEND_URL="http://localhost:8080"
 export API_SERVER_HOST=$(gcloud secrets versions access latest --secret="TEST_API_SERVER_HOST")
 export BACKEND_CORS_ORIGINS=$(gcloud secrets versions access latest --secret="TEST_BACKEND_CORS_ORIGINS")
 export DEFAULT_MODULE_NAME=app.main
