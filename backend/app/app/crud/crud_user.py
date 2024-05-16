@@ -51,8 +51,15 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .all()
         )
 
-    def count(self, db: Session) -> int:
-        return db.query(User).filter(User.deleted_at.is_(None)).count()
+    def count(self, db: Session,keyword,company_id) -> int:
+        query = db.query(User)
+        query = query.filter(User.deleted_at.is_(None))
+        if company_id:
+            query = query.filter(User.company_id == company_id)
+        if keyword:
+            query = query.filter(User.email.ilike(f"%{keyword}%")|User.first_name.ilike(f"%{keyword}%")|User.middle_name.ilike(f"%{keyword}%")|User.last_name.ilike(f"%{keyword}%"))
+        query = query.options(joinedload(User.company))
+        return query.count()
 
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
         return (
@@ -82,6 +89,17 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .filter(User.deleted_at.is_(None))
             .all()
         )
+
+    def get_users_by_email_name_company(self, db: Session, keyword: str, company_id: str, skip: int = 0, limit: int = 15,) -> List[User]:
+        query = db.query(User)
+        query = query.filter(User.deleted_at.is_(None))
+        if company_id:
+            query = query.filter(User.company_id == company_id)
+        if keyword:
+            query = query.filter(User.email.ilike(f"%{keyword}%")|User.first_name.ilike(f"%{keyword}%")|User.middle_name.ilike(f"%{keyword}%")|User.last_name.ilike(f"%{keyword}%"))
+        query = query.options(joinedload(User.company))
+        results = query.limit(limit).offset(skip).all()
+        return results
 
     def create(self, db: Session, *, obj_in: UserCreate) -> User:
         db_obj = User(
