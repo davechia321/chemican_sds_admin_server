@@ -180,7 +180,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 <br>
 下記URLよりパスワードの変更を行ってください。<br>
 パスワード変更画面はこちらです。<br>
-{settings.ORIGIN_URL}/#/admin/reset-password?token={password_reset_token}<br>
+{settings.ADMIN_FRONTEND_URL}/#/admin/reset-password?token={password_reset_token}<br>
 <br>
 <br>
 <br>

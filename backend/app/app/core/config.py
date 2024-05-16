@@ -2,7 +2,7 @@ import os
 import secrets
 from typing import Any, Dict, List, Optional, Union
 
-from pydantic import (AnyHttpUrl, BaseSettings, EmailStr, HttpUrl, PostgresDsn,
+from pydantic import (AnyHttpUrl, BaseSettings, EmailStr, PostgresDsn,
                       validator)
 from sqlalchemy import engine
 
@@ -10,6 +10,7 @@ from sqlalchemy import engine
 class Settings(BaseSettings):
     ENV: str
     ORIGIN_URL: str
+    ADMIN_FRONTEND_URL: str = "http://localhost:8080"
     API_SERVER_PATH_PREFIX: str = "/api/v1"
     API_SERVER_HOST: AnyHttpUrl
     OKTA_LOGIN_PATH_PREFIX: str = "/api/v1"
