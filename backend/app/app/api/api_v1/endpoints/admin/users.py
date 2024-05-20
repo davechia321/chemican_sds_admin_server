@@ -1,4 +1,5 @@
 import uuid
+import re
 from typing import Any, List, Optional
 
 from fastapi import APIRouter, Body, Depends, Query
@@ -29,8 +30,10 @@ class AdminGetUsers(BaseModel):
 def admin_get_users(
     *,
     db: Session = Depends(deps.get_db),
-    limit: Optional[int] = Query(None),
-    page: Optional[int] = Query(None),
+    limit: Optional[int] = Query(default=50, ge=1),
+    page: Optional[int] = Query(default=0, ge=0),
+    keyword: Optional[str] = Query(default=""),
+    companyId: Optional[str] = Query(default=""),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     """
@@ -41,14 +44,11 @@ def admin_get_users(
     Returns:
         None
     """
+    skip = page * limit
     try:
-        if limit is None:
-            limit = 50
-        if page is None:
-            page = 0
-
-        users = crud.user.get_all(db=db, limit=limit, skip=limit * page)
-        total = crud.user.count(db=db)
+        keyword_escaped = re.escape(keyword.lower())
+        users = crud.user.get_users_by_email_name_company(db=db, keyword=keyword_escaped, company_id=companyId, limit=limit, skip=skip)
+        total = crud.user.count(db=db, keyword=keyword_escaped, company_id=companyId)
 
         res = jsonable_encoder({
             "total": total,
