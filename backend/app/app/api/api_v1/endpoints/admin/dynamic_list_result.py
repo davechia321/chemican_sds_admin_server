@@ -10,7 +10,8 @@ from app.core.security import generate_jwt_token
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.dynamic_list import DynamicListUpdate
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,
-                                             DynamicListResultRequest)
+                                             DynamicListResultRequest,
+                                             DynamicListResultUpdate)
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -51,7 +52,18 @@ def create_dynamic_list_result(
                 db, dynamic_list_id=dynamic_list_id, sds_id=result.uuid, show_deleted_at=True)
 
             if db_obj:
-                pass
+                if result.cause != db_obj.cause:
+                    obj_in = DynamicListResultUpdate(
+                        id=db_obj.id,
+                        dynamic_list_id=db_obj.dynamic_list_id,
+                        sds_id=db_obj.sds_id,
+                        company_id=db_obj.company_id,
+                        source=db_obj.source,
+                        cause=result.cause
+                    )
+                    crud.dynamic_list_result.update(
+                        db, obj_in=obj_in, db_obj=db_obj
+                    )
             else:
                 new_obj = DynamicListResultCreate(
                     dynamic_list_id=dynamic_list_id,
