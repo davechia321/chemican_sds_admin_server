@@ -17,8 +17,6 @@ class Sds(BaseModel):
     replaced_name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     created_by = Column(String, ForeignKey("user.uuid"), nullable=True)
-    # TODO: 正規化完了後に削除
-    created_department = Column(String, nullable=True)
     updated_by = Column(String, ForeignKey("user.uuid"))
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"

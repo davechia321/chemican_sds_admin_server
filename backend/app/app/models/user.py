@@ -17,8 +17,6 @@ class User(BaseModel):
     last_name = Column(String, index=True)
     middle_name = Column(String, index=True)
     email = Column(String, unique=True, index=True, nullable=False)
-    # TODO: 正規化完了後に削除
-    department = Column(String, nullable=False)
     position = Column(String, nullable=False)
     phone = Column(String, nullable=False)
     hashed_password = Column(String, nullable=False)

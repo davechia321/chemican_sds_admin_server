@@ -110,8 +110,6 @@ def admin_create_user(
             password=password,
             is_active=True,
             role_id=role_id,
-            # TODO: 正規化完了後に削除
-            department="",
             position=position,
             phone=phone,
         )
@@ -256,8 +254,6 @@ def admin_update_user(
             last_name=last_name,
             middle_name=middle_name,
             email=email,
-            # TODO: 正規化完了後に削除
-            department="",
             position=position,
             phone=phone,
             company_id=company_id,

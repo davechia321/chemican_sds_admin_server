@@ -183,7 +183,6 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             middle_name=obj_in_user.middle_name,
             email=obj_in_user.email,
             company_id=obj_in_company.uuid,
-            department=obj_in_user.department,
             position=obj_in_user.position,
             phone=obj_in_user.phone,
             role_id=obj_in_user.role_id,

@@ -287,8 +287,6 @@ def create_company_with_user(
             password=password,
             is_active=True,
             role_id=RoleId.USER_ADMIN,
-            # TODO: 正規化完了後に削除
-            department=department,
             position=position,
             phone=phone,
         )
