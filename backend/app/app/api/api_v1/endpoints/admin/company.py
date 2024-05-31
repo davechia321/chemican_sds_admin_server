@@ -1,7 +1,7 @@
 import base64
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, List, Optional
 
 from app import crud, libs, schemas
@@ -486,7 +486,8 @@ def execute_scheduled_plan_changes(
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
 
         # 対象のスケジュール一覧を取得
-        checkdate = datetime.now()
+        # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
+        checkdate = datetime.utcnow() + timedelta(hours=9)
         companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=checkdate)
 
         if len(companies) == 0:
