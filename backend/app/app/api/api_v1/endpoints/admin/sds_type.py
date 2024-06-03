@@ -70,12 +70,12 @@ def update_sds_type(
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
         if sds.status_id >= StatusId.ASSORT_DONE:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
 
@@ -83,7 +83,7 @@ def update_sds_type(
 
         if sds_type is None:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
 
@@ -128,12 +128,12 @@ def update_sds_type_and_assistant_log_start(
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
         if sds.status_id >= StatusId.ASSORT_DONE:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
 
@@ -141,7 +141,7 @@ def update_sds_type_and_assistant_log_start(
 
         if sds_type is None:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
 

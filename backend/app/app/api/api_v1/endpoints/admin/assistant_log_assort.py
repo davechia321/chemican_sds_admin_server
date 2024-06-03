@@ -33,9 +33,9 @@ def create_assistant_logs_assort(
             db=db, uuid=assistant_log_assort_in.sds_id, has_assistant_log=True
         )
         if sds is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)  # noqa E501
+            return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id is None or sds.status_id >= StatusId.FIRST_CHECK_DONE:
-            return JSONResponse(content={"data": "分析済みのSDSです"}, status_code=400)  # noqa E501
+            return JSONResponse(content={"detail": "分析済みのSDSです"}, status_code=400)  # noqa E501
 
         for log in sds.assistant_logs:
             crud.assistant_log.delete(db=db, id=log.id)
@@ -46,7 +46,7 @@ def create_assistant_logs_assort(
 
         db.commit()
 
-        return JSONResponse(content={"data": "更新完了"}, status_code=200)
+        return JSONResponse(content={"detail": "更新完了"}, status_code=200)
 
     except Exception as e:
         db.rollback()

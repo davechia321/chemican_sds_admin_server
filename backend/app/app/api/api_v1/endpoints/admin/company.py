@@ -232,7 +232,7 @@ def create_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
 
 @router.post("/users", response_model=AdminCreateCompanyWithUser)
@@ -258,7 +258,7 @@ def create_company_with_user(
         if user:
             return JSONResponse(
                 content={
-                    "data": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"
+                    "detail": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"
                 },
                 status_code=400,
             )
@@ -326,7 +326,7 @@ def create_company_with_user(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
 
 @router.put("/{company_id}", response_model=schemas.company.CompanyResponse)
@@ -483,7 +483,7 @@ def execute_scheduled_plan_changes(
         )
 
         if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+            return JSONResponse(content={"detail": "トークン不一致です"}, status_code=401)
 
         # 対象のスケジュール一覧を取得
         # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
@@ -583,7 +583,7 @@ def delete_company(
         )
         if prev_company is None:
             return JSONResponse(
-                content={"data": "企業が存在しません"},
+                content={"detail": "企業が存在しません"},
                 status_code=400,
             )
 
@@ -617,7 +617,7 @@ def delete_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
 
 @router.get(

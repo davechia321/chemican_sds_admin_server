@@ -62,7 +62,7 @@ def login(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
 
 @router.post("/login/okta", response_model=schemas.OktaToken)

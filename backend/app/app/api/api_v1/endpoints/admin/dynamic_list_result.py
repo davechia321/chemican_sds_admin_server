@@ -40,7 +40,7 @@ def create_dynamic_list_result(
             access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
         )
         if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+            return JSONResponse(content={"detail": "トークン不一致です"}, status_code=401)
 
         current_sds_ids = list({r.uuid for r in results})
 
