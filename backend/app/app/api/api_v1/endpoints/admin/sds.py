@@ -87,7 +87,7 @@ def get_sdses(
         if page is None:
             page = 0
         if status_id_list is None:
-            status_id_list = status_id_list = StatusId.to_list()
+            status_id_list = StatusId.to_list()
         if current_user.role_id == RoleId.ASSISTANT:
             limit = 15
             page = 0
