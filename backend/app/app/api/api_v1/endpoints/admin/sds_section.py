@@ -37,6 +37,12 @@ class CreateSection3RequestBody(schemas.base.BaseSchema):
     material_list: List[schemas.SdsSection3MaterialCreate]  # noqa E501
 
 
+class CreateSection8ExposureRequestBody(schemas.base.BaseSchema):
+    sds_section8_acgih_list: List[schemas.SdsSection8ACGIHCreate]  # noqa E501
+    sds_section8_jsoh_list: List[schemas.SdsSection8JSOHCreate]  # noqa E501
+    sds_section8_dnel_dmel_list: List[schemas.SdsSection8DNELDMELCreate]  # noqa E501
+
+
 class CreateSection9RequestBody(schemas.base.BaseSchema):
     sds_section9_list: List[schemas.SdsSection9Create]  # noqa E501
     sds_section9_flash_point_list: List[schemas.SdsSection9FlashPointCreate]  # noqa E501
@@ -798,6 +804,94 @@ def create_sdses_section3(
         print(e)
         print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.post("/{sds_id}/product/section8/exposure")
+def create_sdses_section8_exposure(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    body: CreateSection8ExposureRequestBody,
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 一次チェックが開始したら、それ以降は変更できない
+        if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section9 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        sds_products = crud.sds_section.get_sds_products(
+            db=db,
+            uuid=sds_id,
+        )
+
+        crud.sds_section.create_section8_acgih(
+            db=db,
+            obj_in_list=[
+                section8.copy(update={"sds_product_id": sds_product.id})
+                for sds_product in sds_products
+                for section8 in body.sds_section8_acgih_list
+            ],
+        )
+
+        crud.sds_section.create_section8_jsoh(
+            db=db,
+            obj_in_list=[
+                section8.copy(update={"sds_product_id": sds_product.id})
+                for sds_product in sds_products
+                for section8 in body.sds_section8_jsoh_list
+            ],
+        )
+
+        crud.sds_section.create_section8_dnel_dmel(
+            db=db,
+            obj_in_list=[
+                section8.copy(update={"sds_product_id": sds_product.id})
+                for sds_product in sds_products
+                for section8 in body.sds_section8_dnel_dmel_list
+            ],
+        )
+
+        db.commit()
+
+        return JSONResponse(content={}, status_code=200)
+
+    except Exception as e:
+        db.rollback()
+        print(e)
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
+
 
 
 @router.post("/{sds_id}/product/section9")
