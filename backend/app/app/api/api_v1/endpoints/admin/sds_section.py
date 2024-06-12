@@ -882,6 +882,27 @@ def create_sdses_section8_exposure(
             ],
         )
 
+        crud.sds_section_update_by_ai.update(
+            db=db,
+            sds_id=sds_id,
+            obj_in=schemas.SdsSectionUpdatedByAiUpdate(
+                sds_id=sds_id,
+                is_updated_section0=prev_section_update.is_updated_section0,  # noqa E501
+                is_updated_product=prev_section_update.is_updated_product,  # noqa E501
+                is_updated_section1=prev_section_update.is_updated_section1,  # noqa E501
+                is_updated_section2_ghs=prev_section_update.is_updated_section2_ghs,  # noqa E501
+                is_updated_section2_label=prev_section_update.is_updated_section2_label,  # noqa E501
+                is_updated_section3=prev_section_update.is_updated_section3,  # noqa E501
+                is_updated_section8=prev_section_update.is_updated_section8,  # noqa E501
+                is_updated_section8_acgih=True,  # noqa E501
+                is_updated_section8_jsoh=True,  # noqa E501
+                is_updated_section8_dnel_dmel=True,  # noqa E501
+                is_updated_section9=prev_section_update.is_updated_section9,  # noqa E501
+                is_updated_section14=prev_section_update.is_updated_section14,  # noqa E501
+                is_updated_section15=prev_section_update.is_updated_section15,  # noqa E501
+            ),
+        )
+
         db.commit()
 
         return JSONResponse(content={}, status_code=200)
