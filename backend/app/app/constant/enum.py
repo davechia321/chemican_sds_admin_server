@@ -13,6 +13,7 @@ class PlanId(IntEnum):
     GROWTH_5000 = 2500
     GROWTH_7500 = 2750
     BUSINESS = 3000
+    BUSINESS_20000 = 3200
     ENTERPRISE = 4000
 
     def to_max_upload(self) -> int:
@@ -36,6 +37,8 @@ class PlanId(IntEnum):
             return 7500
         if self is self.BUSINESS:
             return 10000
+        if self is self.BUSINESS_20000:
+            return 20000
         if self is self.ENTERPRISE:
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
@@ -62,6 +65,8 @@ class PlanId(IntEnum):
             return "特別プラン"
         if self is self.BUSINESS:
             return "ビジネスプラン"
+        if self is self.BUSINESS_20000:
+            return "特別プラン"
         if self is self.ENTERPRISE:
             return "エンタープライズプラン"
         return ""
