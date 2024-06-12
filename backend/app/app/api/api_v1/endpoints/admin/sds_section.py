@@ -806,6 +806,87 @@ def create_sdses_section3(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+@router.post("/{sds_id}/product/section8/skin_protection")
+def create_sdses_section8_skin_protection(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    body: List[schemas.SdsSection8Update],
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 一次チェックが開始したら、それ以降は変更できない
+        if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section8 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        crud.sds_section.update_section8(
+            db=db,
+            obj_in_list=body,
+        )
+
+        crud.sds_section_update_by_ai.update(
+            db=db,
+            sds_id=sds_id,
+            obj_in=schemas.SdsSectionUpdatedByAiUpdate(
+                sds_id=sds_id,
+                is_updated_section0=prev_section_update.is_updated_section0,  # noqa E501
+                is_updated_product=prev_section_update.is_updated_product,  # noqa E501
+                is_updated_section1=prev_section_update.is_updated_section1,  # noqa E501
+                is_updated_section2_ghs=prev_section_update.is_updated_section2_ghs,  # noqa E501
+                is_updated_section2_label=prev_section_update.is_updated_section2_label,  # noqa E501
+                is_updated_section3=prev_section_update.is_updated_section3,  # noqa E501
+                is_updated_section8=True,  # noqa E501
+                is_updated_section8_acgih=prev_section_update.is_updated_section8_acgih,  # noqa E501
+                is_updated_section8_jsoh=prev_section_update.is_updated_section8_jsoh,  # noqa E501
+                is_updated_section8_dnel_dmel=prev_section_update.is_updated_section8_dnel_dmel,  # noqa E501
+                is_updated_section9=prev_section_update.is_updated_section9,  # noqa E501
+                is_updated_section14=prev_section_update.is_updated_section14,  # noqa E501
+                is_updated_section15=prev_section_update.is_updated_section15,  # noqa E501
+            ),
+        )
+
+        db.commit()
+
+        return JSONResponse(content={}, status_code=200)
+
+    except Exception as e:
+        db.rollback()
+        print(e)
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
 @router.post("/{sds_id}/product/section8/exposure")
 def create_sdses_section8_exposure(
     *,
@@ -916,7 +997,6 @@ def create_sdses_section8_exposure(
         print(e)
         print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
-
 
 
 @router.post("/{sds_id}/product/section9")
