@@ -847,7 +847,11 @@ def create_sdses_section8_exposure(
         )
         if prev_section_update is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if prev_section_update.is_updated_section9 is True:
+        if (
+            prev_section_update.is_updated_section8_acgih is True or
+            prev_section_update.is_updated_section8_jsoh is True or
+            prev_section_update.is_updated_section8_dnel_dmel is True
+        ):
             return JSONResponse(status_code=400, content="Bad Request",)
 
         sds_products = crud.sds_section.get_sds_products(
