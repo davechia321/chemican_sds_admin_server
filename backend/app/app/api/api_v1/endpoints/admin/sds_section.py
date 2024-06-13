@@ -811,7 +811,7 @@ def create_sdses_section8_skin_protection(
     *,
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
-    body: List[schemas.SdsSection8Update],
+    body: List[schemas.SdsSection8Update] = Body(default=[]),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -850,10 +850,30 @@ def create_sdses_section8_skin_protection(
         if prev_section_update.is_updated_section8 is True:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        crud.sds_section.update_section8(
+        section8_list = crud.sds_section.get_sds_section8(
             db=db,
-            obj_in_list=body,
+            uuid=sds_id,
         )
+
+        if len(section8_list) == 0:
+            crud.sds_section.create_section8(
+                db=db,
+                sds_id=sds_id,
+                obj_in=body,
+            )
+        else:
+            crud.sds_section.update_section8(
+                db=db,
+                sds_id=sds_id,
+                obj_in=[
+                    schemas.SdsSection8Update(
+                        skin_protection=body[0].skin_protection,
+                        id=section8.id,
+                        sds_id=section8.sds_id,
+                    )
+                    for section8 in section8_list
+                ],
+            )
 
         crud.sds_section_update_by_ai.update(
             db=db,
