@@ -544,8 +544,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section1_importers
 
-    def create_section8(self, db: Session, sds_id: str) -> SdsSection8:
-        sds_section8 = SdsSection8(sds_id=sds_id, skin_protection="-",)
+    def create_section8(
+            self,
+            db: Session,
+            sds_id: str,
+            obj_in: schemas.SdsSection8Create,
+        ) -> SdsSection8:
+        sds_section8 = SdsSection8(
+            sds_id=sds_id,
+            skin_protection=obj_in.skin_protection,
+        )
         db.add(sds_section8)
 
         db.flush()
