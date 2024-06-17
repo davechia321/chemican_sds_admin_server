@@ -52,8 +52,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> Optional[Sds]:
         query = (db.query(Sds)
                  .options(joinedload(Sds.departments))
-                 .options(joinedload(Sds.created_user))
-                 .options(joinedload(Sds.updated_user))
+                 .options(joinedload(Sds.created_user).load_only(
+                        User.uuid,
+                        User.first_name,
+                        User.last_name,
+                        User.middle_name,
+                        User.email,
+                    ))
+                 .options(joinedload(Sds.updated_user).load_only(
+                        User.uuid,
+                        User.first_name,
+                        User.last_name,
+                        User.middle_name,
+                        User.email,
+                    ))
                  .options(joinedload(Sds.dynamic_list_result))
                  .options(joinedload(Sds.tags))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
@@ -326,8 +338,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         getQuery = (db.query(Sds)
                     .join(Sds.company)
-                    .options(joinedload(Sds.created_user))
-                    .options(joinedload(Sds.updated_user))
+                    .options(joinedload(Sds.created_user).load_only(
+                        User.uuid,
+                        User.first_name,
+                        User.last_name,
+                        User.middle_name,
+                        User.email,
+                    ))
+                    .options(joinedload(Sds.updated_user).load_only(
+                        User.uuid,
+                        User.first_name,
+                        User.last_name,
+                        User.middle_name,
+                        User.email,
+                    ))
                     .options(joinedload(Sds.departments))
                     .options(joinedload(Sds.tags))
                     .filter(Sds.uuid.in_(id_list)))

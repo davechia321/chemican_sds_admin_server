@@ -17,13 +17,12 @@ class AssistantLogReconfirmation(AssistantLogReconfirmationBase):
     pass
 
 
-class AssistantLogReconfirmationRequest():
-    user_id: str
+class AssistantLogReconfirmationRequest(BaseSchema):
     sds_id: str
     comment: str
 
-class AssistantLogReconfirmationResponse():
-    pass
+class AssistantLogReconfirmationResponse(BaseSchema):
+    data: str
 
 
 class AssistantLogReconfirmationCreate(AssistantLogReconfirmationBase):

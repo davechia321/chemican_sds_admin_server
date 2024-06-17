@@ -4,13 +4,14 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app import crud, schemas
+from app import crud
 from app.api import deps
 from app.constant.enum import StatusId
 from app.models.user import User
 from app.schemas.assistant_log_reconfirmation import (
     AssistantLogReconfirmationCreate,
     AssistantLogReconfirmationRequest,
+    AssistantLogReconfirmationResponse,
 )
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.sds import SdsUpdateStatusId
@@ -19,17 +20,13 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-class CreateAssistantLogsReconfirmation(schemas.base.BaseModel):
-    data: str
-
-
 # SDSのステータスを要確認に変更し、変更履歴を格納する
-@router.post("", response_model=CreateAssistantLogsReconfirmation)
+@router.post("", response_model=AssistantLogReconfirmationResponse)
 def create_assistant_logs_reassistant_log_reconfirmation(
     *,
     db: Session = Depends(deps.get_db),
     request_param: AssistantLogReconfirmationRequest,
-    _: User = Depends(deps.is_manager_and_more),
+    current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=request_param.sds_id)
@@ -45,7 +42,7 @@ def create_assistant_logs_reassistant_log_reconfirmation(
         crud.assistant_log_reconfirmation.create(
             db=db,
             obj_in=AssistantLogReconfirmationCreate(
-                user_id=request_param.user_id,
+                user_id=current_user.uuid,
                 sds_id=request_param.sds_id,
                 comment=request_param.comment,
             ),
