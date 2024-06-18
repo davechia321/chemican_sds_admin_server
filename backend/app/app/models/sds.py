@@ -27,6 +27,7 @@ class Sds(BaseModel):
     admin_note = Column(Text, nullable=False, default="")
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
+    supplier_confirmed_at = Column(Date, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
     assessed_at = Column(Date, default=None, nullable=True)
 
