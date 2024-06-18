@@ -28,6 +28,7 @@ class Sds(BaseModel):
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
+    assessed_at = Column(Date, default=None, nullable=True)
 
     company = relationship("Company", back_populates="sdses")
     user_reanalysis_comment = relationship(
