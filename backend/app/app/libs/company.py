@@ -11,7 +11,7 @@ from google.cloud import storage
 def get_plan_max_upload_amount(plan_id: int) -> str:
     return (
         PlanId(plan_id).to_max_upload()
-        if PlanId(plan_id).to_max_upload() < PlanId.ENTERPRISE
+        if PlanId(plan_id).to_max_upload() < PlanId.PAID_UNLIMITED
         else "上限なし"
     )
 

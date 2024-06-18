@@ -4,51 +4,51 @@ from typing import List
 
 class PlanId(IntEnum):
     FREE = 0
-    TRIAL_100 = 100
-    TRIAL_300 = 300
-    TRIAL_500 = 500
-    STARTER = 1000
-    STARTER_2500 = 1500
-    GROWTH = 2000
-    GROWTH_5000 = 2500
-    GROWTH_7500 = 2750
-    BUSINESS = 3000
-    BUSINESS_20000 = 3200
-    BUSINESS_30000 = 3300
-    BUSINESS_40000 = 3400
-    BUSINESS_50000 = 3500
-    ENTERPRISE = 4000
+    PAID_100 = 100
+    PAID_300 = 300
+    PAID_500 = 500
+    PAID_1000 = 1000
+    PAID_2500 = 2500
+    PAID_4000 = 4000
+    PAID_5000 = 5000
+    PAID_7500 = 7500
+    PAID_10000 = 10000
+    PAID_20000 = 20000
+    PAID_30000 = 30000
+    PAID_40000 = 40000
+    PAID_50000 = 50000
+    PAID_UNLIMITED = 1000000000
 
     def to_max_upload(self) -> int:
         if self is self.FREE:
             return 10
-        if self is self.TRIAL_100:
+        if self is self.PAID_100:
             return 100
-        if self is self.TRIAL_300:
+        if self is self.PAID_300:
             return 300
-        if self is self.TRIAL_500:
+        if self is self.PAID_500:
             return 500
-        if self is self.STARTER:
+        if self is self.PAID_1000:
             return 1000
-        if self is self.STARTER_2500:
+        if self is self.PAID_2500:
             return 2500
-        if self is self.GROWTH:
+        if self is self.PAID_4000:
             return 4000
-        if self is self.GROWTH_5000:
+        if self is self.PAID_5000:
             return 5000
-        if self is self.GROWTH_7500:
+        if self is self.PAID_7500:
             return 7500
-        if self is self.BUSINESS:
+        if self is self.PAID_10000:
             return 10000
-        if self is self.BUSINESS_20000:
+        if self is self.PAID_20000:
             return 20000
-        if self is self.BUSINESS_30000:
+        if self is self.PAID_30000:
             return 30000
-        if self is self.BUSINESS_40000:
+        if self is self.PAID_40000:
             return 40000
-        if self is self.BUSINESS_50000:
+        if self is self.PAID_50000:
             return 50000
-        if self is self.ENTERPRISE:
+        if self is self.PAID_UNLIMITED:
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
         return 10
@@ -56,33 +56,33 @@ class PlanId(IntEnum):
     def to_string(self) -> str:
         if self is self.FREE:
             return "無料プラン"
-        if self is self.TRIAL_100:
+        if self is self.PAID_100:
             return "特別プラン"
-        if self is self.TRIAL_300:
+        if self is self.PAID_300:
             return "特別プラン"
-        if self is self.TRIAL_500:
+        if self is self.PAID_500:
             return "特別プラン"
-        if self is self.STARTER:
+        if self is self.PAID_1000:
             return "スタータープラン"
-        if self is self.STARTER_2500:
+        if self is self.PAID_2500:
             return "特別プラン"
-        if self is self.GROWTH:
+        if self is self.PAID_4000:
             return "特別プラン"
-        if self is self.GROWTH_5000:
+        if self is self.PAID_5000:
             return "特別プラン"
-        if self is self.GROWTH_7500:
+        if self is self.PAID_7500:
             return "特別プラン"
-        if self is self.BUSINESS:
+        if self is self.PAID_10000:
             return "ビジネスプラン"
-        if self is self.BUSINESS_20000:
+        if self is self.PAID_20000:
             return "特別プラン"
-        if self is self.BUSINESS_30000:
+        if self is self.PAID_30000:
             return "特別プラン"
-        if self is self.BUSINESS_40000:
+        if self is self.PAID_40000:
             return "特別プラン"
-        if self is self.BUSINESS_50000:
+        if self is self.PAID_50000:
             return "特別プラン"
-        if self is self.ENTERPRISE:
+        if self is self.PAID_UNLIMITED:
             return "エンタープライズプラン"
         return ""
 
