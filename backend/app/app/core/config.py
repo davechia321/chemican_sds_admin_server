@@ -100,7 +100,6 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_PASSWORD: str
     FIRST_SUPERUSER_COMPANY_UUID: str
 
-    SDS_SCAN_API: str
     SDS_GOLANG_API: str
 
     SLACK_WEBHOOK_URL_SDS: str
