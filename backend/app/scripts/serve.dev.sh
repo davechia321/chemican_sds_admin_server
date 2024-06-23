@@ -5,6 +5,10 @@ cd ..
 set -a
 source .dev.env
 set +a
+# .dev.env.sampleに記載されていて、.dev.envに存在しないor値が無い環境変数をSecret Managerから呼び出して、上書きする
+cd scripts
+source update_env_dev.sh
+cd ..
 
 set -e
 
