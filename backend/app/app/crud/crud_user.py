@@ -66,7 +66,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
                 User.middle_name.ilike(keyword) |
                 User.last_name.ilike(keyword)
             )
-            
+
         query = query.options(joinedload(User.company))
         return query.count()
 

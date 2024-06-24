@@ -20,8 +20,9 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
                         SdsType, User)
+from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import desc, func, or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import and_, case
 
@@ -52,6 +53,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> Optional[Sds]:
         query = (db.query(Sds)
                  .options(joinedload(Sds.departments))
+                 # TODO: Userに対するload_onlyは期待した動作をしていない
                  .options(joinedload(Sds.created_user).load_only(
                         User.uuid,
                         User.first_name,
@@ -178,7 +180,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_user_reanalysis_comment is True:
-            query = query.options(subqueryload(Sds.user_reanalysis_comment))
+            query = query.options(
+                subqueryload(Sds.user_reanalysis_comment).options(
+                    subqueryload(UserReanalysisComment.user).load_only(
+                        User.uuid,
+                        User.first_name,
+                        User.last_name,
+                        User.middle_name,
+                        User.email,
+                    )
+                )
+            )
         if has_sds_type is True:
             query = query.options(subqueryload(Sds.sds_type))
 
