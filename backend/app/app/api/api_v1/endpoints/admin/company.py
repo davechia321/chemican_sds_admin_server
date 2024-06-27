@@ -246,7 +246,7 @@ def create_company_with_user(
     company_name: str = Body(...),
     email: EmailStr = Body(...),
     plan_id: int = Body(...),
-    department: str = Body(...),
+    department: str = Body(default=""),
     position: str = Body(...),
     phone: str = Body(...),
     subscribed_at: Optional[datetime] = Body(default=None),
