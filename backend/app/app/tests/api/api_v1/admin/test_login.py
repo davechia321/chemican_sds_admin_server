@@ -57,7 +57,6 @@ def test_create_access_token(
         role_id=RoleId.ADMIN,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -125,7 +124,6 @@ def test_create_access_token_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -193,7 +191,6 @@ def test_create_access_fail_with_not_activate_token_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=False,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -257,7 +254,6 @@ def test_recover_password_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -316,7 +312,6 @@ def test_reset_password_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

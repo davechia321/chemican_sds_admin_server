@@ -131,7 +131,6 @@ def test_get_company_users_success(
         assert user.middle_name == create_user.middle_name
         assert user.company_id == create_user.company_id
         assert user.deleted_at is None
-        assert user.department == create_user.department
         assert user.position == create_user.position
         assert user.phone == create_user.phone
 

@@ -318,7 +318,6 @@ def create_superuser(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=True,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -357,7 +356,6 @@ def create_expired_unactivated_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=False,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -402,7 +400,6 @@ def create_halfways_unactivated_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=False,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -447,7 +444,6 @@ def create_recent_unactivated_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=False,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -489,7 +485,6 @@ def create_admin_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=True,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -511,7 +506,6 @@ def create_bot_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone="",
         position="",
-        department="",
         is_active=True,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -530,7 +524,6 @@ def create_deactivated_manager_user(db: Session, worker_id):
         email=manager_user_email,
         phone=manager_user_phone,
         position=manager_user_position,
-        department=manager_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.MANAGER,
@@ -552,7 +545,6 @@ def create_manager_user(db: Session, worker_id):
         email=manager_user_email,
         phone=manager_user_phone,
         position=manager_user_position,
-        department=manager_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.MANAGER,
@@ -574,7 +566,6 @@ def create_deactivated_supervisor_user(db: Session, worker_id):
         email=supervisor_user_email,
         phone=supervisor_user_phone,
         position=supervisor_user_position,
-        department=supervisor_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -596,7 +587,6 @@ def create_supervisor_user(db: Session, worker_id):
         email=supervisor_user_email,
         phone=supervisor_user_phone,
         position=supervisor_user_position,
-        department=supervisor_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -618,7 +608,6 @@ def create_supervisor_user2(db: Session, worker_id):
         email=supervisor_user2_email,
         phone=supervisor_user2_phone,
         position=supervisor_user2_position,
-        department=supervisor_user2_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -640,7 +629,6 @@ def create_deactivated_assistant_user(db: Session, worker_id):
         email=assistant_user_email,
         phone=assistant_user_phone,
         position=assistant_user_position,
-        department=assistant_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -662,7 +650,6 @@ def create_assistant_user(db: Session, worker_id):
         email=assistant_user_email,
         phone=assistant_user_phone,
         position=assistant_user_position,
-        department=assistant_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -684,7 +671,6 @@ def create_assistant_user2(db: Session, worker_id):
         email=assistant_user2_email,
         phone=assistant_user2_phone,
         position=assistant_user2_position,
-        department=assistant_user2_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -788,7 +774,6 @@ def create_deactivate_user(db: Session, worker_id):
         role_id=RoleId.USER_VIEWER,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
         is_active=False,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -841,7 +826,6 @@ def create_company_other_user(db: Session, worker_id):
         role_id=RoleId.USER_VIEWER,
         phone=customer_company_other_user_phone,
         position=customer_company_other_user_position,
-        department=customer_company_other_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
@@ -863,7 +847,6 @@ def create_other_company_user(db: Session, worker_id):
         role_id=RoleId.USER_VIEWER,
         phone=other_customer_company_user_phone,
         position=other_customer_company_user_position,
-        department=other_customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)

@@ -9,8 +9,7 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.models.user import User
 from app.models.sds import Sds
-from app.tests.constant.seed import (customer_company_other_user_department,
-                                     customer_company_other_user_phone,
+from app.tests.constant.seed import (customer_company_other_user_phone,
                                      customer_company_other_user_position)
 from app.tests.utils.utils import random_email
 
@@ -54,7 +53,6 @@ def test_create_company_with_user_success(
         "password": password,
         "company_name": company_name,
         "plan_id": PlanId.FREE,
-        "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
         "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
@@ -115,7 +113,6 @@ def test_create_company_with_user_fail_with_manager(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -132,7 +129,6 @@ def test_create_company_with_user_fail_with_manager(
         "password": "11AAaa!!",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
-        "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
         "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
@@ -197,7 +193,6 @@ def test_get_companies(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -269,7 +264,6 @@ def test_get_company_sds(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -336,7 +330,6 @@ def test_create_company(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -413,7 +406,6 @@ def test_update_company(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -507,7 +499,6 @@ def test_delete_company(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -567,7 +558,6 @@ def test_create_company_with_user_success_without_renewed_at(
         "password": "11AAaa!!",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
-        "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
         "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
@@ -599,7 +589,6 @@ def test_create_company_with_user_success_without_renewed_at(
     assert user.last_name == username
     assert user.middle_name == username
     assert user.role_id == RoleId.USER_ADMIN
-    assert user.department == customer_company_other_user_department
     assert user.position == customer_company_other_user_position
     assert user.phone == customer_company_other_user_phone
     assert user.is_active is True
@@ -626,7 +615,6 @@ def test_create_company_with_user_success_without_subscribed_at(
         "password": "11AAaa!!",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
-        "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
         "subscribed_at": None,
@@ -658,7 +646,6 @@ def test_create_company_with_user_success_without_subscribed_at(
     assert user.last_name == username
     assert user.middle_name == username
     assert user.role_id == RoleId.USER_ADMIN
-    assert user.department == customer_company_other_user_department
     assert user.position == customer_company_other_user_position
     assert user.phone == customer_company_other_user_phone
     assert user.is_active is True

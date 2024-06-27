@@ -69,7 +69,6 @@ def test_update_sds(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -675,7 +674,6 @@ def test_update_sds_by_status_id(
         role_id=RoleId.ADMIN,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1272,7 +1270,6 @@ def test_create_assistant_log_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1357,7 +1354,6 @@ def test_create_assistant_log_cross_check_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1463,7 +1459,6 @@ def test_get_sdses_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1557,7 +1552,6 @@ def test_update_sds_status_id_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1662,7 +1656,6 @@ def test_delete_sds_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1758,7 +1751,6 @@ def test_update_sds_by_ai_by_role(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1847,7 +1839,6 @@ def test_update_sds_by_ai_by_status(
         role_id=RoleId.ADMIN,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

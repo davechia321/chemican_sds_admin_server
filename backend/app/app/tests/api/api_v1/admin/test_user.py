@@ -265,8 +265,6 @@ def test_update_user_by_role_id(
         assert user.email == data["email"]
         assert user.role_id == data["role_id"]
         assert user.deleted_at is None
-        # TODO: 正規化完了後に削除
-        assert user.department == ""
         assert user.departments[0].uuid == create_departments[1].uuid
         assert user.departments[0].name == create_departments[1].name
         assert user.position == super_user_position
@@ -323,7 +321,6 @@ def test_delete_user_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
