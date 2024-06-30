@@ -37,6 +37,12 @@ class CreateSection3RequestBody(schemas.base.BaseSchema):
     material_list: List[schemas.SdsSection3MaterialCreate]  # noqa E501
 
 
+class CreateSection8ExposureRequestBody(schemas.base.BaseSchema):
+    sds_section8_acgih_list: List[schemas.SdsSection8ACGIHCreate]  # noqa E501
+    sds_section8_jsoh_list: List[schemas.SdsSection8JSOHCreate]  # noqa E501
+    sds_section8_dnel_dmel_list: List[schemas.SdsSection8DNELDMELCreate]  # noqa E501
+
+
 class CreateSection9RequestBody(schemas.base.BaseSchema):
     sds_section9_list: List[schemas.SdsSection9Create]  # noqa E501
     sds_section9_flash_point_list: List[schemas.SdsSection9FlashPointCreate]  # noqa E501
@@ -792,6 +798,219 @@ def create_sdses_section3(
             content={},
             status_code=200,
         )
+
+    except Exception as e:
+        db.rollback()
+        print(e)
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.post("/{sds_id}/product/section8/skin_protection")
+def create_sdses_section8_skin_protection(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    body: List[schemas.SdsSection8Update] = Body(default=[]),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 一次チェックが開始したら、それ以降は変更できない
+        if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section8 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        section8_list = crud.sds_section.get_sds_section8(
+            db=db,
+            uuid=sds_id,
+        )
+
+        if len(section8_list) == 0:
+            crud.sds_section.create_section8(
+                db=db,
+                sds_id=sds_id,
+                obj_in=body,
+            )
+        else:
+            crud.sds_section.update_section8(
+                db=db,
+                sds_id=sds_id,
+                obj_in=[
+                    schemas.SdsSection8Update(
+                        skin_protection=body[0].skin_protection,
+                        id=section8.id,
+                        sds_id=section8.sds_id,
+                    )
+                    for section8 in section8_list
+                ],
+            )
+
+        crud.sds_section_update_by_ai.update(
+            db=db,
+            sds_id=sds_id,
+            obj_in=schemas.SdsSectionUpdatedByAiUpdate(
+                sds_id=sds_id,
+                is_updated_section0=prev_section_update.is_updated_section0,  # noqa E501
+                is_updated_product=prev_section_update.is_updated_product,  # noqa E501
+                is_updated_section1=prev_section_update.is_updated_section1,  # noqa E501
+                is_updated_section2_ghs=prev_section_update.is_updated_section2_ghs,  # noqa E501
+                is_updated_section2_label=prev_section_update.is_updated_section2_label,  # noqa E501
+                is_updated_section3=prev_section_update.is_updated_section3,  # noqa E501
+                is_updated_section8=True,  # noqa E501
+                is_updated_section8_acgih=prev_section_update.is_updated_section8_acgih,  # noqa E501
+                is_updated_section8_jsoh=prev_section_update.is_updated_section8_jsoh,  # noqa E501
+                is_updated_section8_dnel_dmel=prev_section_update.is_updated_section8_dnel_dmel,  # noqa E501
+                is_updated_section9=prev_section_update.is_updated_section9,  # noqa E501
+                is_updated_section14=prev_section_update.is_updated_section14,  # noqa E501
+                is_updated_section15=prev_section_update.is_updated_section15,  # noqa E501
+            ),
+        )
+
+        db.commit()
+
+        return JSONResponse(content={}, status_code=200)
+
+    except Exception as e:
+        db.rollback()
+        print(e)
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.post("/{sds_id}/product/section8/exposure")
+def create_sdses_section8_exposure(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    body: CreateSection8ExposureRequestBody,
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 一次チェックが開始したら、それ以降は変更できない
+        if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if (
+            prev_section_update.is_updated_section8_acgih is True or
+            prev_section_update.is_updated_section8_jsoh is True or
+            prev_section_update.is_updated_section8_dnel_dmel is True
+        ):
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        sds_products = crud.sds_section.get_sds_products(
+            db=db,
+            uuid=sds_id,
+        )
+
+        crud.sds_section.create_section8_acgih(
+            db=db,
+            obj_in_list=[
+                section8.copy(update={"sds_product_id": sds_product.id})
+                for sds_product in sds_products
+                for section8 in body.sds_section8_acgih_list
+            ],
+        )
+
+        crud.sds_section.create_section8_jsoh(
+            db=db,
+            obj_in_list=[
+                section8.copy(update={"sds_product_id": sds_product.id})
+                for sds_product in sds_products
+                for section8 in body.sds_section8_jsoh_list
+            ],
+        )
+
+        crud.sds_section.create_section8_dnel_dmel(
+            db=db,
+            obj_in_list=[
+                section8.copy(update={"sds_product_id": sds_product.id})
+                for sds_product in sds_products
+                for section8 in body.sds_section8_dnel_dmel_list
+            ],
+        )
+
+        crud.sds_section_update_by_ai.update(
+            db=db,
+            sds_id=sds_id,
+            obj_in=schemas.SdsSectionUpdatedByAiUpdate(
+                sds_id=sds_id,
+                is_updated_section0=prev_section_update.is_updated_section0,  # noqa E501
+                is_updated_product=prev_section_update.is_updated_product,  # noqa E501
+                is_updated_section1=prev_section_update.is_updated_section1,  # noqa E501
+                is_updated_section2_ghs=prev_section_update.is_updated_section2_ghs,  # noqa E501
+                is_updated_section2_label=prev_section_update.is_updated_section2_label,  # noqa E501
+                is_updated_section3=prev_section_update.is_updated_section3,  # noqa E501
+                is_updated_section8=prev_section_update.is_updated_section8,  # noqa E501
+                is_updated_section8_acgih=True,  # noqa E501
+                is_updated_section8_jsoh=True,  # noqa E501
+                is_updated_section8_dnel_dmel=True,  # noqa E501
+                is_updated_section9=prev_section_update.is_updated_section9,  # noqa E501
+                is_updated_section14=prev_section_update.is_updated_section14,  # noqa E501
+                is_updated_section15=prev_section_update.is_updated_section15,  # noqa E501
+            ),
+        )
+
+        db.commit()
+
+        return JSONResponse(content={}, status_code=200)
 
     except Exception as e:
         db.rollback()

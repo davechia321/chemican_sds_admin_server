@@ -544,8 +544,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section1_importers
 
-    def create_section8(self, db: Session, sds_id: str) -> SdsSection8:
-        sds_section8 = SdsSection8(sds_id=sds_id, skin_protection="-",)
+    def create_section8(
+            self,
+            db: Session,
+            sds_id: str,
+            obj_in: schemas.SdsSection8Create,
+        ) -> SdsSection8:
+        sds_section8 = SdsSection8(
+            sds_id=sds_id,
+            skin_protection=obj_in.skin_protection,
+        )
         db.add(sds_section8)
 
         db.flush()
@@ -553,165 +561,120 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds_section8
 
     def create_section8_acgih(
-        self, db: Session, sds_id: str, sds_product_id: int,
+        self, db: Session, obj_in_list: List[schemas.SdsSection8ACGIHCreate],
     ) -> SdsSection8ACGIH:
-        sds_section8_acgih = SdsSection8ACGIH(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            category_id=0,
-            concentration=0,
-            concentration_note="-",
-            concentration_unit="-",
-            amount=0,
-            amount_note="-",
-            amount_unit="-",
-            other="-",
-            material_list=[],
-        )
-        db.add(sds_section8_acgih)
+        sds_section8_acgih_list = [SdsSection8ACGIH(
+            sds_id=obj_in.sds_id,
+            sds_product_id=obj_in.sds_product_id,
+            category_id=obj_in.category_id,
+            concentration=obj_in.concentration,
+            concentration_note=obj_in.concentration_note,
+            concentration_unit=obj_in.concentration_unit,
+            amount=obj_in.amount,
+            amount_note=obj_in.amount_note,
+            amount_unit=obj_in.amount_unit,
+            other=obj_in.other,
+            deleted_at=obj_in.deleted_at,
+            material_list=[
+                SdsSection8ACGIHMaterial(
+                    sds_id=material.sds_id,
+                    sds_section8_acgih_id=material.sds_section8_acgih_id,
+                    material_name=material.material_name,
+                    deleted_at=material.deleted_at,
+                    cas_number=[
+                        SdsSection8ACGIHCas(
+                            sds_id=cas.sds_id,
+                            sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,
+                            deleted_at=cas.deleted_at,
+                        ) for cas in material.cas_list
+                    ]
+                ) for material in obj_in.material_list
+            ]
+        ) for obj_in in obj_in_list]
+        db.add_all(sds_section8_acgih_list)
 
         db.flush()
 
-        return sds_section8_acgih
-
-    def create_section8_acgih_material(
-        self, db: Session, sds_id: str, sds_section8_acgih_id: int,
-    ) -> SdsSection8ACGIHMaterial:
-        sds_section8_acgih_material = SdsSection8ACGIHMaterial(
-            sds_id=sds_id,
-            sds_section8_acgih_id=sds_section8_acgih_id,
-            material_name="-",
-            cas_list=[],
-        )
-        db.add(sds_section8_acgih_material)
-
-        db.flush()
-
-        return sds_section8_acgih_material
-
-    def create_section8_acgih_cas(
-        self, db: Session, sds_id: str, sds_section8_acgih_material_id: int,
-    ) -> SdsSection8ACGIHCas:
-        sds_section8_acgih_cas = SdsSection8ACGIHCas(
-            sds_id=sds_id,
-            sds_section8_acgih_material_id=sds_section8_acgih_material_id,
-            cas_number="-",
-        )
-        db.add(sds_section8_acgih_cas)
-
-        db.flush()
-
-        return sds_section8_acgih_cas
+        return sds_section8_acgih_list
 
     def create_section8_jsoh(
-        self, db: Session, sds_id: str, sds_product_id: int,
+        self, db: Session, obj_in_list: List[schemas.SdsSection8JSOHCreate],
     ) -> SdsSection8JSOH:
-        sds_section8_jsoh = SdsSection8JSOH(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            category_concentration_id=0,
-            category_dust_id=0,
-            category_dust_respirable_id=0,
-            concentration=0,
-            concentration_note="-",
-            concentration_unit="-",
-            amount=0,
-            amount_note="-",
-            amount_unit="-",
-            other="-",
-            material_list=[],
-        )
-        db.add(sds_section8_jsoh)
+        sds_section8_jsoh_list = [SdsSection8JSOH(
+            sds_id=obj_in.sds_id,
+            sds_product_id=obj_in.sds_product_id,
+            category_concentration_id=obj_in.category_concentration_id,
+            category_dust_id=obj_in.category_dust_id,
+            category_dust_respirable_id=obj_in.category_dust_respirable_id,
+            concentration=obj_in.concentration,
+            concentration_note=obj_in.concentration_note,
+            concentration_unit=obj_in.concentration_unit,
+            amount=obj_in.amount,
+            amount_note=obj_in.amount_note,
+            amount_unit=obj_in.amount_unit,
+            other=obj_in.other,
+            deleted_at=obj_in.deleted_at,
+            material_list=[
+                SdsSection8JSOHMaterial(
+                    sds_id=material.sds_id,
+                    sds_section8_jsoh_id=material.sds_section8_jsoh_id,
+                    material_name=material.material_name,
+                    deleted_at=material.deleted_at,
+                    cas_number=[
+                        SdsSection8JSOHCas(
+                            sds_id=cas.sds_id,
+                            sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,
+                            deleted_at=cas.deleted_at,
+                        ) for cas in material.cas_list
+                    ]
+                ) for material in obj_in.material_list
+            ]
+        ) for obj_in in obj_in_list]
+        db.add_all(sds_section8_jsoh_list)
 
         db.flush()
 
-        return sds_section8_jsoh
-
-    def create_section8_jsoh_material(
-        self, db: Session, sds_id: str, sds_section8_jsoh_id: int,
-    ) -> SdsSection8JSOHMaterial:
-        sds_section8_jsoh_material = SdsSection8JSOHMaterial(
-            sds_id=sds_id,
-            sds_section8_jsoh_id=sds_section8_jsoh_id,
-            material_name="-",
-            cas_list=[],
-        )
-        db.add(sds_section8_jsoh_material)
-
-        db.flush()
-
-        return sds_section8_jsoh_material
-
-    def create_section8_jsoh_cas(
-        self, db: Session, sds_id: str, sds_section8_jsoh_material_id: int,
-    ) -> SdsSection8JSOHCas:
-        sds_section8_jsoh_cas = SdsSection8JSOHCas(
-            sds_id=sds_id,
-            sds_section8_jsoh_material_id=sds_section8_jsoh_material_id,
-            cas_number="-",
-        )
-        db.add(sds_section8_jsoh_cas)
-
-        db.flush()
-
-        return sds_section8_jsoh_cas
+        return sds_section8_jsoh_list
 
     def create_section8_dnel_dmel(
-        self, db: Session, sds_id: str, sds_product_id: int,
+        self, db: Session, obj_in_list: List[schemas.SdsSection8DNELDMELCreate],
     ) -> SdsSection8DNELDMEL:
-        sds_section8_dnel_dmel = SdsSection8DNELDMEL(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            category_user_id=0,
-            category_term_id=0,
-            category_dust_route_id=0,
-            category_measurement_id=0,
-            concentration=0,
-            concentration_note="-",
-            concentration_unit="-",
-            amount=0,
-            amount_note="-",
-            amount_unit="-",
-            other="-",
-            material_list=[],
-        )
-        db.add(sds_section8_dnel_dmel)
+        sds_section8_dnel_dmel_list = [SdsSection8DNELDMEL(
+            sds_id=obj_in.sds_id,
+            sds_product_id=obj_in.sds_product_id,
+            category_user_id=obj_in.category_user_id,
+            category_term_id=obj_in.category_term_id,
+            category_dust_route_id=obj_in.category_dust_route_id,
+            category_measurement_id=obj_in.category_measurement_id,
+            concentration=obj_in.concentration,
+            concentration_note=obj_in.concentration_note,
+            concentration_unit=obj_in.concentration_unit,
+            amount=obj_in.amount,
+            amount_note=obj_in.amount_note,
+            amount_unit=obj_in.amount_unit,
+            other=obj_in.other,
+            deleted_at=obj_in.deleted_at,
+            material_list=[
+                SdsSection8DNELDMELMaterial(
+                    sds_id=material.sds_id,
+                    sds_section8_dnel_dmel_id=material.sds_section8_dnel_dmel_id,
+                    material_name=material.material_name,
+                    deleted_at=material.deleted_at,
+                    cas_number=[
+                        SdsSection8DNELDMELCas(
+                            sds_id=cas.sds_id,
+                            sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,
+                            deleted_at=cas.deleted_at,
+                        ) for cas in material.cas_list
+                    ]
+                ) for material in obj_in.material_list
+            ]
+        ) for obj_in in obj_in_list]
+        db.add_all(sds_section8_dnel_dmel_list)
 
         db.flush()
 
-        return sds_section8_dnel_dmel
-
-    def create_section8_dnel_dmel_material(
-        self, db: Session, sds_id: str, sds_section8_dnel_dmel_id: int,
-    ) -> SdsSection8DNELDMELMaterial:
-        sds_section8_dnel_dmel_material = SdsSection8DNELDMELMaterial(
-            sds_id=sds_id,
-            sds_section8_dnel_dmel_id=sds_section8_dnel_dmel_id,
-            material_name="-",
-            cas_list=[],
-        )
-        db.add(sds_section8_dnel_dmel_material)
-
-        db.flush()
-
-        return sds_section8_dnel_dmel_material
-
-    def create_section8_dnel_dmel_cas(
-        self,
-        db: Session,
-        sds_id: str,
-        sds_section8_dnel_dmel_material_id: int,
-    ) -> SdsSection8DNELDMELCas:
-        sds_section8_dnel_dmel_cas = SdsSection8DNELDMELCas(
-            sds_id=sds_id,
-            sds_section8_dnel_dmel_material_id=sds_section8_dnel_dmel_material_id,  # noqa E501
-            cas_number="-",
-        )
-        db.add(sds_section8_dnel_dmel_cas)
-
-        db.flush()
-
-        return sds_section8_dnel_dmel_cas
+        return sds_section8_dnel_dmel_list
 
     def create_section9(
         self, db: Session, obj_in_list: List[schemas.SdsSection9Create]

@@ -427,7 +427,7 @@ def test_update_company(
     JST = timezone(timedelta(hours=+9), 'JST')
     data = {
         "name": "1",
-        "plan_id": PlanId.ENTERPRISE,
+        "plan_id": PlanId.PAID_UNLIMITED,
         "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
         "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
@@ -444,7 +444,7 @@ def test_update_company(
             raise Exception("company not found")
         db.commit()
         assert company.name == "1"
-        assert company.plan_id == PlanId.ENTERPRISE
+        assert company.plan_id == PlanId.PAID_UNLIMITED
         assert company.subscribed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
         assert company.renewed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
 
