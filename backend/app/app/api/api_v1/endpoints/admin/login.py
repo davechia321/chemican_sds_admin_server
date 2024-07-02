@@ -10,7 +10,7 @@ from app.constant.regex import PASSWORD_PATTERN
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import RoleId
 from app.core.config import settings
-from app.core.security import generate_jwt_token, verify_jwt_token, get_password_hash
+from app.core.security import generate_jwt_token
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from fastapi import APIRouter, Body, Depends
