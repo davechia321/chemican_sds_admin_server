@@ -1,13 +1,11 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import uuid
 from typing import Optional
 
 import pytest
 from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import StatusId, RoleId, PlanId
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
@@ -37,6 +35,7 @@ def test_get_assistant_logs(
     sds_status_id,
     expected_status,
     expected_assistant_log_length,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -83,14 +82,21 @@ def test_get_assistant_logs(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
 
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{admin_uuid}?page=0&limit=50&status_id_list={fetch_status_id}",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -117,12 +123,24 @@ def test_get_assistant_logs_with_sds_fail_with_other_assistant(
     create_assistant_user,
     create_assistant_user2,
     create_assistant_log,
-    assistant_user2_token_headers,
+    request_as_supervisor2,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user2.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id=20000",  # noqa
-        headers=assistant_user2_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 403
@@ -139,12 +157,24 @@ def test_count_assistant_logs_with_sds(
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}/count",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -164,12 +194,24 @@ def test_count_assistant_logs_with_other_assistant(
     create_assistant_user,
     create_assistant_user2,
     create_assistant_log,
-    assistant_user2_token_headers,
+    request_as_supervisor2,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user2.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user2.uuid}/count",  # noqa
-        headers=assistant_user2_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -189,12 +231,24 @@ def test_count_assistant_logs_with_sds_fail_with_other_assistant(
     create_assistant_user,
     create_assistant_user2,
     create_assistant_log,
-    assistant_user2_token_headers,
+    request_as_supervisor2,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user2.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}/count",  # noqa
-        headers=assistant_user2_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 403
@@ -211,14 +265,25 @@ def test_delete_assistant_logs_with_done(
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     teardown,
     db,
+    mocker,
 ) -> None:
-
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assistant_log = crud.assistant_log.get_by_id(db=db, id=create_assistant_log.id)
@@ -237,13 +302,25 @@ def test_update_assistant_logs_end_success_with_assistant_user(
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     teardown,
+    mocker,
     db,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 200
@@ -271,13 +348,25 @@ def test_update_assistant_logs_end_success_with_supervisor(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_with_supervisor,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
     db,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_supervisor.id}/end",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 200
@@ -319,13 +408,25 @@ def test_update_assistant_logs_end_success_with_manager(
     create_admin_company,
     create_manager_user,
     create_assistant_log_with_manager,
-    manager_user_token_headers,
+    request_as_manager,
     teardown,
     db,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_manager_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_manager.id}/end",  # noqa
-        headers=manager_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 200
@@ -367,13 +468,25 @@ def test_update_assistant_logs_end_success_with_admin(
     create_admin_company,
     create_admin_user,
     create_assistant_log_with_admin,
-    superuser_token_headers,
+    request_as_admin,
     teardown,
+    mocker,
     db,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_admin_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_admin.id}/end",  # noqa
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 200
@@ -417,13 +530,25 @@ def test_update_assistant_logs_end_fail_with_cross_checking(
     create_supervisor_user,
     create_assistant_log,
     create_assistant_log_cross_check,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     teardown,
     db,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 400
@@ -439,13 +564,25 @@ def test_update_assistant_logs_end_fail_with_wrong_id(
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     teardown,
     db,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/0/end",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 400

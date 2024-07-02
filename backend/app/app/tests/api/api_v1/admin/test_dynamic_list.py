@@ -1,15 +1,12 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import uuid
-
 
 import pytest
 from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import (
     PlanId,
     RoleId,
 )
-from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
 from app.core.config import settings
 
@@ -41,6 +38,7 @@ def test_post_dynamic_lists_by_role_id(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -73,9 +71,16 @@ def test_post_dynamic_lists_by_role_id(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
     data = {
         "name": "test",
@@ -87,7 +92,7 @@ def test_post_dynamic_lists_by_role_id(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/dynamic_lists",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
 
@@ -130,6 +135,7 @@ def test_put_dynamic_lists_by_role_id(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -162,9 +168,16 @@ def test_put_dynamic_lists_by_role_id(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
     data = {
         "id": create_dynamic_lists.id,
@@ -177,7 +190,7 @@ def test_put_dynamic_lists_by_role_id(
 
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/dynamic_lists/{create_dynamic_lists.id}",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
 
@@ -218,6 +231,7 @@ def test_delete_dynamic_lists_by_role_id(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -250,14 +264,21 @@ def test_delete_dynamic_lists_by_role_id(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
 
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/dynamic_lists/{create_dynamic_lists.id}",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
 
@@ -291,6 +312,7 @@ def test_get_dynamic_lists_by_role_id(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -323,14 +345,21 @@ def test_get_dynamic_lists_by_role_id(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
 
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/dynamic_lists?company_id={create_company.uuid}&limit=50&page=0",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == expected_status

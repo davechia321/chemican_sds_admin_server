@@ -1,12 +1,10 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import pytest
 import uuid
 
 from app import crud, schemas
 from app.constant.enum import PlanId, RoleId
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
 
 from fastapi.testclient import TestClient
@@ -18,9 +16,9 @@ from fastapi import status
 @pytest.mark.parametrize(
     ["email", "password", "expected_status"],
     [
-      pytest.param("f-oda@good-mgr.com", "11aaAA!!", status.HTTP_200_OK, id="success"),
-      pytest.param("wrong_user@google.com", "11aaAA!!", status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param("wrong_user@google.com", "99bbCC$$", status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param("f-oda@good-mgr.com", "11aaAA!!", status.HTTP_200_OK, id="success"),  # noqa
+      pytest.param("wrong_user@google.com", "11aaAA!!", status.HTTP_400_BAD_REQUEST, id="fail"),  # noqa
+      pytest.param("wrong_user@google.com", "99bbCC$$", status.HTTP_400_BAD_REQUEST, id="fail"),  # noqa
     ],
 )
 def test_create_access_token(
@@ -67,7 +65,8 @@ def test_create_access_token(
         "password": password,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token", data=login_data
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token",
+        data=login_data,
     )
     assert r.status_code == expected_status
     tokens = r.json()
@@ -134,7 +133,8 @@ def test_create_access_token_by_role_id(
         "password": "11aaAA!!",
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token", data=login_data
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token",
+        data=login_data,
     )
     assert r.status_code == expected_status
     tokens = r.json()
@@ -150,9 +150,9 @@ def test_create_access_token_by_role_id(
     ["role_id", "expected_status"],
     [
       pytest.param(RoleId.ADMIN, status.HTTP_400_BAD_REQUEST, id="success"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_400_BAD_REQUEST, id="success"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_400_BAD_REQUEST, id="success"),  # noqa
       pytest.param(RoleId.MANAGER, status.HTTP_400_BAD_REQUEST, id="success"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_400_BAD_REQUEST, id="success"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_400_BAD_REQUEST, id="success"),  # noqa
       pytest.param(RoleId.USER_ADMIN, status.HTTP_400_BAD_REQUEST, id="fail"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_400_BAD_REQUEST, id="fail"),
@@ -201,7 +201,8 @@ def test_create_access_fail_with_not_activate_token_by_role_id(
         "password": "11aaAA!!",
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token", data=login_data
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token",
+        data=login_data,
     )
 
     assert r.status_code == expected_status

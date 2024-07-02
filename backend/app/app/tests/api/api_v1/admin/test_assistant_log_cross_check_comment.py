@@ -15,12 +15,12 @@ def test_assistant_log_cross_check_comment(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check_comment,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
 ) -> None:
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/check/comments/{create_sds_first_check_done.uuid}",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assistant_log_cross_check_comments = r.json()
 
