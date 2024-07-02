@@ -125,6 +125,10 @@ class Settings(BaseSettings):
     PDF_ANALYSIS_PUB_SUB_PROJECT_ID: str
     PDF_ANALYSIS_PUB_SUB_TOPIC_ID: str
 
+    OKTA_CLIENT_ID: str
+    OKTA_ISSUER: str
+    OKTA_AUDIENCE: str
+
     class Config:
         case_sensitive = True
 
