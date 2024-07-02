@@ -97,7 +97,7 @@ def update_sds_type(
     try:
         db_obj = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
         if db_obj is None:
-            return JSONResponse(content={"data": "対象のレコードが存在しません"}, status_code=400)
+            return JSONResponse(content={"detail": "対象のレコードが存在しません"}, status_code=400)
 
         dynamic_list = crud.dynamic_list.update(
             db=db, obj_in=obj_in, db_obj=db_obj)
@@ -124,7 +124,7 @@ def delete_dynamic_list(
     try:
         db_obj = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
         if db_obj is None:
-            return JSONResponse(content={"data": "対象のレコードが存在しません"}, status_code=400)
+            return JSONResponse(content={"detail": "対象のレコードが存在しません"}, status_code=400)
 
         crud.dynamic_list.delete(db=db, id=dynamic_list_id)
         db.commit()
@@ -155,7 +155,7 @@ def get_task_queue(
         )
 
         if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+            return JSONResponse(content={"detail": "トークン不一致です"}, status_code=401)
 
         dynamic_lists = crud.dynamic_list.get_multi(db=db)
 

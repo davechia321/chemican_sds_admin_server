@@ -47,3 +47,9 @@ class User(BaseModel):
     assistant_log_assort = relationship(
         "AssistantLogAssort", back_populates="user", uselist=False
     )
+    assistant_log_reconfirmation = relationship(
+        "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
+    )
+    user_reanalysis_comment = relationship(
+        "UserReanalysisComment", back_populates="user", uselist=True, lazy="noload"
+    )
