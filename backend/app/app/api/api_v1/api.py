@@ -14,7 +14,6 @@ from app.api.api_v1.endpoints.admin import \
     dynamic_list_result as admin_dynamic_list_result
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
-from app.api.api_v1.endpoints.admin import sds_section as admin_sds_section
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 
@@ -27,7 +26,6 @@ api_router.include_router(
     admin_company.router, prefix="/admin/companies", tags=["admin_companies"]
 )
 api_router.include_router(admin_sds.router, prefix="/admin/sdses", tags=["sdses"])
-api_router.include_router(admin_sds_section.router, prefix="/admin/sdses", tags=["sdses"])
 api_router.include_router(admin_user.router, prefix="/admin/users", tags=["users"])
 api_router.include_router(admin_login.router, prefix="/admin", tags=["login"])
 api_router.include_router(
