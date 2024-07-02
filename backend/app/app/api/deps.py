@@ -1,15 +1,15 @@
-from datetime import datetime, timedelta, timezone
-from typing import Generator, Optional
+from datetime import datetime, timedelta
+from typing import Any, Generator, Optional
 
-from app import crud, models, schemas
+from app import crud, models
 from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.enum import RoleId
-from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
+from okta_jwt_verifier import AccessTokenVerifier, BaseJWTVerifier
 from pydantic import ValidationError
 from pydantic.networks import IPv4Address, IPv6Address
 from sqlalchemy.orm import Session
@@ -27,14 +27,53 @@ def get_db() -> Generator:
         db.close()
 
 
-def get_current_user(
-    db: Session = Depends(get_db), token: str = Depends(reusable_oauth2)
+async def get_okta_token(request: Request) -> Optional[str]:
+    try:
+        okta_token = request.headers.get("Authorization", None)
+        parts = okta_token.split()
+        if parts[0].lower() != 'bearer':
+            raise HTTPException(status_code=403, detail="Invalid Token Header")
+        elif len(parts) == 1:
+            raise HTTPException(status_code=403, detail="Invalid Token Header")
+        elif len(parts) > 2:
+            raise HTTPException(status_code=403, detail="Invalid Token Header")
+
+        return parts[1]
+    except Exception:
+        return None
+
+
+async def verify_okta_token(
+    token: Optional[str] = Depends(get_okta_token),
+) -> Optional[Any]:
+    if token:
+        jwt_verifier = AccessTokenVerifier(
+            issuer=settings.OKTA_ISSUER,
+            audience=settings.OKTA_AUDIENCE,
+        )
+        await jwt_verifier.verify(token)
+
+        jwt_verifier = BaseJWTVerifier(
+            issuer=settings.OKTA_ISSUER,
+            client_id=settings.OKTA_CLIENT_ID,
+            audience=settings.OKTA_AUDIENCE,
+        )
+        _, claims, _, _ = jwt_verifier.parse_token(token)
+        if claims.get("cid", "") != settings.OKTA_CLIENT_ID:
+            raise HTTPException(status_code=403, detail="Invalid Token Header")
+
+        return jwt_verifier.parse_token(token)
+    else:
+        raise HTTPException(status_code=403, detail="Invalid Token Header")
+
+
+async def get_current_user(
+    db: Session = Depends(get_db),
+    token: str = Depends(reusable_oauth2),
+    okta_token: Optional[str] = Depends(get_okta_token),
 ) -> models.User:
     try:
-        payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
-        )
-        token_data = schemas.TokenPayload(**payload)
+        _, claims, _, _ = await verify_okta_token(okta_token)
     except jwt.ExpiredSignatureError as e:
         print(e)
         raise HTTPException(
@@ -47,8 +86,7 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="無効なトークンです。再度ログインをしてください",
         )
-
-    user = crud.user.get_by_uuid(db, uuid=token_data.sub)
+    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user

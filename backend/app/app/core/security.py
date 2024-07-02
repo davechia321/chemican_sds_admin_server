@@ -1,9 +1,11 @@
 import random
 import string
 from datetime import datetime, timedelta, timezone
+from fastapi import HTTPException
 from jose import jwt
 from passlib.context import CryptContext
-from typing import Any, Optional, Union
+from okta_jwt_verifier import AccessTokenVerifier, BaseJWTVerifier
+from typing import Any, Optional
 
 from app.core.config import settings
 
@@ -37,14 +39,26 @@ def generate_jwt_token(
     return encoded_jwt
 
 
-def verify_jwt_token(token: str) -> Optional[dict]:
-    try:
-        decoded_token = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+async def verify_okta_token(token: Optional[str]) -> Optional[Any]:
+    if token:
+        jwt_verifier = AccessTokenVerifier(
+            issuer=settings.OKTA_CLIENT_ID,
+            audience=settings.OKTA_AUDIENCE,
+        )
+        await jwt_verifier.verify(token)
 
-        return decoded_token
-    except jwt.JWTError as e:
-        print(e)
-        return None
+        jwt_verifier = BaseJWTVerifier(
+            issuer=settings.OKTA_ISSUER,
+            client_id=settings.OKTA_CLIENT_ID,
+            audience=settings.OKTA_AUDIENCE,
+        )
+        headers, claims, signing_input, signature = jwt_verifier.parse_token(token)
+        if claims.get("cid", "") != settings.OKTA_CLIENT_ID:
+            raise HTTPException(status_code=403, detail="Invalid Token Header")
+
+        return (headers, claims, signing_input, signature)
+    else:
+        raise HTTPException(status_code=403, detail="Invalid Token Header")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
