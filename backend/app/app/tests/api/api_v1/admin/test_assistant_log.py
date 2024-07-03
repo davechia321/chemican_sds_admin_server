@@ -64,7 +64,6 @@ def test_get_assistant_logs(
         role_id=RoleId.ADMIN,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

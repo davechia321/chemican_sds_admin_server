@@ -682,8 +682,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             note=obj_in.note,
             admin_note=obj_in.admin_note,
             created_by=obj_in.created_by,
-            # TODO: 正規化完了後に削除
-            created_department="",
             updated_by=obj_in.updated_by,
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
@@ -987,8 +985,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 note=obj_in.note,
                 admin_note=obj_in.admin_note,
                 created_by=obj_in.created_by,
-                # TODO: 正規化完了後に削除
-                created_department="",
                 updated_by=obj_in.updated_by,
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,

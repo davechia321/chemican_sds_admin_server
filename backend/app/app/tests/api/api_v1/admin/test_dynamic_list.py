@@ -67,7 +67,6 @@ def test_post_dynamic_lists_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -157,7 +156,6 @@ def test_put_dynamic_lists_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -246,7 +244,6 @@ def test_delete_dynamic_lists_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -320,7 +317,6 @@ def test_get_dynamic_lists_by_role_id(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

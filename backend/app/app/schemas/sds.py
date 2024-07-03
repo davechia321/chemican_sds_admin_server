@@ -125,8 +125,6 @@ class CreatedUser(BaseSchema):
     first_name: str
     middle_name: str
     last_name: str
-    # TODO: 正規化後に削除
-    department: str
     departments: List[DepartmentResponse]
 
     class Config:

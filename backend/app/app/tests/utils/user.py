@@ -46,7 +46,6 @@ def create_random_user(db: Session) -> User:
         is_active=True,
         phone="",
         position="",
-        department="",
     )
     user = crud.user.create(db=db, obj_in=user_in)
     db.commit()
@@ -88,7 +87,6 @@ def authentication_token_from_email(
             is_active=True,
             phone=customer_company_user_phone,
             position=customer_company_user_position,
-            department=customer_company_user_department,
         )
         user = crud.user.create(db, obj_in=user_in_create)
         db.commit()
