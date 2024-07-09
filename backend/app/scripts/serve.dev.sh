@@ -30,4 +30,4 @@ echo "      *=------------------+*                                              
 echo "         =*+==------==+#                                              "
 echo "                                                      "
 
-exec uvicorn app.main:app --reload
+exec uvicorn app.main:app --port 8100 --reload
