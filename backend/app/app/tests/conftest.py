@@ -204,6 +204,14 @@ def request_as_customer_company_user(worker_id, mocker) -> Dict[str, str]:
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [],
+            None,
+            None,
+        ),
+    )
     yield
 
 
@@ -216,6 +224,14 @@ def request_as_assistant(worker_id, mocker) -> Dict[str, str]:
             dict(
                 sub=assistant_user_email,
             ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
             None,
             None,
         ),
@@ -236,6 +252,14 @@ def request_as_supervisor(worker_id, mocker) -> Dict[str, str]:
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
+            None,
+            None,
+        ),
+    )
     yield
 
 
@@ -248,6 +272,14 @@ def request_as_supervisor2(worker_id, mocker) -> Dict[str, str]:
             dict(
                 sub=supervisor_user2_email,
             ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
             None,
             None,
         ),
@@ -268,6 +300,14 @@ def request_as_manager(worker_id, mocker) -> Dict[str, str]:
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
+            None,
+            None,
+        ),
+    )
     yield
 
 
@@ -284,6 +324,14 @@ def request_as_bot(worker_id, mocker) -> Dict[str, str]:
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1pbbld6ojkUKOA1d8"],
+            None,
+            None,
+        ),
+    )
     yield
 
 
@@ -296,6 +344,14 @@ def request_as_admin(worker_id, mocker) -> Dict[str, str]:
             dict(
                 sub=settings.FIRST_SUPERUSER,
             ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1pbbld6ojkUKOA1d8"],
             None,
             None,
         ),

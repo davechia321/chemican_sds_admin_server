@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from typing import Optional
+from types import SimpleNamespace
 import uuid
 
 import pytest
@@ -85,6 +86,36 @@ def test_update_sds(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                ],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     data = {
         "note": "test",
         "admin_note": "ダブルチェック時のコメント",
@@ -698,6 +729,18 @@ def test_update_sds_by_status_id(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+            ],
+            None,
+            None,
+        ),
+    )
+
     data = {
         "note": "test",
         "admin_note": "ダブルチェック時のコメント",
@@ -1302,6 +1345,36 @@ def test_create_assistant_log_by_role_id(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                ],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -1390,6 +1463,14 @@ def test_create_assistant_log_cross_check_by_role_id(
             dict(
                 sub=admin_email,
             ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
             None,
             None,
         ),
@@ -1507,6 +1588,36 @@ def test_get_sdses_by_role_id(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                ],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit={limit}&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -1539,6 +1650,17 @@ def test_admin_get_sdses_success_with_page(
             dict(
                 sub=settings.FIRST_SUPERUSER,
             ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+            ],
             None,
             None,
         ),
@@ -1620,6 +1742,36 @@ def test_update_sds_status_id_by_role_id(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                ],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
         json={"status_id": int(StatusId.COMPLETED), },
@@ -1650,7 +1802,30 @@ def test_delete_sdses_success(
     request_as_admin,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+            ],
+            None,
+            None,
+        ),
+    )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
         data={"sds_uuid_list": [create_sds_assort.uuid]},
@@ -1732,6 +1907,33 @@ def test_delete_sds_by_role_id(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
         data={"sds_uuid_list": [create_sds_assort.uuid]},
@@ -1834,6 +2036,33 @@ def test_update_sds_by_ai_by_role(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}/analysis",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -1925,6 +2154,18 @@ def test_update_sds_by_ai_by_status(
             dict(
                 sub=admin_email,
             ),
+            None,
+            None,
+        ),
+    )
+
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+            ],
             None,
             None,
         ),

@@ -1,4 +1,5 @@
 import datetime
+from types import SimpleNamespace
 
 import pytest
 from app.core.config import settings
@@ -16,7 +17,20 @@ def test_create_assistant_logs_assort_success_with_admin_user(
     create_admin_user,
     request_as_admin,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+            ],
+            None,
+            None,
+        ),
+    )
+    
     data = {
         "user_id": create_admin_user.uuid,
         "sds_id": create_sds_first_check_processing.uuid,
@@ -42,7 +56,19 @@ def test_create_assistant_logs_assort_success_with_manager_user(
     create_manager_user,
     request_as_manager,
     teardown,
+    mocker
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+            ],
+            None,
+            None,
+        ),
+    )
     data = {
         "user_id": create_manager_user.uuid,
         "sds_id": create_sds_first_check_processing.uuid,
@@ -68,7 +94,27 @@ def test_create_assistant_logs_assort_success_with_superviser_user(
     create_supervisor_user,
     request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     data = {
         "user_id": create_supervisor_user.uuid,
         "sds_id": create_sds_first_check_processing.uuid,
@@ -94,7 +140,27 @@ def test_create_assistant_logs_assort_success_with_assistant_user(
     create_assistant_user,
     request_as_assistant,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     data = {
         "user_id": create_assistant_user.uuid,
         "sds_id": create_sds_first_check_processing.uuid,
@@ -120,7 +186,27 @@ def test_create_assistant_logs_assort_fail_with_assistant_done(
     create_admin_user,
     request_as_admin,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_admin_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     data = {
         "user_id": create_admin_user.uuid,
         "sds_id": create_sds_first_check_done.uuid,
@@ -145,7 +231,27 @@ def test_create_assistant_logs_assort_fail_with_normal_user(
     create_admin_company,
     request_as_customer_company_user,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [],
+            None,
+            None,
+        ),
+    )
     data = {
         "user_id": create_user.uuid,
         "sds_id": create_sds_first_check_done.uuid,
@@ -172,7 +278,27 @@ def test_get_assistant_logs_assorts_success_with_assistant_user(
     create_assistant_log_assort,
     request_as_assistant,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_first_check_done.uuid}",  # noqa
         headers={"Authorization": "Bearer thisismocktoken"},

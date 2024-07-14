@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import uuid
+from types import SimpleNamespace
 from typing import Optional
 
 import pytest
@@ -93,6 +94,14 @@ def test_get_assistant_logs(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
 
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{admin_uuid}?page=0&limit=50&status_id_list={fetch_status_id}",  # noqa
@@ -138,6 +147,15 @@ def test_get_assistant_logs_with_sds_fail_with_other_assistant(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id=20000",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -172,6 +190,15 @@ def test_count_assistant_logs_with_sds(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}/count",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -209,6 +236,15 @@ def test_count_assistant_logs_with_other_assistant(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user2.uuid}/count",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -246,6 +282,15 @@ def test_count_assistant_logs_with_sds_fail_with_other_assistant(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}/count",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -281,6 +326,15 @@ def test_delete_assistant_logs_with_done(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -318,6 +372,15 @@ def test_update_assistant_logs_end_success_with_assistant_user(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -364,6 +427,15 @@ def test_update_assistant_logs_end_success_with_supervisor(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_supervisor.id}/end",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -424,6 +496,15 @@ def test_update_assistant_logs_end_success_with_manager(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_manager.id}/end",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -484,6 +565,15 @@ def test_update_assistant_logs_end_success_with_admin(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_admin.id}/end",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -546,6 +636,15 @@ def test_update_assistant_logs_end_fail_with_cross_checking(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -580,6 +679,15 @@ def test_update_assistant_logs_end_fail_with_wrong_id(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/0/end",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),

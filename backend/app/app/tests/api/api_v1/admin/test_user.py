@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from types import SimpleNamespace
 import pytest
 import uuid
 
@@ -83,6 +84,15 @@ def test_get_users_by_role_id(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
+
     db.commit()
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users?limit=50&page=0",  # noqa
@@ -171,6 +181,15 @@ def test_create_user_by_role_id(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
+
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -258,6 +277,15 @@ def test_update_user_by_role_id(
             None,
         ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
+
     data = {
         "email": "f-oda+update@good-mgr.com",
         "first_name": "テスト太郎",
@@ -361,6 +389,16 @@ def test_delete_user_by_role_id(
             None,
         ),
     )
+
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
+
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_user.uuid}",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),

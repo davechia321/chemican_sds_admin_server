@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta
+from types import SimpleNamespace
 import base64
 import uuid
 
@@ -39,7 +40,16 @@ def test_create_company_with_user_success(
     password,
     expected_status,
     teardown,
+    mocker,
 ):
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -144,6 +154,33 @@ def test_create_company_with_user_fail_with_manager(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
@@ -216,6 +253,24 @@ def test_get_companies(
             None,
         ),
     )
+    if role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -294,6 +349,24 @@ def test_get_company_sds(
             None,
         ),
     )
+    if role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_assort.uuid}/pdf",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -367,6 +440,24 @@ def test_create_company(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
     data = {
         "name": "1",
         "plan_id": PlanId.FREE,
@@ -451,6 +542,24 @@ def test_update_company(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
     JST = timezone(timedelta(hours=+9), 'JST')
     data = {
         "name": "1",
@@ -552,6 +661,24 @@ def test_delete_company(
             None,
         ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -591,6 +718,15 @@ def test_create_company_with_user_success_without_renewed_at(
     request_as_admin,
     mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
+
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -647,7 +783,16 @@ def test_create_company_with_user_success_without_subscribed_at(
     mock_slack_notification,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -703,7 +848,16 @@ def test_count_companies(
     create_superuser,
     request_as_admin,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/count",
         headers=dict(Authorization="Bearer thisismocktoken"),
