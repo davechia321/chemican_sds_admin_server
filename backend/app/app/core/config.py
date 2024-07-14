@@ -128,6 +128,44 @@ class Settings(BaseSettings):
     OKTA_CLIENT_ID: str
     OKTA_ISSUER: str
     OKTA_AUDIENCE: str
+    OKTA_API_KEY: str
+
+    OKTA_GROUP_ID_ADMIN: List[str] = []
+    OKTA_GROUP_ID_ASSISTANT: List[str] = []
+    OKTA_GROUP_ID_SUPERVISOR: List[str] = []
+    OKTA_GROUP_ID_MANAGER: List[str] = []
+
+    @validator("OKTA_GROUP_ID_ADMIN", pre=True)
+    def assemble_okta_group_id_admin(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
+        if isinstance(v, str) and not v.startswith("["):
+            return [i.strip() for i in v.split(",")]
+        elif isinstance(v, (list, str)):
+            return v
+        raise ValueError(v)
+
+    @validator("OKTA_GROUP_ID_ASSISTANT", pre=True)
+    def assemble_okta_group_id_assistant(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
+        if isinstance(v, str) and not v.startswith("["):
+            return [i.strip() for i in v.split(",")]
+        elif isinstance(v, (list, str)):
+            return v
+        raise ValueError(v)
+
+    @validator("OKTA_GROUP_ID_SUPERVISOR", pre=True)
+    def assemble_okta_group_id_supervisor(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
+        if isinstance(v, str) and not v.startswith("["):
+            return [i.strip() for i in v.split(",")]
+        elif isinstance(v, (list, str)):
+            return v
+        raise ValueError(v)
+
+    @validator("OKTA_GROUP_ID_MANAGER", pre=True)
+    def assemble_okta_group_id_manager(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
+        if isinstance(v, str) and not v.startswith("["):
+            return [i.strip() for i in v.split(",")]
+        elif isinstance(v, (list, str)):
+            return v
+        raise ValueError(v)
 
     class Config:
         case_sensitive = True

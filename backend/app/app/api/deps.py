@@ -3,8 +3,8 @@ from typing import Any, Generator, Optional
 
 from app import crud, models
 from app.constant.constant import LIMITED_LOGIN_WEEKS
-from app.constant.enum import RoleId
 from app.core.config import settings
+from app.plugin.okta import is_group_user
 from app.db.session import SessionLocal
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
@@ -100,40 +100,84 @@ def get_current_active_user(
     return current_user
 
 
-def is_assistant_and_more(
+async def is_assistant_and_more(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    okta_token: Optional[str] = Depends(get_okta_token),
 ) -> models.User:
-    if current_user.role_id < RoleId.ASSISTANT:
+    _, claims, _, _ = await verify_okta_token(okta_token)
+
+    _is_group_user = await is_group_user(
+        group_id_list=[
+            *settings.OKTA_GROUP_ID_ASSISTANT,
+            *settings.OKTA_GROUP_ID_SUPERVISOR,
+            *settings.OKTA_GROUP_ID_MANAGER,
+            *settings.OKTA_GROUP_ID_ADMIN,
+        ],
+        user_id=claims.get("uid", "")
+    )
+    if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
+
+    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    return user
 
 
-def is_supervisor_and_more(
+async def is_supervisor_and_more(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    okta_token: Optional[str] = Depends(get_okta_token),
 ) -> models.User:
-    if current_user.role_id < RoleId.SUPERVISOR:
+    _, claims, _, _ = await verify_okta_token(okta_token)
+
+    _is_group_user = await is_group_user(
+        group_id_list=[
+            *settings.OKTA_GROUP_ID_SUPERVISOR,
+            *settings.OKTA_GROUP_ID_MANAGER,
+            *settings.OKTA_GROUP_ID_ADMIN,
+        ],
+        user_id=claims.get("uid", "")
+    )
+    if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
+
+    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    return user
 
 
-def is_manager_and_more(
+async def is_manager_and_more(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    okta_token: Optional[str] = Depends(get_okta_token),
 ) -> models.User:
-    if current_user.role_id < RoleId.MANAGER:
+    _, claims, _, _ = await verify_okta_token(okta_token)
+
+    _is_group_user = await is_group_user(
+        group_id_list=[
+            *settings.OKTA_GROUP_ID_MANAGER,
+            *settings.OKTA_GROUP_ID_ADMIN,
+        ],
+        user_id=claims.get("uid", "")
+    )
+    if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
+
+    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    return user
 
 
-def is_admin(
+async def is_admin(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    okta_token: Optional[str] = Depends(get_okta_token),
 ) -> models.User:
-    if current_user.role_id < RoleId.ADMIN:
+    _, claims, _, _ = await verify_okta_token(okta_token)
+
+    _is_group_user = await is_group_user(
+        group_id_list=[*settings.OKTA_GROUP_ID_ADMIN],
+        user_id=claims.get("uid", "")
+    )
+    if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
+
+    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    return user
 
 
 def is_company_user(
