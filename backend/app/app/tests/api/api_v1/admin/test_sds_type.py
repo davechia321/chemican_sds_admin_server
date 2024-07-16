@@ -1,12 +1,11 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+from types import SimpleNamespace
 import uuid
 
 import pytest
 from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import LanguageId, StatusId, RoleId, PlanId
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
 
 from fastapi import status
@@ -37,6 +36,7 @@ def test_update_sds_type(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -69,9 +69,24 @@ def test_update_sds_type(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
+            None,
+            None,
+        ),
     )
     data = {
         "id": 1,
@@ -82,7 +97,7 @@ def test_update_sds_type(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == expected_status
@@ -109,10 +124,30 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
     create_user,
     create_sds_assort,
     create_superuser,
-    superuser_token_headers,
+    request_as_admin,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -122,7 +157,7 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/wronguuid",  # noqa
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 400
@@ -136,10 +171,30 @@ def test_admin_update_sds_type_fail_with_assistant_checking(
     create_user,
     create_sds_first_check_processing,
     create_superuser,
-    superuser_token_headers,
+    request_as_admin,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_first_check_processing.uuid,
@@ -149,7 +204,7 @@ def test_admin_update_sds_type_fail_with_assistant_checking(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_first_check_processing.uuid}",  # noqa
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 400
@@ -163,10 +218,30 @@ def test_admin_update_sds_type_success_and_assistant_log_start_with_admin(
     create_user,
     create_sds_assort,
     create_superuser,
-    superuser_token_headers,
+    request_as_admin,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -176,7 +251,7 @@ def test_admin_update_sds_type_success_and_assistant_log_start_with_admin(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 200
@@ -210,10 +285,30 @@ def test_admin_update_sds_type_and_assistant_log_start_success_with_manager(
     create_sds_assort,
     create_admin_company,
     create_manager_user,
-    manager_user_token_headers,
+    request_as_manager,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_manager_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.MANAGER.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -223,7 +318,7 @@ def test_admin_update_sds_type_and_assistant_log_start_success_with_manager(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
-        headers=manager_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 200
@@ -256,10 +351,30 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_supervisor(
     create_sds_assort,
     create_admin_company,
     create_supervisor_user,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.SUPERVISOR.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -269,7 +384,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_supervisor(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 403
@@ -289,10 +404,30 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant(
     create_sds_assort,
     create_admin_company,
     create_assistant_user,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ASSISTANT.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -302,7 +437,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 403
@@ -321,10 +456,30 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_normal_user(
     create_user,
     create_sds_assort,
     create_admin_company,
-    normal_user_token_headers,
+    request_as_customer_company_user,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -334,7 +489,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_normal_user(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
-        headers=normal_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 403
@@ -353,10 +508,30 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
     create_user,
     create_sds_assort,
     create_superuser,
-    superuser_token_headers,
+    request_as_admin,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_assort.uuid,
@@ -366,7 +541,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/wronguuid/assistant/log/start",  # noqa
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 400
@@ -378,17 +553,37 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_checking(
+def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_checking(  # noqa
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
     create_sds_first_check_processing,
     create_superuser,
-    superuser_token_headers,
+    request_as_admin,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            None,
+            None,
+        ),
+    )
     data = {
         "id": 1,
         "sds_id": create_sds_first_check_processing.uuid,
@@ -398,7 +593,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_check
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_first_check_processing.uuid}/assistant/log/start",  # noqa
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 400

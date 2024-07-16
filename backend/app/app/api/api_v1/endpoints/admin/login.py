@@ -10,7 +10,7 @@ from app.constant.regex import PASSWORD_PATTERN
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import RoleId
 from app.core.config import settings
-from app.core.security import generate_jwt_token, verify_jwt_token, get_password_hash
+from app.core.security import generate_jwt_token
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from fastapi import APIRouter, Body, Depends
@@ -143,135 +143,6 @@ def okta_access_token(form_data: OktaApprovalForm = Body(...)) -> Any:
     except requests.RequestException:
         # Log the request exception here
         return JSONResponse(status_code=500, content="Error communicating with Okta.")
-
-
-@router.post("/password-recovery/{email}", response_model=schemas.Msg)
-def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
-    """
-    Password Recovery
-    """
-    try:
-        user = crud.user.get_by_email(db, email=email)
-        if not user:
-            return JSONResponse(
-                status_code=404,
-                content="The user with this username does not exist in the system.",
-            )
-        elif user.role_id < RoleId.ASSISTANT:
-            return JSONResponse(status_code=403, content="Unauthorized")
-
-        elif not user.is_active:
-            return JSONResponse(status_code=400, content="Inactive user")
-
-        password_reset_token = generate_jwt_token(
-            uuid=user.uuid,
-            delta=timedelta(
-                days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
-        )
-
-        send_email(
-            toList=[email],
-            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
-            mime_type="html",
-            content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。ケミカンです。<br>
-<br>
-下記URLよりパスワードの変更を行ってください。<br>
-パスワード変更画面はこちらです。<br>
-{settings.ADMIN_FRONTEND_URL}/admin/reset-password?token={password_reset_token}<br>
-<br>
-<br>
-<br>
-<br>
-<br>
------<br>
-SDSのデータ化は簡単２ステップです。<br>
-1. {settings.ORIGIN_URL}/#/login にログイン<br>
-2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
-<br>
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
-===================================<br>
-            """,
-        )
-
-        res = jsonable_encoder({"msg": "success"})
-        return JSONResponse(content=res)
-    except Exception as e:
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
-
-
-@router.post("/reset-password/", response_model=schemas.Msg)
-def reset_password(
-    token: str = Body(...),
-    new_password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
-    db: Session = Depends(deps.get_db),
-) -> Any:
-    """
-    Reset password
-    """
-    try:
-        decrypted_token = verify_jwt_token(token)
-        if not decrypted_token:
-            return JSONResponse(status_code=400, content="Invalid token")
-        uuid = decrypted_token["sub"]
-        user = crud.user.get_by_uuid(db, uuid=uuid)
-        if not user:
-            return JSONResponse(
-                status_code=404,
-                content="The user with this username does not exist in the system.",
-            )
-
-        elif user.role_id < RoleId.ASSISTANT:
-            return JSONResponse(status_code=403, content="Unauthorized")
-
-        elif not user.is_active:
-            return JSONResponse(status_code=400, content="Inactive user")
-
-        crud.user.update_password(
-            db,
-            db_obj=user,
-            obj_in=schemas.user.UserUpdatePassword(
-                password=new_password,
-            ),
-        )
-
-        db.commit()
-
-        return {"msg": "Password updated successfully"}
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
 
 
 @router.post("/activation/regeneration")

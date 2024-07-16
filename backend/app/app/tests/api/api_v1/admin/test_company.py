@@ -1,12 +1,11 @@
 from datetime import datetime, timezone, timedelta
+from types import SimpleNamespace
 import base64
 import uuid
 
 from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.models.user import User
 from app.models.sds import Sds
 from app.tests.constant.seed import (customer_company_other_user_phone,
@@ -23,11 +22,11 @@ from sqlalchemy.orm import Session
     ["password", "expected_status"],
     [
       pytest.param("11aaAA!!", status.HTTP_200_OK, id="success"),
-      pytest.param("11AAAA!!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("11aaaa!!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("aaaaAA!!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("11aaAAAA", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("11AAaa≦≦", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param("11AAAA!!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),  # noqa
+      pytest.param("11aaaa!!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),  # noqa
+      pytest.param("aaaaAA!!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),  # noqa
+      pytest.param("11aaAAAA", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),  # noqa
+      pytest.param("11AAaa≦≦", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),  # noqa
       pytest.param("11AAaa!", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
     ],
 )
@@ -36,12 +35,21 @@ def test_create_company_with_user_success(
     teardown_before_test,
     create_admin_company,
     create_admin_user,
-    superuser_token_headers,
+    request_as_admin,
     mock_slack_notification,
     password,
     expected_status,
     teardown,
+    mocker,
 ):
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -55,13 +63,13 @@ def test_create_company_with_user_success(
         "plan_id": PlanId.FREE,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
-        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
-        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),  # noqa
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),  # noqa
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == expected_status
@@ -87,6 +95,7 @@ def test_create_company_with_user_fail_with_manager(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -131,17 +140,51 @@ def test_create_company_with_user_fail_with_manager(
         "plan_id": PlanId.FREE,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
-        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
-        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),  # noqa
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),  # noqa
     }
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == expected_status
@@ -155,8 +198,8 @@ def test_create_company_with_user_fail_with_manager(
       pytest.param(RoleId.MANAGER, status.HTTP_200_OK, 1, id="success"),
       pytest.param(RoleId.ASSISTANT, status.HTTP_200_OK, 1, id="success"),
       pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, 0, id="fail"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 0, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 0, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 0, id="fail"),  # noqa
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 0, id="fail"),  # noqa
     ],
 )
 def test_get_companies(
@@ -167,6 +210,7 @@ def test_get_companies(
     role_id,
     expected_status,
     expected_company_length,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -198,14 +242,38 @@ def test_get_companies(
     crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     db.commit()
-
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
+    if role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
@@ -221,8 +289,8 @@ def test_get_companies(
       pytest.param(RoleId.MANAGER, status.HTTP_200_OK, 1, id="success"),
       pytest.param(RoleId.ASSISTANT, status.HTTP_200_OK, 1, id="success"),
       pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, 0, id="fail"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 0, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 0, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 0, id="fail"),  # noqa
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 0, id="fail"),  # noqa
     ],
 )
 def test_get_company_sds(
@@ -238,6 +306,7 @@ def test_get_company_sds(
     role_id,
     expected_status,
     expected_company_length,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -269,14 +338,38 @@ def test_get_company_sds(
     crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     db.commit()
-
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
+    if role_id >= RoleId.ASSISTANT:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [],
+                None,
+                None,
+            ),
+        )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_assort.uuid}/pdf",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
@@ -292,8 +385,8 @@ def test_get_company_sds(
       pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, 1, id="fail"),
       pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, 1, id="fail"),
       pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, 1, id="fail"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 1, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 1, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 1, id="fail"),  # noqa
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 1, id="fail"),  # noqa
     ],
 )
 def test_create_company(
@@ -304,6 +397,7 @@ def test_create_company(
     role_id,
     expected_status,
     expected_company_length,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -335,11 +429,35 @@ def test_create_company(
     crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     db.commit()
-
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
     data = {
         "name": "1",
         "plan_id": PlanId.FREE,
@@ -349,7 +467,7 @@ def test_create_company(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
         json=data,
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     companies = crud.company.get_all(db, skip=0, limit=100)
@@ -380,6 +498,7 @@ def test_update_company(
     teardown,
     role_id,
     expected_status,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -412,10 +531,35 @@ def test_update_company(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
     JST = timezone(timedelta(hours=+9), 'JST')
     data = {
         "name": "1",
@@ -424,9 +568,9 @@ def test_update_company(
         "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",  # noqa
         json=data,
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
 
@@ -437,8 +581,8 @@ def test_update_company(
         db.commit()
         assert company.name == "1"
         assert company.plan_id == PlanId.PAID_UNLIMITED
-        assert company.subscribed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
-        assert company.renewed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
+        assert company.subscribed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()  # noqa
+        assert company.renewed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()  # noqa
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -452,12 +596,12 @@ def test_update_company(
     ],
     [
       pytest.param(RoleId.ADMIN, status.HTTP_200_OK, 1, 0, 0, id="success"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
     ],
 )
 def test_delete_company(
@@ -473,6 +617,7 @@ def test_delete_company(
     expected_company_length,
     expected_company_user_length,
     expected_company_sds_length,
+    mocker,
 ) -> None:
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -505,13 +650,38 @@ def test_delete_company(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=admin_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=admin_email,
+            ),
+            None,
+            None,
+        ),
     )
+    if role_id == RoleId.ADMIN:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+                None,
+                None,
+            ),
+        )
+    else:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+                None,
+                None,
+            ),
+        )
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
-        headers={"Authorization": f"Bearer {access_token}"},
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",  # noqa
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
 
@@ -542,11 +712,21 @@ def test_create_company_with_user_success_without_renewed_at(
     teardown_before_test,
     create_admin_company,
     create_admin_user,
-    superuser_token_headers,
     mock_slack_notification,
     db: Session,
     teardown,
+    request_as_admin,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
+
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -560,13 +740,13 @@ def test_create_company_with_user_success_without_renewed_at(
         "plan_id": PlanId.FREE,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
-        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),  # noqa
         "renewed_at": None,
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 200
@@ -599,11 +779,20 @@ def test_create_company_with_user_success_without_subscribed_at(
     teardown_before_test,
     create_admin_company,
     create_admin_user,
-    superuser_token_headers,
+    request_as_admin,
     mock_slack_notification,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            None,
+            None,
+        ),
+    )
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -618,12 +807,12 @@ def test_create_company_with_user_success_without_subscribed_at(
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
         "subscribed_at": None,
-        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),  # noqa
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 200
@@ -657,12 +846,21 @@ def test_count_companies(
     create_company,
     create_companies,
     create_superuser,
-    superuser_token_headers,
+    request_as_admin,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/count",
-        headers=superuser_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == status.HTTP_200_OK
     response = r.json()

@@ -1,6 +1,8 @@
 from enum import IntEnum, Enum
 from typing import List
 
+from app.core.config import settings
+
 
 class PlanId(IntEnum):
     FREE = 0
@@ -198,6 +200,17 @@ class RoleId(IntEnum):
         if self is self.ADMIN:
             return "[Admin]管理者"
         return ""
+
+    def to_okta_group_id(self) -> List[str]:
+        if self is self.ASSISTANT:
+            return settings.OKTA_GROUP_ID_ASSISTANT
+        if self is self.SUPERVISOR:
+            return settings.OKTA_GROUP_ID_SUPERVISOR
+        if self is self.MANAGER:
+            return settings.OKTA_GROUP_ID_MANAGER
+        if self is self.ADMIN:
+            return settings.OKTA_GROUP_ID_ADMIN
+        return []
 
     @classmethod
     def get_user_editer_or_more(cls) -> str:

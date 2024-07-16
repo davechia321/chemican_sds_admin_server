@@ -1,4 +1,5 @@
 import datetime
+from types import SimpleNamespace
 
 import pytest
 from app import crud
@@ -18,12 +19,32 @@ def test_get_assistant_log_cross_checks_with_sds_status_assistant_done(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id_list=40000",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -65,12 +86,32 @@ def test_get_assistant_log_cross_checks_empty_with_sds_completed(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id_list=60000",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -89,12 +130,32 @@ def test_get_assistant_log_cross_checks_empty_with_sds_processed(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id_list=50000",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -113,12 +174,32 @@ def test_get_assistant_log_cross_checks_empty_with_sds_processing(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id_list=10000",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -137,12 +218,32 @@ def test_get_assistant_log_cross_checks_empty_with_sds_assistant_checking(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id_list=30000",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -161,12 +262,32 @@ def test_get_assistant_log_cross_checks_empty_with_sds_analyzed(
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id_list=20000",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     response = r.json()
 
@@ -186,12 +307,32 @@ def test_get_assistant_log_cross_checks_with_sds_fail_with_other_assistant(
     create_supervisor_user,
     create_supervisor_user2,
     create_assistant_log_cross_check,
-    supervisor_user2_token_headers,
+    request_as_supervisor2,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user2.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_supervisor_user.uuid}?page=0&limit=50&status_id=20000",  # noqa
-        headers=supervisor_user2_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 403
@@ -208,12 +349,32 @@ def test_get_assistant_log_cross_checks_with_sds_fail_with_normal_user(
     create_supervisor_user,
     create_supervisor_user2,
     create_assistant_log_cross_check,
-    normal_user_token_headers,
+    request_as_customer_company_user,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_user.uuid}?page=0&limit=50&status_id=20000",  # noqa
-        headers=normal_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 403
@@ -230,12 +391,32 @@ def test_get_assistant_log_cross_checks_with_sds_fail_with_assistant_user(
     create_assistant_user,
     create_supervisor_user,
     create_assistant_log_cross_check,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_user.uuid}?page=0&limit=50&status_id=20000",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
     assert r.status_code == 403
@@ -253,13 +434,33 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     create_assistant_log_cross_check,
     create_assistant_user,
     create_assistant_log,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/end",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == 200
 
@@ -395,13 +596,33 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_assistant_user(
     create_supervisor_user,
     create_assistant_user,
     create_assistant_log_cross_check,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_assistant_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/end",  # noqa
-        headers=assistant_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == 403
 
@@ -423,19 +644,38 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    normal_user_token_headers,
     create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
     create_assistant_log_cross_check,
-    assistant_user_token_headers,
+    request_as_customer_company_user,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [],
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/end",  # noqa
-        headers=normal_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == 403
 
@@ -452,13 +692,33 @@ def test_admin_update_cross_checking_log_to_assistant_done(
     create_assistant_user,
     create_assistant_log,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/to_assistant_done",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == 200
 
@@ -503,10 +763,30 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     create_assistant_user,
     create_assistant_log,
     create_assistant_log_cross_check,
-    supervisor_user_token_headers,
+    request_as_supervisor,
     db,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=create_supervisor_user.email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],],
+            None,
+            None,
+        ),
+    )
     data = {
         "user_id": create_supervisor_user.uuid,
         "sds_id": create_sds_assort.uuid,
@@ -515,7 +795,7 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/to_assistant_checking",  # noqa
-        headers=supervisor_user_token_headers,
+        headers=dict(Authorization="Bearer thisismocktoken"),
         json=data,
     )
     assert r.status_code == 200

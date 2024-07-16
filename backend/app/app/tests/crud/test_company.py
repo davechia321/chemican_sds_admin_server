@@ -29,7 +29,11 @@ def test_create_company(
 
 
 def test_update_company(
-    db: Session, teardown_before_test, create_company, create_superuser, teardown
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_superuser,
+    teardown,
 ) -> None:
     prev_company = Company(
         uuid=create_company.uuid,

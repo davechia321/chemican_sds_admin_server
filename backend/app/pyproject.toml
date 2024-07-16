@@ -38,6 +38,8 @@ pypdf2 = "^3.0.1"
 google-cloud-tasks = "^2.14.1"
 protobuf = "^4.24.1"
 google-cloud-pubsub = "^2.21.1"
+okta = "^2.9.7"
+okta-jwt-verifier = "^0.2.5"
 
 [tool.poetry.dev-dependencies]
 python = "^3.9.7"

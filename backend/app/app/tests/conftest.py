@@ -9,13 +9,11 @@ import requests
 from app import crud, schemas
 from app.constant.constant import (
     LIMITED_LOGIN_WEEKS,
-    ACCESS_TOKEN_EXPIRE_MINUTES,
 )
 from app.constant.enum import (LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -126,7 +124,6 @@ from app.tests.constant.seed import (assistant_user2_department,
                                      supervisor_user_position,
                                      supervisor_user_uuid)
 from app.tests.utils.user import authentication_token_from_email
-from app.tests.utils.utils import get_superuser_token_headers
 from botocore import stub
 from fastapi.testclient import TestClient
 from jose import jwt
@@ -195,101 +192,171 @@ def client(worker_id) -> Generator:
 
 
 @pytest.fixture(scope="function")
-def superuser_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, str]:
-    return get_superuser_token_headers(client)
+def request_as_customer_company_user(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=customer_company_user_email,
+            ),
+            None,
+            None,
+        ),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [],
+            None,
+            None,
+        ),
+    )
+    yield
 
 
 @pytest.fixture(scope="function")
-def botuser_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email="f-oda+bot@good-mgr.com", db=db
+def request_as_assistant(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=assistant_user_email,
+            ),
+            None,
+            None,
+        ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
+            None,
+            None,
+        ),
+    )
+    yield
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    user = crud.user.get_by_email(db=db, email=customer_company_user_email)
-
-    access_token = generate_jwt_token(
-        uuid=user.uuid,
-        delta=datetime.timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+def request_as_supervisor(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=supervisor_user_email,
+            ),
+            None,
+            None,
+        ),
     )
-
-    return {
-        "Authorization": f"Bearer {access_token}",
-        "token_type": "bearer",
-    }
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
+            None,
+            None,
+        ),
+    )
+    yield
 
 
 @pytest.fixture(scope="function")
-def assistant_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=assistant_user_email, db=db
+def request_as_supervisor2(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=supervisor_user2_email,
+            ),
+            None,
+            None,
+        ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
+            None,
+            None,
+        ),
+    )
+    yield
 
 
 @pytest.fixture(scope="function")
-def manager_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=manager_user_email, db=db
+def request_as_manager(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=manager_user_email,
+            ),
+            None,
+            None,
+        ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1nu6trlu0qpN8k1d8"],
+            None,
+            None,
+        ),
+    )
+    yield
 
 
 @pytest.fixture(scope="function")
-def supervisor_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=supervisor_user_email, db=db
+def request_as_bot(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub="f-oda+bot@good-mgr.com",
+            ),
+            None,
+            None,
+        ),
     )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1pbbld6ojkUKOA1d8"],
+            None,
+            None,
+        ),
+    )
+    yield
 
 
 @pytest.fixture(scope="function")
-def supervisor_user2_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=supervisor_user2_email, db=db
+def request_as_admin(worker_id, mocker) -> Dict[str, str]:
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(
+            None,
+            dict(
+                sub=settings.FIRST_SUPERUSER,
+            ),
+            None,
+            None,
+        ),
     )
-
-
-@pytest.fixture(scope="function")
-def assistant_user2_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=assistant_user2_email, db=db
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            ["00g1pbbld6ojkUKOA1d8"],
+            None,
+            None,
+        ),
     )
-
-
-@pytest.fixture(scope="function")
-def other_company_user_token_headers(
-    client: TestClient, db: Session, mocker
-) -> Dict[str, str]:
-    user = crud.user.get_by_email(db, email=other_customer_company_user_email)
-
-    access_token = generate_jwt_token(
-        uuid=user.uuid,
-        delta=datetime.timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
-
-    return {
-        "Authorization": f"Bearer {access_token}",
-        "token_type": "bearer",
-    }
-
-
-@pytest.fixture(scope="function")
-def language_detect_api_token_headers(
-    client: TestClient, db: Session, mocker
-) -> Dict[str, str]:
-    access_payload = {
-        "token_type": "access_token",
-        "project": os.environ["PROJECT_NAME"],
-    }
-    access_token = jwt.encode(
-        access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
-    )
-
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-    }
-    return headers
+    yield
 
 
 @pytest.fixture(scope="function")

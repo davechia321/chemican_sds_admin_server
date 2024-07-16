@@ -6,7 +6,6 @@ from app import crud
 from app.api import deps
 from app.constant.enum import SourceTypeId, StatusId
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.dynamic_list import DynamicListUpdate
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,

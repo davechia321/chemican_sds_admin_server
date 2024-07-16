@@ -57,3 +57,13 @@ export OKTA_LOGIN_URL=$(gcloud secrets versions access latest --secret="OKTA_LOG
 export SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT=$(gcloud secrets versions access latest --secret="SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT")
 export PDF_ANALYSIS_PUB_SUB_PROJECT_ID=$(gcloud secrets versions access latest --secret="STG_PUB_SUB_PROJECT_ID")
 export PDF_ANALYSIS_PUB_SUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="STG_PUB_SUB_TOPIC_ID")
+
+# 2024-06-24追加
+export OKTA_CLIENT_ID=$(gcloud secrets versions access latest --secret="DEV_OKTA_CLIENT_ID")
+export OKTA_ISSUER=$(gcloud secrets versions access latest --secret="DEV_OKTA_ISSUER")
+export OKTA_AUDIENCE=$(gcloud secrets versions access latest --secret="DEV_OKTA_AUDIENCE")
+export OKTA_API_KEY=$(gcloud secrets versions access latest --secret="DEV_OKTA_API_KEY")
+export OKTA_GROUP_ID_ADMIN=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_ADMIN")
+export OKTA_GROUP_ID_ASSISTANT=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_ASSISTANT")
+export OKTA_GROUP_ID_SUPERVISOR=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_SUPERVISOR")
+export OKTA_GROUP_ID_MANAGER=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_MANAGER")
