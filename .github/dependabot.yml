@@ -10,3 +10,6 @@ updates:
     target-branch: "master"
     commit-message:
       prefix: "dependencies:"
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
