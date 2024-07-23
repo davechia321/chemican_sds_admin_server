@@ -76,7 +76,7 @@ def create_dynamic_list_result(
                 crud.dynamic_list_result.create(db, obj_in=new_obj)
 
         last_count = crud.sds.count_sdses(db, company_id=company_id, status_id_list=[
-                                          StatusId.SECOND_CHECK_DONE, StatusId.PROCESSED, StatusId.COMPLETED])
+                                          StatusId.SECOND_CHECK_DONE])
         dynamic_list_db_obj = crud.dynamic_list.get_by_id(
             db=db, id=dynamic_list_id)
 
