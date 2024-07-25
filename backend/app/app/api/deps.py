@@ -92,6 +92,26 @@ async def get_current_user(
     return user
 
 
+async def get_okta_user(
+    okta_token: Optional[str] = Depends(get_okta_token),
+):
+    try:
+        _, claims, _, _ = await verify_okta_token(okta_token)
+    except jwt.ExpiredSignatureError as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="ログインの有効期限が切れました。再度ログインをしてください",
+        )
+    except (jwt.JWTError, ValidationError) as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="無効なトークンです。再度ログインをしてください",
+        )
+    return claims
+
+
 def get_current_active_user(
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
