@@ -1594,6 +1594,33 @@ def test_get_sdses_by_role_id(
             return_value=(
                 [
                     *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_MANAGER],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                ],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.MANAGER:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_MANAGER],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                ],
+                None,
+                None,
+            ),
+        )
+    elif role_id >= RoleId.SUPERVISOR:
+        mocker.patch(
+            "okta.client.Client.list_user_groups",
+            return_value=(
+                [
+                    *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],
                     *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
                 ],
                 None,

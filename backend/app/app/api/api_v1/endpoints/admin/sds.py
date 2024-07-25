@@ -54,7 +54,7 @@ class GetSds(schemas.base.BaseSchema):
 
 
 @router.get("", response_model=GetSdses)
-def get_sdses(
+async def get_sdses(
     *,
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
@@ -80,6 +80,7 @@ def get_sdses(
     has_user_reanalysis_comment: bool = Query(default=False),
     has_sds_type: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
+    okta_user=Depends(deps.get_okta_user),
 ) -> Any:
     try:
         if limit is None:
@@ -88,7 +89,15 @@ def get_sdses(
             page = 0
         if status_id_list is None:
             status_id_list = StatusId.to_list()
-        if current_user.role_id == RoleId.ASSISTANT:
+        is_supervisor_and_more = await deps.is_group_user(
+            group_id_list=[
+                *settings.OKTA_GROUP_ID_SUPERVISOR,
+                *settings.OKTA_GROUP_ID_MANAGER,
+                *settings.OKTA_GROUP_ID_ADMIN,
+            ],
+            user_id=okta_user.get("uid", "")
+        )
+        if is_supervisor_and_more is False:
             limit = 15
             page = 0
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
@@ -322,6 +331,7 @@ async def update_sds(
     sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[]),  # noqa E501
     products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
     supervisor: User = Depends(deps.is_assistant_and_more),
+    okta_user=Depends(deps.get_okta_user),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -360,9 +370,12 @@ async def update_sds(
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
             return JSONResponse(status_code=400, content="Bad Request",)
-
+        is_admin = await deps.is_group_user(
+            group_id_list=[*settings.OKTA_GROUP_ID_ADMIN],
+            user_id=okta_user.get("uid", "")
+        )
         # Admin以外はステータス変更とファイル名変更をできなくする
-        if supervisor.role_id <= RoleId.SUPERVISOR:
+        if is_admin is False:
             status_id = prev_sds.status_id
             name = prev_sds.name
 

@@ -430,7 +430,10 @@ def test_update_assistant_logs_end_success_with_supervisor(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],
+            ],
             None,
             None,
         ),
@@ -499,7 +502,11 @@ def test_update_assistant_logs_end_success_with_manager(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_MANAGER],
+            ],
             None,
             None,
         ),
@@ -568,7 +575,12 @@ def test_update_assistant_logs_end_success_with_admin(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],],
+            [
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ASSISTANT],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_SUPERVISOR],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_MANAGER],
+                *[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+            ],
             None,
             None,
         ),
