@@ -14,8 +14,10 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.schemas.company_plan_schedule import (CompanyPlanSchedule,
-                                               CompanyPlanScheduleCreate)
+from app.schemas.company_plan_schedule import (
+    CompanyPlanSchedule,
+    CompanyPlanScheduleCreate,
+)
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
@@ -352,11 +354,12 @@ def update_company(
                 content={"detail": "企業が存在しません"},
                 status_code=400,
             )
-        if len(prev_company.company_plan_schedules) > 0:
-            return JSONResponse(
-                content={"detail": "すでにプラン変更がスケジュールされています"},
-                status_code=400,
-            )
+        for prev_schedule in prev_company.company_plan_schedules:
+            if prev_schedule.deleted_at is None:
+                return JSONResponse(
+                    content={"detail": "すでにプラン変更がスケジュールされています"},
+                    status_code=400,
+                )
         prev_plan_id = prev_company.plan_id
 
         obj_in = CompanyUpdate(
@@ -481,7 +484,9 @@ def execute_scheduled_plan_changes(
         )
 
         if authorization.credentials != access_token:
-            return JSONResponse(content={"detail": "トークン不一致です"}, status_code=401)
+            return JSONResponse(
+                content={"detail": "トークン不一致です"}, status_code=401
+            )
 
         # 対象のスケジュール一覧を取得
         # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
