@@ -507,11 +507,15 @@ def execute_scheduled_plan_changes(
         # プラン変更
         # TODO: 1企業ごとの非同期実行が望ましい
         for company in companies:
-            if len(company.company_plan_schedules) != 1:
+            schedule: CompanyPlanSchedule = None
+            for v in company.company_plan_schedules:
+                if v.deleted_at is None:
+                    schedule = v
+                    break
+            if schedule is None:
                 raise Exception(
-                    f"{company.uuid}に想定外のスケジュール数:{len(company.company_plan_schedules)}が設定されている"
+                    f"スケジュール対象ではない企業ID:{company.uuid}が呼ばれました"
                 )
-            schedule: CompanyPlanSchedule = company.company_plan_schedules[0]
             from_uuids = (
                 schedule.convert_company_uuids.split(",")
                 if schedule.convert_company_uuids is not None
