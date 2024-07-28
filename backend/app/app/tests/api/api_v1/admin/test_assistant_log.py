@@ -53,7 +53,7 @@ def test_get_assistant_logs(
     crud.company.create(db, obj_in=company_in)  # noqa: F841
     admin_email = random_email()
     admin_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=admin_uuid,
         first_name="",
         last_name="",
@@ -61,12 +61,12 @@ def test_get_assistant_logs(
         email=admin_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone="03-1111-1111",
         position="-",
         is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
 
     crud.sds.update_sds_status_id(
         db=db,

@@ -85,22 +85,6 @@ def test_not_authenticate_user(
     assert user is None
 
 
-def test_check_if_user_is_superuser(
-    db: Session, teardown_before_test, create_superuser, teardown,
-) -> None:
-    user = crud.user.get_by_email(db, email=create_superuser["user"].email)
-    if user is None:
-        pytest.fail(f"Fail When get_by_email (got: {user})")
-
-    assert user.role_id == RoleId.ADMIN
-
-
-def test_check_if_user_is_superuser_normal_user(
-    db: Session, teardown_before_test, create_company, create_user, teardown
-) -> None:
-    assert create_user.role_id < RoleId.ADMIN
-
-
 def test_get_user(
     db: Session, teardown_before_test, create_company, create_user, teardown
 ) -> None:
