@@ -7,7 +7,7 @@ from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
 from app.models.assistant_log import AssistantLog
 from app.models.sds import Sds
-from app.models.user import User
+from app.models.admin_user import AdminUser
 from app.schemas.assistant_log import (
     AssistantLogBase,
     AssistantLogCreate,
@@ -23,11 +23,11 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
             .options(
                 subqueryload(AssistantLog.user).load_only(
-                    User.uuid,
-                    User.email,
-                    User.last_name,
-                    User.first_name,
-                    User.middle_name,
+                    AdminUser.uuid,
+                    AdminUser.email,
+                    AdminUser.last_name,
+                    AdminUser.first_name,
+                    AdminUser.middle_name,
                 )
             )
             .first()
@@ -48,7 +48,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             db.query(AssistantLog)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds, Sds.uuid == AssistantLog.sds_id)
-            .join(User, User.uuid == AssistantLog.user_id)
+            .join(AdminUser, AdminUser.uuid == AssistantLog.user_id)
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
