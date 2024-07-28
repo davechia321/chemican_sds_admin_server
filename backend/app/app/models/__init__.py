@@ -46,5 +46,6 @@ from .sds_section_updated_by_ai import SdsSectionUpdatedByAi  # noqa
 from .sds_tag import SdsTag  # noqa
 from .sds_type import SdsType  # noqa
 from .user import User  # noqa
+from .admin_user import AdminUser  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa

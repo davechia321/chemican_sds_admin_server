@@ -17,12 +17,12 @@ class AssistantLogReconfirmation(BaseModel):
         primary_key=True,
         index=True,
     )
-    user_id = Column(String, ForeignKey("user.uuid"))
+    user_id = Column(String, ForeignKey("admin_user.uuid"))
     sds_id = Column(String, ForeignKey("sds.uuid"))
     comment = Column(String, default="", nullable=False)
     deleted_at = Column(DateTime, default=None, nullable=True)
     user = relationship(
-        "User", back_populates="assistant_log_reconfirmation", uselist=False
+        "AdminUser", back_populates="assistant_log_reconfirmation", uselist=False
     )
     sds = relationship(
         "Sds", back_populates="assistant_log_reconfirmation", uselist=False

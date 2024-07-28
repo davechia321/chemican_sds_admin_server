@@ -17,13 +17,13 @@ class AssistantLogCrossCheck(BaseModel):
         primary_key=True,
         index=True,
     )
-    user_id = Column(String, ForeignKey("user.uuid"))
+    user_id = Column(String, ForeignKey("admin_user.uuid"))
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds = relationship(
         "Sds", back_populates="assistant_log_cross_checks", uselist=False
     )
     user = relationship(
-        "User", back_populates="assistant_log_cross_checks", uselist=False
+        "AdminUser", back_populates="assistant_log_cross_checks", uselist=False
     )
     assistant_log_cross_check_comment = relationship(
         "AssistantLogCrossCheckComment", back_populates="assistant_log_cross_checks", uselist=False

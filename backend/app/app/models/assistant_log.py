@@ -17,10 +17,10 @@ class AssistantLog(BaseModel):
         primary_key=True,
         index=True,
     )
-    user_id = Column(String, ForeignKey("user.uuid"))
+    user_id = Column(String, ForeignKey("admin_user.uuid"))
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds = relationship("Sds", back_populates="assistant_logs", uselist=False)
-    user = relationship("User", back_populates="assistant_logs", uselist=False)
+    user = relationship("AdminUser", back_populates="assistant_logs", uselist=False)
     started_at = Column(DateTime, default=None, nullable=True)
     ended_at = Column(DateTime, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
