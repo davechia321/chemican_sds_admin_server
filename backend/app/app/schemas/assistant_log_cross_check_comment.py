@@ -1,7 +1,7 @@
 from typing import Optional
 
 from app.schemas.base import BaseSchema
-from app.schemas.user import UserResponse
+from app.schemas.admin_user import AdminUserResponse
 
 
 # Shared properties
@@ -20,7 +20,7 @@ class AssistantLogCrossCheckCommentResponse(AssistantLogCrossCheckCommentBase):
     sds_id: str
     assistant_log_cross_check_id: int
     comment: str
-    user: UserResponse
+    user: AdminUserResponse
 
 
 # Properties to receive via API on creation

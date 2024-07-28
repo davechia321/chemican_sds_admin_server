@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from app.schemas.user import UserResponse
+from app.schemas.admin_user import AdminUserResponse
 from app.schemas.base import BaseSchema
 
 
@@ -17,7 +17,7 @@ class AssistantLogAssortBase(BaseSchema):
 class AssistantLogAssortResponse(AssistantLogAssortBase):
     created_at: datetime
     updated_at: datetime
-    user: UserResponse
+    user: AdminUserResponse
     pass
 
 
