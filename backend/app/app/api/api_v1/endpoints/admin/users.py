@@ -26,8 +26,217 @@ class AdminGetUsers(BaseModel):
     users: List[schemas.user.UserResponse]
 
 
+@router.get("/admin", response_model=AdminGetUsers)
+def get_admin_users(
+    *,
+    db: Session = Depends(deps.get_db),
+    limit: Optional[int] = Query(default=50, ge=1),
+    page: Optional[int] = Query(default=0, ge=0),
+    keyword: Optional[str] = Query(default=""),
+    companyId: Optional[str] = Query(default=""),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Args:
+        company_id(str): company_idで絞り込みたいときはクエリに追加
+        limit(int): ページネーション1ページあたりの数
+        page(int): ページネーションのページ
+    Returns:
+        None
+    """
+    skip = page * limit
+    try:
+        keyword_escaped = re.escape(keyword.lower())
+        users = crud.admin_user.get_users_by_email_name_company(db=db, keyword=keyword_escaped, company_id=companyId, limit=limit, skip=skip)
+        total = crud.admin_user.count(db=db, keyword=keyword_escaped, company_id=companyId)
+
+        res = jsonable_encoder({
+            "total": total,
+            "users": users,
+        })
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
+@router.post("/admin", response_model=schemas.user.UserResponse)
+def create_admin_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    first_name: str = Body(""),
+    last_name: str = Body(""),
+    middle_name: str = Body(""),
+    email: EmailStr = Body(""),
+    phone: str = Body(""),
+    departments: List[str] = Body([]),
+    position: str = Body(""),
+    company_id: str = Body(""),
+    role_id: int = Body(RoleId.USER_VIEWER),
+    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        first_name(str): 招待したユーザーの氏名
+        last_name(str): 招待したユーザーの氏名
+        middle_name(str): 招待したユーザーの氏名
+        email(str): 招待したユーザーのemail
+        password(str): 招待したユーザーのpassword
+    Returns:
+        None
+    """
+    try:
+        user = crud.admin_user.get_by_email(db, email=email)
+        if user is not None:
+            return JSONResponse(
+                status_code=400,
+                content="The user with this username already exists in the system.",
+            )
+        user_id = str(uuid.uuid4())
+        user_in = schemas.admin_user.AdminUserCreate(
+            uuid=user_id,
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
+            email=email,
+            company_id=company_id,
+            password=password,
+            is_active=True,
+            role_id=role_id,
+            position=position,
+            phone=phone,
+        )
+        user = crud.admin_user.create(db, obj_in=user_in)
+
+        db.refresh(user)
+        db.commit()
+
+        return JSONResponse(content=jsonable_encoder(user))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
+@router.put(
+    "/{user_id}/admin",
+    response_model=schemas.admin_user.AdminUserResponse,
+)
+def update_admin_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    user_id: str = "",
+    first_name: str = Body(...),
+    last_name: str = Body(...),
+    middle_name: str = Body(...),
+    email: EmailStr = Body(...),
+    departments: List[str] = Body([]),
+    position: str = Body(...),
+    phone: str = Body(...),
+    company_id: str = Body(...),
+    role_id: int = Body(...),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        first_name(str): 招待したユーザーの氏名
+        last_name(str): 招待したユーザーの氏名
+        middle_name(str): 招待したユーザーの氏名
+        email(str): 招待したユーザーのemail
+        password(str): 招待したユーザーのpassword
+    Returns:
+        None
+    """
+    try:
+        user = crud.admin_user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(
+                status_code=400,
+                content="The user with this username already exists in the system.",
+            )
+        user_in = schemas.admin_user.AdminUserUpdate(
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
+            email=email,
+            position=position,
+            phone=phone,
+            company_id=company_id,
+            role_id=role_id,
+            is_active=user.is_active,
+            deleted_at=user.deleted_at,
+        )
+        user = crud.admin_user.update(db, db_obj=user, obj_in=user_in)
+
+        db.refresh(user)
+        db.commit()
+
+        return JSONResponse(content=jsonable_encoder(user))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
+@router.delete(
+    "/{user_id}/admin",
+    response_model=schemas.admin_user.AdminUserResponse,
+)
+def delete_admin_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    user_id: str = "",
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Args:
+        user_id(str): 削除するユーザーのuuid
+    Returns:
+        None
+    """
+    try:
+        user = crud.admin_user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(
+                status_code=400,
+                content="The user with this username already exists in the system.",
+            )
+
+        crud.department_user.delete_all_by_user_id(db, user_id=user_id)
+        crud.admin_user.delete(db, email=user.email)
+
+        db.refresh(user)
+        db.commit()
+
+        return JSONResponse(content=jsonable_encoder(user))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
 @router.get("", response_model=AdminGetUsers)
-def admin_get_users(
+def get_client_users(
     *,
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(default=50, ge=1),
@@ -66,7 +275,7 @@ def admin_get_users(
 
 
 @router.post("", response_model=schemas.user.UserResponse)
-def admin_create_user(
+def create_client_user(
     *,
     db: Session = Depends(deps.get_db),
     first_name: str = Body(""),
