@@ -196,7 +196,7 @@ def update_user_me(
         )
 
 
-@router.get("/me", response_model=schemas.user.UserResponse)
+@router.get("/me", response_model=schemas.admin_user.AdminUserResponse)
 def read_user_me(
     db: Session = Depends(deps.get_db),
     current_user: models.User = Depends(deps.get_current_active_user),
