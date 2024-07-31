@@ -98,8 +98,6 @@ class StatusId(IntEnum):
     FIRST_CHECK_DONE = 40000
     SECOND_CHECK_PROCESSING = 50000
     SECOND_CHECK_DONE = 60000
-    PROCESSED = 70000
-    COMPLETED = 80000
     ERROR = 90000
     ERROR_RECONFIRMATION = 91000
 
@@ -114,8 +112,6 @@ class StatusId(IntEnum):
             cls.FIRST_CHECK_DONE,
             cls.SECOND_CHECK_PROCESSING,
             cls.SECOND_CHECK_DONE,
-            cls.PROCESSED,
-            cls.COMPLETED,
             cls.ERROR,
             cls.ERROR_RECONFIRMATION,
         ]
@@ -137,10 +133,6 @@ class StatusId(IntEnum):
             return "分析中"
         if self is self.SECOND_CHECK_DONE:
             return "分析完了"
-        if self is self.PROCESSED:
-            return "編集中"
-        if self is self.COMPLETED:
-            return "完了"
         if self is self.ERROR:
             return "分析不可"
         if self is self.ERROR_RECONFIRMATION:
@@ -164,10 +156,6 @@ class StatusId(IntEnum):
             return "2次入力中"
         if self is self.SECOND_CHECK_DONE:
             return "2次入力完了"
-        if self is self.PROCESSED:
-            return "ユーザー編集中"
-        if self is self.COMPLETED:
-            return "完了"
         if self is self.ERROR:
             return "分析不可"
         if self is self.ERROR_RECONFIRMATION:

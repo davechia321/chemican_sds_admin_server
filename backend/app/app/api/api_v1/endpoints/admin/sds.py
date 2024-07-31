@@ -368,7 +368,7 @@ async def update_sds(
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
         # ユーザーが編集中または完了にした場合は編集できなくする
-        if prev_sds.status_id >= StatusId.PROCESSED:
+        if prev_sds.status_id >= StatusId.ERROR:
             return JSONResponse(status_code=400, content="Bad Request",)
         is_admin = await deps.is_group_user(
             group_id_list=[*settings.OKTA_GROUP_ID_ADMIN],

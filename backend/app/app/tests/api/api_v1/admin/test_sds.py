@@ -641,8 +641,6 @@ def test_update_sds(
       pytest.param(StatusId.FIRST_CHECK_DONE, status.HTTP_200_OK, id="success"),
       pytest.param(StatusId.SECOND_CHECK_PROCESSING, status.HTTP_200_OK, id="success"),
       pytest.param(StatusId.SECOND_CHECK_DONE, status.HTTP_200_OK, id="success"),
-      pytest.param(StatusId.COMPLETED, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(StatusId.PROCESSED, status.HTTP_400_BAD_REQUEST, id="fail"),
     ],
 )
 def test_update_sds_by_status_id(
@@ -1672,7 +1670,7 @@ def test_update_sds_status_id_by_role_id(
     )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
-        json={"status_id": int(StatusId.COMPLETED), },
+        json={"status_id": int(StatusId.SECOND_CHECK_DONE), },
         headers=dict(Authorization="Bearer thisismocktoken"),
     )
 
@@ -1683,7 +1681,7 @@ def test_update_sds_status_id_by_role_id(
     assert r.status_code == expected_status
 
     if expected_status == status.HTTP_200_OK:
-        assert sds.status_id == StatusId.COMPLETED
+        assert sds.status_id == StatusId.SECOND_CHECK_DONE
     else:
         assert sds.status_id == StatusId.ASSORT
 
@@ -1935,8 +1933,6 @@ def test_update_sds_by_ai_by_role(
       pytest.param(StatusId.FIRST_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
       pytest.param(StatusId.SECOND_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
       pytest.param(StatusId.SECOND_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(StatusId.COMPLETED, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(StatusId.PROCESSED, status.HTTP_400_BAD_REQUEST, id="fail"),
     ],
 )
 def test_update_sds_by_ai_by_status(

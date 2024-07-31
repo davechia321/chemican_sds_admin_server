@@ -107,7 +107,7 @@ def update_cross_checking_log_end(
                 status_code=400,
                 content="Bad Request",
             )
-        if prev_sds.status_id >= StatusId.PROCESSED:
+        if prev_sds.status_id >= StatusId.ERROR:
             return JSONResponse(
                 status_code=400,
                 content="Bad Request",
@@ -179,7 +179,7 @@ def update_cross_checking_log_to_assistant_done(
                 status_code=400,
                 content="Bad Request",
             )
-        if prev_sds.status_id >= StatusId.PROCESSED:
+        if prev_sds.status_id >= StatusId.ERROR:
             return JSONResponse(
                 status_code=400,
                 content="Bad Request",
@@ -240,7 +240,7 @@ def update_cross_checking_log_to_assistant_checking(
                 status_code=400,
                 content="Bad Request",
             )
-        if prev_sds.status_id >= StatusId.PROCESSED:
+        if prev_sds.status_id >= StatusId.ERROR:
             return JSONResponse(
                 status_code=400,
                 content="Bad Request",

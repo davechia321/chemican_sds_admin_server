@@ -544,7 +544,7 @@ def test_delete_company(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_completed,
+    create_sds_second_check_done,
     db: Session,
     teardown,
     okta_group_id,
