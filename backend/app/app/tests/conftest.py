@@ -53,6 +53,7 @@ from app.models.sds_section_updated_by_ai import SdsSectionUpdatedByAi
 from app.models.sds_tag import SdsTag
 from app.models.tag import Tag
 from app.models.user import User
+from app.models.admin_user import AdminUser
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.models.whitelist_ip import WhitelistIp
 from app.tests.constant.seed import (assistant_user2_department,
@@ -374,7 +375,7 @@ def create_superuser(db: Session, worker_id):
     )
     company = crud.company.create(db=db, obj_in=company_in)  # noqa: F841
 
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=super_user_uuid,
         first_name="",
         last_name="",
@@ -382,12 +383,12 @@ def create_superuser(db: Session, worker_id):
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone=super_user_phone,
         position=super_user_position,
         is_active=True,
     )
-    user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db=db, obj_in=user_in)  # noqa: F841
 
     res = {
         "user": copy.deepcopy(user),
@@ -420,7 +421,7 @@ def create_expired_unactivated_user(db: Session, worker_id):
         email=settings.FIRST_SUPERUSER,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone=super_user_phone,
         position=super_user_position,
         is_active=False,
@@ -464,7 +465,7 @@ def create_halfways_unactivated_user(db: Session, worker_id):
         email=settings.FIRST_SUPERUSER,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone=super_user_phone,
         position=super_user_position,
         is_active=False,
@@ -508,7 +509,7 @@ def create_recent_unactivated_user(db: Session, worker_id):
         email=settings.FIRST_SUPERUSER,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone=super_user_phone,
         position=super_user_position,
         is_active=False,
@@ -541,7 +542,7 @@ def create_admin_company(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_admin_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=super_user_uuid,
         first_name="アドミン太郎",
         last_name="アドミン太郎",
@@ -549,12 +550,12 @@ def create_admin_user(db: Session, worker_id):
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone=super_user_phone,
         position=super_user_position,
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -562,7 +563,7 @@ def create_admin_user(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_bot_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=bot_user_uuid,
         first_name="ボット",
         last_name="ボット",
@@ -570,12 +571,12 @@ def create_bot_user(db: Session, worker_id):
         email="f-oda+bot@good-mgr.com",
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ADMIN,
+        role_id=RoleId.USER_ADMIN,
         phone="",
         position="",
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -583,7 +584,7 @@ def create_bot_user(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_deactivated_manager_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
         last_name=manager_user_name,
@@ -593,10 +594,10 @@ def create_deactivated_manager_user(db: Session, worker_id):
         position=manager_user_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.MANAGER,
+        role_id=RoleId.USER_VIEWER,
         is_active=False,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -604,7 +605,7 @@ def create_deactivated_manager_user(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_manager_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=manager_user_uuid,
         first_name=manager_user_name,
         last_name=manager_user_name,
@@ -614,10 +615,10 @@ def create_manager_user(db: Session, worker_id):
         position=manager_user_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.MANAGER,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -635,10 +636,10 @@ def create_deactivated_supervisor_user(db: Session, worker_id):
         position=supervisor_user_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.SUPERVISOR,
+        role_id=RoleId.USER_VIEWER,
         is_active=False,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -646,7 +647,7 @@ def create_deactivated_supervisor_user(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_supervisor_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=supervisor_user_uuid,
         first_name=supervisor_user_name,
         last_name=supervisor_user_name,
@@ -656,10 +657,10 @@ def create_supervisor_user(db: Session, worker_id):
         position=supervisor_user_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.SUPERVISOR,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -677,10 +678,10 @@ def create_supervisor_user2(db: Session, worker_id):
         position=supervisor_user2_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.SUPERVISOR,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -688,7 +689,7 @@ def create_supervisor_user2(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_deactivated_assistant_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
         last_name=assistant_user_name,
@@ -698,10 +699,10 @@ def create_deactivated_assistant_user(db: Session, worker_id):
         position=assistant_user_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ASSISTANT,
+        role_id=RoleId.USER_VIEWER,
         is_active=False,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -709,7 +710,7 @@ def create_deactivated_assistant_user(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_assistant_user(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=assistant_user_uuid,
         first_name=assistant_user_name,
         last_name=assistant_user_name,
@@ -719,10 +720,10 @@ def create_assistant_user(db: Session, worker_id):
         position=assistant_user_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ASSISTANT,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -730,7 +731,7 @@ def create_assistant_user(db: Session, worker_id):
 
 @pytest.fixture(scope="function")
 def create_assistant_user2(db: Session, worker_id):
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=assistant_user2_uuid,
         first_name=assistant_user2_name,
         last_name=assistant_user2_name,
@@ -740,10 +741,10 @@ def create_assistant_user2(db: Session, worker_id):
         position=assistant_user2_position,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=RoleId.ASSISTANT,
+        role_id=RoleId.USER_VIEWER,
         is_active=True,
     )
-    user = crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
     db.commit()
     return res
@@ -4584,6 +4585,8 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(Department).delete()
 
+    db.query(AdminUser).delete()
+
     db.query(User).delete()
 
     db.query(WhitelistIp).delete()
@@ -4683,6 +4686,8 @@ def teardown(db: Session, worker_id):
     db.query(DepartmentUser).delete()
 
     db.query(Department).delete()
+
+    db.query(AdminUser).delete()
 
     db.query(User).delete()
 

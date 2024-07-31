@@ -299,6 +299,7 @@ def test_get_assistant_logs_assorts_success_with_assistant_user(
             None,
         ),
     )
+    print(f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_first_check_done.uuid}")
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_first_check_done.uuid}",  # noqa
         headers={"Authorization": "Bearer thisismocktoken"},

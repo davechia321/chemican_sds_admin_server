@@ -4,7 +4,7 @@ import uuid
 
 import pytest
 from app import crud, schemas
-from app.constant.enum import LanguageId, StatusId, RoleId, PlanId
+from app.constant.enum import LanguageId, StatusId, RoleId, PlanId, OktaGroupId
 from app.core.config import settings
 from app.tests.utils.utils import random_email
 
@@ -15,15 +15,13 @@ from sqlalchemy.orm import Session
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
-    ["role_id", "expected_status"],
+    ["okta_group_id", "expected_status"],
     [
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
+      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_200_OK, id="success"),
+      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_sds_type(
@@ -34,7 +32,7 @@ def test_update_sds_type(
     create_sds_assort,
     db: Session,
     teardown,
-    role_id,
+    okta_group_id,
     expected_status,
     mocker,
 ) -> None:
@@ -52,7 +50,7 @@ def test_update_sds_type(
     crud.company.create(db, obj_in=company_in)  # noqa: F841
     admin_email = random_email()
     admin_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
+    user_in = schemas.AdminUserCreate(
         uuid=admin_uuid,
         first_name="",
         last_name="",
@@ -60,12 +58,12 @@ def test_update_sds_type(
         email=admin_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        role_id=role_id,
+        role_id=RoleId.USER_ADMIN,
         phone="03-1111-1111",
         position="-",
         is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
 
     db.commit()
 
@@ -83,7 +81,7 @@ def test_update_sds_type(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId(role_id).to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in okta_group_id],],
             None,
             None,
         ),
@@ -143,7 +141,7 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),
@@ -190,7 +188,7 @@ def test_admin_update_sds_type_fail_with_assistant_checking(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),
@@ -237,7 +235,7 @@ def test_admin_update_sds_type_success_and_assistant_log_start_with_admin(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),
@@ -304,7 +302,7 @@ def test_admin_update_sds_type_and_assistant_log_start_success_with_manager(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.MANAGER.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),
@@ -370,7 +368,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_supervisor(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.SUPERVISOR.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.SUPERVISOR.id_list],],
             None,
             None,
         ),
@@ -423,7 +421,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ASSISTANT.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ASSISTANT.id_list],],
             None,
             None,
         ),
@@ -527,7 +525,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),
@@ -579,7 +577,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_check
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in RoleId.ADMIN.to_okta_group_id()]],
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),

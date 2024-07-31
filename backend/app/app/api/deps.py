@@ -86,10 +86,30 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="無効なトークンです。再度ログインをしてください",
         )
-    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
+
+
+async def get_okta_user(
+    okta_token: Optional[str] = Depends(get_okta_token),
+):
+    try:
+        _, claims, _, _ = await verify_okta_token(okta_token)
+    except jwt.ExpiredSignatureError as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="ログインの有効期限が切れました。再度ログインをしてください",
+        )
+    except (jwt.JWTError, ValidationError) as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="無効なトークンです。再度ログインをしてください",
+        )
+    return claims
 
 
 def get_current_active_user(
@@ -118,7 +138,7 @@ async def is_assistant_and_more(
     if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
 
-    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
     return user
 
 
@@ -139,7 +159,7 @@ async def is_supervisor_and_more(
     if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
 
-    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
     return user
 
 
@@ -159,7 +179,7 @@ async def is_manager_and_more(
     if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
 
-    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
     return user
 
 
@@ -176,7 +196,7 @@ async def is_admin(
     if _is_group_user is False:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
 
-    user = crud.user.get_by_email(db, email=claims.get("sub", ""))
+    user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
     return user
 
 
@@ -200,7 +220,7 @@ def is_auth(
     current_user: models.User = Depends(get_current_user),
     user_id: str = "",
 ) -> models.User:
-    user = crud.user.get_by_uuid(
+    user = crud.admin_user.get_by_uuid(
         db=db,
         uuid=user_id,
     )

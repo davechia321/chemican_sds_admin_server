@@ -17,7 +17,7 @@ class AssistantLogAssort(BaseModel):
         primary_key=True,
         index=True,
     )
-    user_id = Column(String, ForeignKey("user.uuid"))
-    user = relationship("User", back_populates="assistant_log_assort", uselist=False)
+    user_id = Column(String, ForeignKey("admin_user.uuid"))
+    user = relationship("AdminUser", back_populates="assistant_log_assort", uselist=False)
     sds_id = Column(String, ForeignKey("sds.uuid"))
     comment = Column(String, default="", nullable=False)

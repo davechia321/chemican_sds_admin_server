@@ -24,6 +24,7 @@ class Company(BaseModel):
     )
     subscription_id = Column("subscription_id", String, default="")
     users = relationship("User", back_populates="company")
+    admin_users = relationship("AdminUser", back_populates="company")
     sdses = relationship("Sds", back_populates="company")
     whitelist_ips = relationship("WhitelistIp", back_populates="company")
     company_plan_schedules = relationship(

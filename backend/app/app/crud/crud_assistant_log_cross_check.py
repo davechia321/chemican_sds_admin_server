@@ -8,7 +8,7 @@ from app.crud.base import CRUDBase
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.sds import Sds
-from app.models.user import User
+from app.models.admin_user import AdminUser
 from app.schemas.assistant_log_cross_check import (
     AssistantLogCrossCheckBase,
     AssistantLogCrossCheckCreate,
@@ -45,7 +45,7 @@ class CRUDAssistantLogCrossCheck(
             db.query(AssistantLogCrossCheck)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds, Sds.uuid == AssistantLogCrossCheck.sds_id)
-            .join(User, User.uuid == AssistantLogCrossCheck.user_id)
+            .join(AdminUser, AdminUser.uuid == AssistantLogCrossCheck.user_id)
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section14))
@@ -56,11 +56,11 @@ class CRUDAssistantLogCrossCheck(
         subquery = subquery.options(
             subqueryload(AssistantLogCrossCheck.sds, Sds.assistant_logs).options(
                 subqueryload(AssistantLog.user).load_only(
-                    User.uuid,
-                    User.email,
-                    User.last_name,
-                    User.first_name,
-                    User.middle_name,
+                    AdminUser.uuid,
+                    AdminUser.email,
+                    AdminUser.last_name,
+                    AdminUser.first_name,
+                    AdminUser.middle_name,
                 )
             )
         )

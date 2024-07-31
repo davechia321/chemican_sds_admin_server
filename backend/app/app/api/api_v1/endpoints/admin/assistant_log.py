@@ -4,6 +4,7 @@ from typing import Any, List
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId, StatusId
+from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.assistant_log import AssistantLogUpdate
@@ -32,7 +33,7 @@ class GetAssistantFilesCount(schemas.base.BaseSchema):
 
 
 @router.get("/{user_id}", response_model=GetAssistantFiles)
-def get_assistant_files(
+async def get_assistant_files(
     *,
     db: Session = Depends(deps.get_db),
     user_id: str = "",
@@ -41,10 +42,15 @@ def get_assistant_files(
     status_id_list: List[int] = Query(default=None),
     show_deleted_sds: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
+    okta_user=Depends(deps.get_okta_user),
 ) -> Any:
     try:
+        is_admin = await deps.is_group_user(
+            group_id_list=[*settings.OKTA_GROUP_ID_ADMIN],
+            user_id=okta_user.get("uid", "")
+        )
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
-        if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:  # noqa E501
+        if is_admin is False and current_user.uuid != user_id:  # noqa E501
             return JSONResponse(
                 status_code=403, content={"message": "Not Authenticated"},
             )
@@ -75,15 +81,20 @@ def get_assistant_files(
 
 
 @router.get("/{user_id}/count", response_model=GetAssistantFilesCount)
-def get_assistant_files_count(
+async def get_assistant_files_count(
     *,
     db: Session = Depends(deps.get_db),
     user_id: str = "",
     current_user: User = Depends(deps.is_assistant_and_more),
+    okta_user=Depends(deps.get_okta_user),
 ) -> Any:
     try:
+        is_admin = await deps.is_group_user(
+            group_id_list=[*settings.OKTA_GROUP_ID_ADMIN],
+            user_id=okta_user.get("uid", "")
+        )
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
-        if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:  # noqa E501
+        if is_admin is False and current_user.uuid != user_id:  # noqa E501
             return JSONResponse(
                 status_code=403, content={"message": "Not Authenticated"},
             )
@@ -102,11 +113,12 @@ def get_assistant_files_count(
 @router.put(
     "/{assistant_log_id}/end", response_model=UpdateAdminSdsAssistantLogEndResponse,  # noqa E501
 )
-def update_admin_sds_assistant_log_end(
+async def update_admin_sds_assistant_log_end(
     *,
     db: Session = Depends(deps.get_db),
     assistant_log_id: int = 0,
     current_user: User = Depends(deps.is_assistant_and_more),
+    okta_user=Depends(deps.get_okta_user),
 ) -> Any:
     try:
         prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)  # noqa E501
@@ -141,8 +153,17 @@ def update_admin_sds_assistant_log_end(
                 status_id=StatusId.FIRST_CHECK_DONE),  # type: ignore
         )
 
+        is_supervisor_and_more = await deps.is_group_user(
+            group_id_list=[
+                *settings.OKTA_GROUP_ID_SUPERVISOR,
+                *settings.OKTA_GROUP_ID_MANAGER,
+                *settings.OKTA_GROUP_ID_ADMIN,
+            ],
+            user_id=okta_user.get("uid", "")
+        )
+
         # 仕分け者レベル以上は、2次チェック完了とする
-        if current_user.role_id >= RoleId.SUPERVISOR:
+        if is_supervisor_and_more:
             crud.sds.update_sds_status_id(
                 db=db,
                 sds_id=prev_assistant_log.sds_id,

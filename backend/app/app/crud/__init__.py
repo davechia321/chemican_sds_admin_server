@@ -19,6 +19,7 @@ from .crud_std_tag import sdsTag
 from .crud_storage import storage
 from .crud_tag import tag
 from .crud_user import user
+from .crud_admin_user import admin_user
 from .crud_user_reanalysis_comment import user_reanalysis_comment
 from .crud_whitelist_ip import whitelist_ip
 

@@ -175,14 +175,21 @@ class StatusId(IntEnum):
         return ""
 
 
+class OktaGroupId(Enum):
+    ASSISTANT = settings.OKTA_GROUP_ID_ASSISTANT
+    SUPERVISOR = settings.OKTA_GROUP_ID_SUPERVISOR
+    MANAGER = settings.OKTA_GROUP_ID_MANAGER
+    ADMIN = settings.OKTA_GROUP_ID_ADMIN
+
+    @property
+    def id_list(self):
+        return self.value
+
+
 class RoleId(IntEnum):
     USER_VIEWER = 0
     USER_EDITOR = 90
     USER_ADMIN = 100
-    ASSISTANT = 6000000
-    SUPERVISOR = 7000000
-    MANAGER = 8000000
-    ADMIN = 9000000
 
     def to_name(self) -> str:
         if self is self.USER_VIEWER:
@@ -191,26 +198,7 @@ class RoleId(IntEnum):
             return "編集者"
         if self is self.USER_ADMIN:
             return "管理者"
-        if self is self.ASSISTANT:
-            return "[Admin]アルバイト"
-        if self is self.SUPERVISOR:
-            return "[Admin]監督者"
-        if self is self.MANAGER:
-            return "[Admin]仕分者"
-        if self is self.ADMIN:
-            return "[Admin]管理者"
         return ""
-
-    def to_okta_group_id(self) -> List[str]:
-        if self is self.ASSISTANT:
-            return settings.OKTA_GROUP_ID_ASSISTANT
-        if self is self.SUPERVISOR:
-            return settings.OKTA_GROUP_ID_SUPERVISOR
-        if self is self.MANAGER:
-            return settings.OKTA_GROUP_ID_MANAGER
-        if self is self.ADMIN:
-            return settings.OKTA_GROUP_ID_ADMIN
-        return []
 
     @classmethod
     def get_user_editer_or_more(cls) -> str:
