@@ -202,23 +202,21 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj: Company,
         obj_in: CompanyUpdate,
     ) -> Company:
-        company = self.get_with_schedule(db, uuid=db_obj.uuid)
+        company = self.get_by_uuid(db, uuid=db_obj.uuid)
 
         if company is None:
             raise Exception
 
-        db_schedule = []
+        db_schedule = company.company_plan_schedules
         if obj_in.company_plan_schedule is not None:
-            db_schedule = [
-                CompanyPlanSchedule(
-                    company_id=obj_in.company_plan_schedule.company_id,
-                    next_plan_id=obj_in.company_plan_schedule.next_plan_id,
-                    scheduled_at=obj_in.company_plan_schedule.scheduled_at,
-                    migrate_sds=obj_in.company_plan_schedule.migrate_sds,
-                    migrate_user=obj_in.company_plan_schedule.migrate_user,
-                    convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
-                )
-            ]
+            db_schedule.append(CompanyPlanSchedule(
+                company_id=obj_in.company_plan_schedule.company_id,
+                next_plan_id=obj_in.company_plan_schedule.next_plan_id,
+                scheduled_at=obj_in.company_plan_schedule.scheduled_at,
+                migrate_sds=obj_in.company_plan_schedule.migrate_sds,
+                migrate_user=obj_in.company_plan_schedule.migrate_user,
+                convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
+            ))
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name
