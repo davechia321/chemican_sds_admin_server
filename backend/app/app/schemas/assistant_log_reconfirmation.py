@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 
 from app.schemas.base import BaseSchema
-from app.schemas.user import UserResponse
+from app.schemas.admin_user import AdminUserResponse
 
 
 class AssistantLogReconfirmationBase(BaseSchema):
@@ -26,11 +26,10 @@ class UpdateAssistantLogReconfirmationResponse(BaseSchema):
     data: str
 
 
-
 class GetAssistantLogReconfirmationResponse(AssistantLogReconfirmationBase):
     created_at: datetime
     updated_at: datetime
-    user: UserResponse
+    user: AdminUserResponse
 
 
 class AssistantLogReconfirmationCreate(AssistantLogReconfirmationBase):
