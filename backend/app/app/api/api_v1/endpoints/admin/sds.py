@@ -327,7 +327,7 @@ async def update_sds(
     published_at: date = Body(default=None),
     revised_at: date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
-    updated_by: str = Body(default=""),
+    updated_by: str = Body(default=None),
     sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[]),  # noqa E501
     products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
     supervisor: User = Depends(deps.is_assistant_and_more),
