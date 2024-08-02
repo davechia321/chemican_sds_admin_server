@@ -17,7 +17,7 @@ class Sds(BaseModel):
     replaced_name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     created_by = Column(String, ForeignKey("user.uuid"), nullable=True)
-    updated_by = Column(String, ForeignKey("user.uuid"))
+    updated_by = Column(String, ForeignKey("user.uuid"), nullable=True)
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
     )
