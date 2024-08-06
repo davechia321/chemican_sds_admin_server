@@ -79,7 +79,7 @@ jobs:
         id: auth_slack_webhook
         uses: 'google-github-actions/auth@v1'
         with:
-          credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
 
       # GCP Service Accountの認証
       - name: 'Activate Service Account'
@@ -113,7 +113,7 @@ jobs:
         id: auth_backend
         uses: 'google-github-actions/auth@v1'
         with:
-          credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
 
       #pytest実行のためpythonとpoetryイントール
       - name: Set up Python
