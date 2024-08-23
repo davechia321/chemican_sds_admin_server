@@ -121,7 +121,6 @@ class Settings(BaseSettings):
 
     BOT_USER_UUID: str
 
-    SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT: str
     PDF_ANALYSIS_PUB_SUB_PROJECT_ID: str
     PDF_ANALYSIS_PUB_SUB_TOPIC_ID: str
 
