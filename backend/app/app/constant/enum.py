@@ -7,6 +7,7 @@ from app.core.config import settings
 class PlanId(IntEnum):
     FREE = 0
     PAID_100 = 100
+    PAID_250 = 250
     PAID_300 = 300
     PAID_500 = 500
     PAID_1000 = 1000
@@ -15,6 +16,7 @@ class PlanId(IntEnum):
     PAID_5000 = 5000
     PAID_7500 = 7500
     PAID_10000 = 10000
+    PAID_15000 = 15000
     PAID_20000 = 20000
     PAID_30000 = 30000
     PAID_40000 = 40000
@@ -26,6 +28,8 @@ class PlanId(IntEnum):
             return 10
         if self is self.PAID_100:
             return 100
+        if self is self.PAID_250:
+            return 250
         if self is self.PAID_300:
             return 300
         if self is self.PAID_500:
@@ -42,6 +46,8 @@ class PlanId(IntEnum):
             return 7500
         if self is self.PAID_10000:
             return 10000
+        if self is self.PAID_15000:
+            return 15000
         if self is self.PAID_20000:
             return 20000
         if self is self.PAID_30000:
@@ -60,6 +66,8 @@ class PlanId(IntEnum):
             return "無料プラン"
         if self is self.PAID_100:
             return "特別プラン"
+        if self is self.PAID_250:
+            return "特別プラン"
         if self is self.PAID_300:
             return "特別プラン"
         if self is self.PAID_500:
@@ -76,6 +84,8 @@ class PlanId(IntEnum):
             return "特別プラン"
         if self is self.PAID_10000:
             return "ビジネスプラン"
+        if self is self.PAID_15000:
+            return "特別プラン"
         if self is self.PAID_20000:
             return "特別プラン"
         if self is self.PAID_30000:
