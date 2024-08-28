@@ -986,8 +986,8 @@ def update_sds_by_ai(
         if sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        credentials = service_account.Credentials.from_service_account_info(
-            json.loads(settings.SDS_SCAN_PDF_ANALYSIS_SERVICE_ACCOUNT)
+        credentials = service_account.Credentials.from_service_account_file(
+            filename=settings.GOOGLE_APPLICATION_CREDENTIALS
         )
         project_id = settings.PDF_ANALYSIS_PUB_SUB_PROJECT_ID
         topic_id = settings.PDF_ANALYSIS_PUB_SUB_TOPIC_ID
