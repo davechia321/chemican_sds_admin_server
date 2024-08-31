@@ -176,9 +176,6 @@ def update_admin_user(
             company_id=company_id,
             role_id=role_id,
             is_active=user.is_active,
-            is_authenticator=user.is_authenticator,
-            is_sms=user.is_sms,
-            is_email=user.is_email,
             deleted_at=user.deleted_at,
         )
         user = crud.admin_user.update(db, db_obj=user, obj_in=user_in)

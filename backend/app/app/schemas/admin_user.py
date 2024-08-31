@@ -41,9 +41,6 @@ class AdminUserResponse(AdminUserBase):
     role_id: int
     role: Optional[RoleResponse] = None
     is_active: bool
-    is_authenticator: bool
-    is_sms: bool
-    is_email: bool
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
@@ -63,9 +60,6 @@ class AdminUserUpdate(AdminUserBase):
     company_id: str
     role_id: int
     is_active: bool
-    is_authenticator: bool
-    is_sms: bool
-    is_email: bool
     deleted_at: Optional[datetime] = None
 
 
