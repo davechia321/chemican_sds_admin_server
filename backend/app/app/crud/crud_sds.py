@@ -5,7 +5,8 @@ from typing import List, Optional
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
-from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company,
+from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
+                        AssistantLogCrossCheck, Company,
                         Department, MLaw, MRegulation, Sds, SdsDepartment,
                         SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
@@ -393,8 +394,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_assistant_log_cannot_analysis is True:
-            getQuery = getQuery.options(subqueryload(
-                Sds.assistant_log_cannot_analysis))
+            getQuery = getQuery.options(
+                subqueryload(Sds.assistant_log_cannot_analysis).options(
+                    subqueryload(AssistantLogCannotAnalysis.user).load_only(
+                        AdminUser.uuid,
+                        AdminUser.email,
+                        AdminUser.last_name,
+                        AdminUser.first_name,
+                        AdminUser.middle_name,
+                    )
+                )
+            )
         if has_product is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_products))
         if has_section1 is True:
