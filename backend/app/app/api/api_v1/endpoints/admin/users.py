@@ -366,9 +366,11 @@ def update_user_me(
     department: str = Body(""),
     position: str = Body(""),
     phone: str = Body(""),
+    is_tfa: bool = Body(None),
     is_authenticator: bool = Body(None),
     is_sms: bool = Body(None),
     is_email: bool = Body(None),
+    tfa_secret: str = Body(None),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
@@ -393,12 +395,16 @@ def update_user_me(
             user_in.position = position
         if phone is not None:
             user_in.phone = phone
+        if is_tfa is not None:
+            user_in.is_tfa = is_tfa
         if is_authenticator is not None:
             user_in.is_authenticator = is_authenticator
         if is_sms is not None:
             user_in.is_sms = is_sms
         if is_email is not None:
             user_in.is_email = is_email
+        if tfa_secret is not None:
+            user_in.tfa_secret = tfa_secret
         user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
 
         db.commit()
@@ -477,9 +483,11 @@ def admin_update_user(
             company_id=company_id,
             role_id=role_id,
             is_active=user.is_active,
+            is_tfa=user.is_tfa,
             is_authenticator=user.is_authenticator,
             is_sms=user.is_sms,
             is_email=user.is_email,
+            tfa_secret=user.tfa_secret,
             deleted_at=user.deleted_at,
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
