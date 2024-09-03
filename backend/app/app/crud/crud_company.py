@@ -20,9 +20,15 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         *,
         skip: int = 0,
         limit: int = 15,
+        searchQuery: str = None,
     ) -> List[Company]:
+        query = db.query(Company)
+
+        if searchQuery is not None and len(searchQuery) > 0:
+            query = query.filter(Company.name.like(f"%{searchQuery}%"))
+
         return (
-            db.query(Company)
+            query
             .filter(Company.deleted_at.is_(None))
             .order_by(Company.created_at.asc())
             .offset(skip)
