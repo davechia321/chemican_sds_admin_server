@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, or_, bindparam
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import get_password_hash
@@ -20,12 +20,16 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         *,
         skip: int = 0,
         limit: int = 15,
-        searchQuery: str = None,
+        search_query: str = None,
     ) -> List[Company]:
         query = db.query(Company)
 
-        if searchQuery is not None and len(searchQuery) > 0:
-            query = query.filter(Company.name.like(f"%{searchQuery}%"))
+        if search_query:
+            query = query.filter(
+                Company.name.ilike(
+                    bindparam("search_query", f"%{search_query}%")
+                )
+            )
 
         return (
             query

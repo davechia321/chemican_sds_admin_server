@@ -54,7 +54,7 @@ def get_companies(
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
     page: Optional[int] = Query(None),
-    searchQuery: Optional[str] = Query(None),
+    search_query: Optional[str] = Query(None),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -67,7 +67,7 @@ def get_companies(
             db=db,
             skip=page * limit,
             limit=limit,
-            searchQuery=searchQuery,
+            search_query=search_query,
         )
 
         return JSONResponse(content=jsonable_encoder(companies))
