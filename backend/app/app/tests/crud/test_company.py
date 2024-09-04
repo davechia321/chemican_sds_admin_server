@@ -148,6 +148,105 @@ def test_get_companies(
     assert len(companies) == 10
 
 
+def test_get_companies_with_search_query(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:
+    company1_in = CompanyCreate(
+        name="株式会社Good Moneyger",
+        uuid="86b3152a-49a8-f07a-3984-3b9213030f4f",
+        customer_id="cus_xxxxxxxxx",
+        plan_id=PlanId.FREE,
+        next_paid_at=None,
+        subscription_id="",
+    )
+    company2_in = CompanyCreate(
+        name="株式会社ケミカン",
+        uuid="4e401386-3196-4661-8552-7df3292fb84e",
+        customer_id="cus_xxxxxxxxx",
+        plan_id=PlanId.FREE,
+        next_paid_at=None,
+        subscription_id="",
+    )
+    company3_in = CompanyCreate(
+        name="Company株式会社",
+        uuid="4ad49959-ec3c-4fac-9c41-1a68743c9a56",
+        customer_id="cus_xxxxxxxxx",
+        plan_id=PlanId.FREE,
+        next_paid_at=None,
+        subscription_id="",
+    )
+    company1 = crud.company.create(db, obj_in=company1_in)
+    company2 = crud.company.create(db, obj_in=company2_in)
+    company3 = crud.company.create(db, obj_in=company3_in)
+    db.commit()
+
+    # one entry result, query matches middle of text
+    company1_result = crud.company.get_all(
+        db,
+        skip=0,
+        limit=100,
+        search_query="Good"
+    )
+    db.commit()
+    assert len(company1_result) == 1
+    assert company1.name == company1_result[0].name
+
+    # one entry result, query matches end of text
+    company2_result = crud.company.get_all(
+        db,
+        skip=0,
+        limit=100,
+        search_query="ケミカン"
+    )
+    db.commit()
+    assert company2.name == company2_result[0].name
+    assert len(company2_result) == 1
+
+    # one entry result, query matches start of text
+    company3_result = crud.company.get_all(
+        db,
+        skip=0,
+        limit=100,
+        search_query="Company株"
+    )
+    db.commit()
+    assert company3.name == company3_result[0].name
+    assert len(company3_result) == 1
+
+    # multiple entries result
+    multiple_result = crud.company.get_all(
+        db,
+        skip=0,
+        limit=100,
+        search_query="株式会社"
+    )
+    db.commit()
+    assert len(multiple_result) == 3
+    assert {company.name for company in multiple_result} == {
+        company1.name,
+        company2.name,
+        company3.name,
+    }
+
+    # no query
+    no_query_result = crud.company.get_all(
+        db,
+        skip=0,
+        limit=100,
+        search_query=""
+    )
+    assert len(no_query_result) == 13
+
+    # invalid query / not found
+    no_query_result = crud.company.get_all(
+        db,
+        skip=0,
+        limit=100,
+        search_query="not exist"
+    )
+    assert len(no_query_result) == 0
+
+
 def test_get_companies_with_limit(
     db: Session, teardown_before_test, create_companies, teardown
 ) -> None:
