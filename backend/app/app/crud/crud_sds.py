@@ -365,6 +365,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         User.middle_name,
                         User.email,
                     ))
+                    .options(joinedload(Sds.company))
                     .options(joinedload(Sds.departments))
                     .options(joinedload(Sds.tags))
                     .filter(Sds.uuid.in_(id_list)))
