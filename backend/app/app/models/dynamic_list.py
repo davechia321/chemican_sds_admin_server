@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.models.base_model import BaseModel
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Boolean
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -32,10 +32,10 @@ class DynamicList(BaseModel):
     description = Column(String, index=True)
     created_by = Column(String, index=True)
     query = Column(String)
+    is_query_ready = Column(Boolean)
     highlight = Column(JSONB, nullable=True)
     last_count = Column(Integer, default=0)
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
     company = relationship("Company")
-    

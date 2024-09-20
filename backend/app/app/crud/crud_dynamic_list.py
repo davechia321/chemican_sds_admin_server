@@ -13,6 +13,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             name=obj_in.name,
             description=obj_in.description,
             query=obj_in.query,
+            is_query_ready=obj_in.is_query_ready,
             highlight=obj_in.highlight,
             created_by=obj_in.created_by,
             last_count=obj_in.last_count,

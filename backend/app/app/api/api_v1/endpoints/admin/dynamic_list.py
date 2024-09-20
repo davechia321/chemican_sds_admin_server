@@ -87,7 +87,7 @@ def create_dynamic_list(
 
 
 @router.put("/{dynamic_list_id}", response_model=DynamicListResponse)
-def update_sds_type(
+def update_dynamic_list(
     *,
     dynamic_list_id: int,
     obj_in: DynamicListUpdate,
