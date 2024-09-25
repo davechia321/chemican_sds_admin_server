@@ -9,7 +9,7 @@ from app.db.session import SessionLocal
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
-from okta_jwt_verifier import AccessTokenVerifier, BaseJWTVerifier
+from okta_jwt_verifier import AccessTokenVerifier, BaseJWTVerifier, exceptions
 from pydantic import ValidationError
 from pydantic.networks import IPv4Address, IPv6Address
 from sqlalchemy.orm import Session
@@ -47,22 +47,35 @@ async def verify_okta_token(
     token: Optional[str] = Depends(get_okta_token),
 ) -> Optional[Any]:
     if token:
-        jwt_verifier = AccessTokenVerifier(
-            issuer=settings.OKTA_ISSUER,
-            audience=settings.OKTA_AUDIENCE,
-        )
-        await jwt_verifier.verify(token)
+        try:
+            jwt_verifier = AccessTokenVerifier(
+                issuer=settings.OKTA_ISSUER,
+                audience=settings.OKTA_AUDIENCE,
+            )
+            await jwt_verifier.verify(token)
 
-        jwt_verifier = BaseJWTVerifier(
-            issuer=settings.OKTA_ISSUER,
-            client_id=settings.OKTA_CLIENT_ID,
-            audience=settings.OKTA_AUDIENCE,
-        )
-        _, claims, _, _ = jwt_verifier.parse_token(token)
-        if claims.get("cid", "") != settings.OKTA_CLIENT_ID:
-            raise HTTPException(status_code=403, detail="Invalid Token Header")
+            jwt_verifier = BaseJWTVerifier(
+                issuer=settings.OKTA_ISSUER,
+                client_id=settings.OKTA_CLIENT_ID,
+                audience=settings.OKTA_AUDIENCE,
+            )
+            _, claims, _, _ = jwt_verifier.parse_token(token)
+            if claims.get("cid", "") != settings.OKTA_CLIENT_ID:
+                raise HTTPException(
+                    status_code=403, detail="Invalid Token Header")
 
-        return jwt_verifier.parse_token(token)
+            return jwt_verifier.parse_token(token)
+        except exceptions.JWTValidationException:
+            raise HTTPException(status_code=401, detail="Token has expired")
+        except exceptions.JWTInvalidConfigException:
+            raise HTTPException(
+                status_code=401, detail="Configuration is invalid")
+        except exceptions.JWKException:
+            raise HTTPException(
+                status_code=401, detail="JWK Error")
+        except Exception:
+            raise HTTPException(
+                status_code=400, detail="Bad Request")
     else:
         raise HTTPException(status_code=403, detail="Invalid Token Header")
 
@@ -243,7 +256,8 @@ async def get_client_ip(request: Request) -> str:
             # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
             if request.headers.get("X-Forwarded-For"):
                 client_ip = (
-                    request.headers.get("X-Forwarded-For").split(",")[0].strip()
+                    request.headers.get(
+                        "X-Forwarded-For").split(",")[0].strip()
                 )
             # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
             else:
@@ -278,7 +292,8 @@ def is_whitelist_ip(
     ):
         return client_ip
     else:
-        raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)
+        raise HTTPException(
+            status_code=403, detail="Not Allowed IP: " + client_ip)
 
 
 def is_whitelist_ip_return_user(
@@ -300,4 +315,5 @@ def is_whitelist_ip_return_user(
     ):
         return current_user
     else:
-        raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)
+        raise HTTPException(
+            status_code=403, detail="Not Allowed IP: " + client_ip)
