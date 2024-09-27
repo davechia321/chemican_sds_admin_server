@@ -96,7 +96,8 @@ def test_post_dynamic_lists_by_role_id(
         "company_id": create_company.uuid,
         "description": "test",
         "created_by": admin_uuid,
-        "query": "SELECT * FROM sds;"
+        "query": "SELECT * FROM sds;",
+        "is_query_ready": True,
     }
 
     r = client.post(
@@ -118,6 +119,7 @@ def test_post_dynamic_lists_by_role_id(
     assert db_dynamic_list.created_by == data["created_by"]
     assert db_dynamic_list.query == data["query"]
     assert db_dynamic_list.company_id == data["company_id"]
+    assert db_dynamic_list.is_query_ready == data["is_query_ready"]
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -201,7 +203,8 @@ def test_put_dynamic_lists_by_role_id(
         "company_id": create_company.uuid,
         "description": "test_change",
         "created_by": admin_uuid,
-        "query": "SELECT * FROM sds;"
+        "query": "SELECT * FROM sds;",
+        "is_query_ready": True
     }
 
     r = client.put(
