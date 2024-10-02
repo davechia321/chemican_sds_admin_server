@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Optional, List
 
 from app.schemas.base import BaseSchema
 
@@ -10,9 +10,10 @@ class DynamicList(BaseSchema):
     description: Optional[str] = None
     created_by: str
     query: str
-    highlight: Dict[str, Any] = {}
+    highlight: List[int] = []
     company_id: str
     last_count: int = 0
+    is_query_ready: bool
     pass
 
 
@@ -32,7 +33,7 @@ class DynamicListCreate(DynamicList):
 
 # Properties to receive via API on update
 class DynamicListUpdate(DynamicList):
-    id: int
+    pass
 
 
 class DynamicListDelete(DynamicList):
