@@ -4425,6 +4425,7 @@ def create_dynamic_lists(db: Session, worker_id):
         created_by="テスト",
         query="SELECT * FROM sds",
         company_id=customer_company_uuid,
+        is_query_ready=False,
     )
     dynamic_list = crud.dynamic_list.create(db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
