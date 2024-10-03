@@ -874,17 +874,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection9(
                             sds_id=obj_in.uuid,
                             condition=section9.condition,
-                            flash_point=section9.flash_point,
                             physical_condition=section9.physical_condition,
                             form=section9.form,
-                            measurement_method=section9.measurement_method,
                         )
                         for section9 in p.sds_section9_list
                     ],
                     sds_section9_flash_point_list=[
                         SdsSection9FlashPoint(
                             sds_id=obj_in.uuid,
-                            flash_point=flash_point.flash_point,  # noqa E501
                             unit_id=flash_point.unit_id,  # noqa E501
                             flash_point_min=flash_point.flash_point_min,  # noqa E501
                             flash_point_max=flash_point.flash_point_max,  # noqa E501
@@ -897,7 +894,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_section9_boiling_point_list=[
                         SdsSection9BoilingPoint(
                             sds_id=obj_in.uuid,
-                            boiling_point=boiling_point.boiling_point,  # noqa E501
                             unit_id=boiling_point.unit_id,  # noqa E501
                             boiling_point_min=boiling_point.boiling_point_min,  # noqa E501
                             boiling_point_max=boiling_point.boiling_point_max,  # noqa E501
@@ -1208,10 +1204,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 sds_id=obj_in.uuid,
                                 sds_product_id=0,
                                 condition=section9.condition,
-                                flash_point=section9.flash_point,
                                 physical_condition=section9.physical_condition,
                                 form=section9.form,
-                                measurement_method=section9.measurement_method,
                                 deleted_at=None,
                             )
                             for section9 in p.sds_section9_list
@@ -1219,7 +1213,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         sds_section9_flash_point_list=[
                             SdsSection9FlashPoint(
                                 sds_id=obj_in.uuid,
-                                flash_point=flash_point.flash_point,
                                 unit_id=flash_point.unit_id,
                                 flash_point_min=flash_point.flash_point_min,
                                 flash_point_max=flash_point.flash_point_max,
@@ -1231,7 +1224,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         sds_section9_boiling_point_list=[
                             SdsSection9BoilingPoint(
                                 sds_id=obj_in.uuid,
-                                boiling_point=boiling_point.boiling_point,
                                 unit_id=boiling_point.unit_id,  # noqa E501
                                 boiling_point_min=boiling_point.boiling_point_min,  # noqa E501
                                 boiling_point_max=boiling_point.boiling_point_max,  # noqa E501

@@ -585,15 +585,12 @@ def test_update_sds(
         product.sds_section9_list.sort(key=lambda x: x.condition)
         for j, section9 in enumerate(product.sds_section9_list):
             assert section9.condition == f"{i}{j}"
-            assert section9.flash_point == f"{i}{j}"
             assert section9.physical_condition == f"{i}{j}"
             assert section9.form == f"{i}{j}"
-            assert section9.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_flash_point_list) == 3
-        product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point)
+        product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point_min)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
-            assert flash_point.flash_point == f"{i}{j}"
             assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
@@ -602,9 +599,8 @@ def test_update_sds(
 
         assert len(product.sds_section9_boiling_point_list) == 3
         product.sds_section9_boiling_point_list.sort(
-            key=lambda x: x.boiling_point)
+            key=lambda x: x.boiling_point_min)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
-            assert boiling_point.boiling_point == f"{i}{j}"
             assert boiling_point.unit_id == 100
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
@@ -1205,15 +1201,12 @@ def test_update_sds_by_status_id(
         product.sds_section9_list.sort(key=lambda x: x.condition)
         for j, section9 in enumerate(product.sds_section9_list):
             assert section9.condition == f"{i}{j}"
-            assert section9.flash_point == f"{i}{j}"
             assert section9.physical_condition == f"{i}{j}"
             assert section9.form == f"{i}{j}"
-            assert section9.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_flash_point_list) == 3
-        product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point)
+        product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point_min)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
-            assert flash_point.flash_point == f"{i}{j}"
             assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
@@ -1224,7 +1217,6 @@ def test_update_sds_by_status_id(
         product.sds_section9_boiling_point_list.sort(
             key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
-            assert boiling_point.boiling_point == f"{i}{j}"
             assert boiling_point.unit_id == 100
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j

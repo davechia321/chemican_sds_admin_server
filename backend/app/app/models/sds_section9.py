@@ -20,7 +20,6 @@ class SdsSection9BoilingPoint(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
-    boiling_point = Column(String, server_default="", nullable=False)
     unit_id = Column(Integer, ForeignKey("m_temparature_unit.id"))
     boiling_point_min = Column(Float, server_default=None, nullable=True)
     boiling_point_max = Column(Float, server_default=None, nullable=True)
@@ -54,7 +53,6 @@ class SdsSection9FlashPoint(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
-    flash_point = Column(String, server_default="", nullable=False)
     unit_id = Column(Integer, ForeignKey("m_temparature_unit.id"))
     flash_point_min = Column(Float, server_default=None, nullable=True)
     flash_point_max = Column(Float, server_default=None, nullable=True)
@@ -89,10 +87,8 @@ class SdsSection9(BaseModel):
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     condition = Column(String, server_default="", nullable=False)
-    flash_point = Column(String, server_default="", nullable=False)
     physical_condition = Column(String, server_default="", nullable=False)
     form = Column(String, server_default="", nullable=False)
-    measurement_method = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
