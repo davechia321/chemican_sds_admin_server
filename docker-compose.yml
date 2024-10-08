@@ -1,0 +1,28 @@
+version: '3'
+services:
+  admin_server:
+    container_name: 'admin_server'
+    build:
+      context: ./backend/app
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./backend/app:/app  # ホストのプロジェクトディレクトリをコンテナにマウント
+    restart: always
+    tty: true
+    env_file:
+      - ./backend/app/.dev.env  # 環境変数ファイル
+    ports:
+      - "8100:8100"  # 必要なポートをマッピング
+    networks:
+      default:
+        ipv4_address: 172.28.1.5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+# ローカルPCのDBに繋ぐためのネットワーク設定
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.1.0/24
