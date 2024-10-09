@@ -15,7 +15,7 @@ services:
       - "8100:8100"  # 必要なポートをマッピング
     networks:
       default:
-        ipv4_address: 172.28.1.5
+        ipv4_address: 172.30.1.5
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -27,4 +27,4 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.28.1.0/24
+        - subnet: 172.30.1.0/24
