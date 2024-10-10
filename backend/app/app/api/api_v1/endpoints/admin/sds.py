@@ -326,6 +326,7 @@ async def update_sds(
     status_id: int = Body(default=""),
     published_at: date = Body(default=None),
     revised_at: date = Body(default=None),
+    supplier_confirmed_at: date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=None),
     sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[]),  # noqa E501
@@ -389,6 +390,7 @@ async def update_sds(
                 updated_by=updated_by,
                 published_at=published_at,
                 revised_at=revised_at,
+                supplier_confirmed_at=supplier_confirmed_at,
                 status_id=status_id,
                 note=note,
                 admin_note=admin_note,
