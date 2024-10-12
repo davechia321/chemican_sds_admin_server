@@ -30,3 +30,10 @@ class Company(BaseModel):
     company_plan_schedules = relationship(
         "CompanyPlanSchedule", back_populates="company"
     )
+    company_active_features = relationship(
+        "MCompanyFeature",
+        secondary="company_active_feature",
+        back_populates="companies",
+        uselist=True,
+        lazy="noload"
+    )

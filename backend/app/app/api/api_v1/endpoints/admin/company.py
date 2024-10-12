@@ -156,6 +156,30 @@ def count_companies(
         )
 
 
+@router.get("/{company_id}", response_model=schemas.company.CompanyDetailResponse)
+def get_company_detail(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    current_user: User = Depends(deps.is_assistant_and_more),
+):
+    try:
+        company = crud.company.get_company_detail(db, uuid=company_id)
+        if company is None:
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content="Bad Request",
+            )
+        return company
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
 @router.get(
     "/{company_id}/sdses/{uuid}/pdf",
     response_model=GetAdminCompanySdsPdf,

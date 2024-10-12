@@ -49,6 +49,20 @@ class CompanySummaryResponse(BaseSchema):
     next_plan_id: Optional[int] = None
 
 
+class CompanyDetailResponse(BaseSchema):
+    uuid: str
+    name: str
+    phone: str
+    customer_id: Optional[str] = ""
+    subscription_id: str
+    plan_id: int
+    next_paid_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
+    renewed_at: Optional[datetime]
+    deleted_at: Optional[datetime] = None
+    company_active_features: Optional[List[str]] = []
+
+
 # Properties to receive via API on creation
 class CompanyCreate(CompanyBase):
     name: Optional[str] = ""
