@@ -6,7 +6,7 @@ from typing import Any, List, Optional
 
 from app import crud, libs, schemas
 from app.api import deps
-from app.constant.enum import PlanId, RoleId
+from app.constant.enum import CompanyFeatureId, PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
@@ -667,6 +667,37 @@ def get_company_departments(
         departments = crud.department.get_by_company_id(db=db, company_id=company_id)
         return departments
 
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
+@router.put("/{company_id}/active_features")
+def update_active_company_feature(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    company_features: List[str] = Body([], embed=True),
+    current_user: User = Depends(deps.is_assistant_and_more),
+):
+    try:
+        for feature in company_features:
+            if feature not in CompanyFeatureId.get_values():
+                return JSONResponse(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    content="Bad Request",
+                )
+
+        crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
+        crud.company_active_feature.create_bulk(
+            db, company_id=company_id, company_features=company_features
+        )
+        db.commit()
+        return JSONResponse(content={"detail": "Success"})
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
