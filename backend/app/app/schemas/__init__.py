@@ -23,6 +23,7 @@ from .assistant_log_cross_check_comment import (
 )
 from .base import BaseSchema
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate
+from .company_feature import CompanyFeatureResponse
 from .company_plan_schedule import (
     CompanyPlanSchedule,
     CompanyPlanScheduleCreate,

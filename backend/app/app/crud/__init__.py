@@ -6,6 +6,7 @@ from .crud_assistant_log_cross_check import assistant_log_cross_check
 from .crud_assistant_log_cross_check_comment import assistant_log_cross_check_comment
 from .crud_assistant_log_reconfirmation import assistant_log_reconfirmation
 from .crud_company import company
+from .crud_company_feature import company_feature
 from .crud_department import department
 from .crud_department_user import department_user
 from .crud_dynamic_list import dynamic_list
