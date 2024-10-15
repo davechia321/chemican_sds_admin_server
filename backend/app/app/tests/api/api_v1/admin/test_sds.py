@@ -343,10 +343,8 @@ def test_update_sds(
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "condition": f"{i}{j}",
-                        "flash_point": f"{i}{j}",
                         "physical_condition": f"{i}{j}",
                         "form": f"{i}{j}",
-                        "measurement_method": f"{i}{j}",
                         "deleted_at": None,
                     }
                     for j in range(3)
@@ -356,7 +354,6 @@ def test_update_sds(
                         "id": 0,
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
-                        "flash_point": f"{i}{j}",
                         "unit_id": 100,
                         "flash_point_min": j,
                         "flash_point_max": j,
@@ -370,7 +367,6 @@ def test_update_sds(
                         "id": 0,
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
-                        "boiling_point": f"{i}{j}",
                         "unit_id": 100,
                         "boiling_point_min": j,
                         "boiling_point_max": j,
@@ -959,10 +955,8 @@ def test_update_sds_by_status_id(
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "condition": f"{i}{j}",
-                        "flash_point": f"{i}{j}",
                         "physical_condition": f"{i}{j}",
                         "form": f"{i}{j}",
-                        "measurement_method": f"{i}{j}",
                         "deleted_at": None,
                     }
                     for j in range(3)
@@ -972,7 +966,6 @@ def test_update_sds_by_status_id(
                         "id": 0,
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
-                        "flash_point": f"{i}{j}",
                         "unit_id": 100,
                         "flash_point_min": j,
                         "flash_point_max": j,
@@ -986,7 +979,6 @@ def test_update_sds_by_status_id(
                         "id": 0,
                         "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
-                        "boiling_point": f"{i}{j}",
                         "unit_id": 100,
                         "boiling_point_min": j,
                         "boiling_point_max": j,
@@ -1215,7 +1207,7 @@ def test_update_sds_by_status_id(
 
         assert len(product.sds_section9_boiling_point_list) == 3
         product.sds_section9_boiling_point_list.sort(
-            key=lambda x: x.boiling_point)
+            key=lambda x: x.boiling_point_min)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.unit_id == 100
             assert boiling_point.boiling_point_min == j
