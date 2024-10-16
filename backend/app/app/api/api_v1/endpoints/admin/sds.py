@@ -737,10 +737,8 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     condition=section9.condition,
-                    flash_point=section9.flash_point,
                     physical_condition=section9.physical_condition,
                     form=section9.form,
-                    measurement_method=section9.measurement_method,
                     deleted_at=section9.deleted_at,
                 )
                 for i, product in enumerate(products)
@@ -756,7 +754,6 @@ async def update_sds(
                     id=flash_point.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    flash_point=flash_point.flash_point,
                     unit_id=flash_point.unit_id,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
@@ -777,7 +774,6 @@ async def update_sds(
                     id=boiling_point.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    boiling_point=boiling_point.boiling_point,
                     unit_id=boiling_point.unit_id,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,

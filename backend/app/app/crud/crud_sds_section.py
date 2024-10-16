@@ -1103,10 +1103,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=stmt.excluded.sds_id,
                 sds_product_id=stmt.excluded.sds_product_id,
                 condition=stmt.excluded.condition,
-                flash_point=stmt.excluded.flash_point,
                 physical_condition=stmt.excluded.physical_condition,
                 form=stmt.excluded.form,
-                measurement_method=stmt.excluded.measurement_method,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1123,10 +1121,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_id=sds_id,
                     sds_product_id=section9.sds_product_id,
                     condition=section9.condition,
-                    flash_point=section9.flash_point,
                     physical_condition=section9.physical_condition,
                     form=section9.form,
-                    measurement_method=section9.measurement_method,
                     deleted_at=section9.deleted_at,
                 )
             )
@@ -1140,10 +1136,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=sds_id,
                 sds_product_id=section9.sds_product_id,
                 condition=section9.condition,
-                flash_point=section9.flash_point,
                 physical_condition=section9.physical_condition,
                 form=section9.form,
-                measurement_method=section9.measurement_method,
                 deleted_at=section9.deleted_at,
             )
             for section9 in obj_in
@@ -1163,7 +1157,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt_flash_point.excluded.sds_id,
                 sds_product_id=stmt_flash_point.excluded.sds_product_id,
-                flash_point=stmt_flash_point.excluded.flash_point,
                 unit_id=stmt_flash_point.excluded.unit_id,
                 flash_point_min=stmt_flash_point.excluded.flash_point_min,
                 flash_point_max=stmt_flash_point.excluded.flash_point_max,
@@ -1185,7 +1178,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=flash_point_id,
                     sds_id=sds_id,
                     sds_product_id=flash_point.sds_product_id,
-                    flash_point=flash_point.flash_point,
                     unit_id=flash_point.unit_id,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
@@ -1205,7 +1197,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 id=flash_point.id,
                 sds_id=sds_id,
                 sds_product_id=flash_point.sds_product_id,
-                flash_point=flash_point.flash_point,
                 unit_id=flash_point.unit_id,
                 flash_point_min=flash_point.flash_point_min,
                 flash_point_max=flash_point.flash_point_max,
@@ -1230,7 +1221,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt_boiling_point.excluded.sds_id,
                 sds_product_id=stmt_boiling_point.excluded.sds_product_id,
-                boiling_point=stmt_boiling_point.excluded.boiling_point,
                 unit_id=stmt_boiling_point.excluded.unit_id,  # noqa E501
                 boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,  # noqa E501
                 boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,  # noqa E501
@@ -1252,7 +1242,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=boiling_point_id,
                     sds_id=sds_id,
                     sds_product_id=boiling_point.sds_product_id,
-                    boiling_point=boiling_point.boiling_point,
                     unit_id=boiling_point.unit_id,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,
@@ -1271,7 +1260,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 id=boiling_point.id,
                 sds_id=sds_id,
                 sds_product_id=boiling_point.sds_product_id,
-                boiling_point=boiling_point.boiling_point,
                 unit_id=boiling_point.unit_id,
                 boiling_point_min=boiling_point.boiling_point_min,
                 boiling_point_max=boiling_point.boiling_point_max,

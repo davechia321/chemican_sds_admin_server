@@ -1151,17 +1151,14 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     )
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -1174,7 +1171,6 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -1398,17 +1394,14 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     )
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -1421,7 +1414,6 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -1645,17 +1637,14 @@ def create_sdses_assort_done(db: Session, worker_id):
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=0,
                             condition="気体",
-                            flash_point="1200℃",
                             physical_condition="気体",
                             form="気体",
-                            measurement_method="COC",
                         )
                     ],
                     sds_section9_flash_point_list=[
                         schemas.sds_section9.SdsSection9FlashPointCreate(
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=0,
-                            flash_point=f"{k}",
                             unit_id=100,
                             flash_point_min=k,
                             flash_point_max=k,
@@ -1668,7 +1657,6 @@ def create_sdses_assort_done(db: Session, worker_id):
                         schemas.sds_section9.SdsSection9BoilingPointCreate(
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=0,
-                            boiling_point=f"{k}",
                             unit_id=100,
                             boiling_point_min=k,
                             boiling_point_max=k,
@@ -1944,26 +1932,21 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -1976,7 +1959,6 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -2279,17 +2261,14 @@ def create_sds_first_check_processing(db: Session, worker_id):
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     )
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -2302,7 +2281,6 @@ def create_sds_first_check_processing(db: Session, worker_id):
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -2810,17 +2788,14 @@ def create_sds_first_check_done(db: Session, worker_id):
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     )
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -2833,7 +2808,6 @@ def create_sds_first_check_done(db: Session, worker_id):
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -3088,17 +3062,14 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -3111,7 +3082,6 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -3383,26 +3353,21 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -3415,7 +3380,6 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -3745,17 +3709,14 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     )
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -3768,7 +3729,6 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
