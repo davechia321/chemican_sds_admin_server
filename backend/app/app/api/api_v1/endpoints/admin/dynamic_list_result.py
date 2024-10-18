@@ -82,12 +82,12 @@ def create_dynamic_list_result(
 
         if dynamic_list_db_obj is not None:
             dynamic_list_obj_in = DynamicListUpdate(
-                id=dynamic_list_db_obj.id,
                 name=dynamic_list_db_obj.name,
                 query=dynamic_list_db_obj.query,
                 company_id=dynamic_list_db_obj.company_id,
                 last_count=last_count,
                 created_by=dynamic_list_db_obj.created_by,
+                is_query_ready=True, # TODO: is_query_readyの判定を追加する必要がある
             )
             crud.dynamic_list.update(
                 db=db, obj_in=dynamic_list_obj_in, db_obj=dynamic_list_db_obj)
