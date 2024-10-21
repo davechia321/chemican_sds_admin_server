@@ -696,6 +696,21 @@ def update_active_company_feature(
         crud.company_active_feature.create_bulk(
             db, company_id=company_id, company_features=company_features
         )
+
+        # IPアドレス管理は未設定に戻る
+        if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in company_features:
+            crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
+        # ユーザー権限管理は管理者に戻る
+        if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in company_features:
+            crud.user.bulk_update_role_by_company_id(
+                db, company_id=company_id, role_id=RoleId.USER_ADMIN
+            )
+        # チェックリストは自作したものは更新停止になる
+        if CompanyFeatureId.CREATE_CHECKLIST.value not in company_features:
+            crud.dynamic_list.suspend_owned_by_company_id(
+                db, company_id=company_id,
+            )
+
         db.commit()
         return JSONResponse(content={"detail": "Success"})
     except Exception as e:

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from app.crud.base import CRUDBase
@@ -74,6 +75,13 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
                 .filter(DynamicList.deleted_at.is_(None))
                 .count()
             )
+
+    def suspend_owned_by_company_id(self, db: Session, *, company_id: str):
+        (db.query(DynamicList)
+         .filter(DynamicList.company_id == company_id)
+         .filter(DynamicList.created_by != "ケミカン運営")
+         .update({DynamicList.suspended_at: datetime.now()}, synchronize_session="fetch"))
+        db.flush()
 
 
 dynamic_list = CRUDDynamicList(DynamicList)
