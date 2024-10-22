@@ -46,6 +46,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.updated_by = obj_in.updated_by
         sds.published_at = obj_in.published_at
         sds.revised_at = obj_in.revised_at
+        sds.supplier_confirmed_at = obj_in.supplier_confirmed_at
         sds.status_id = obj_in.status_id
         sds.deleted_at = obj_in.deleted_at
         sds.note = obj_in.note
