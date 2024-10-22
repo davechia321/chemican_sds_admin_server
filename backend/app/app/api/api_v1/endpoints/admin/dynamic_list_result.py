@@ -48,10 +48,10 @@ def create_dynamic_list_result(
 
         for result in results:
             db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(
-                db, dynamic_list_id=dynamic_list_id, sds_id=result.uuid, show_deleted_at=True)
+                db, dynamic_list_id=dynamic_list_id, sds_id=result.uuid)
 
             if db_obj:
-                if result.cause != db_obj.cause or db_obj.deleted_at is not None:
+                if result.cause != db_obj.cause:
                     obj_in = DynamicListResultUpdate(
                         id=db_obj.id,
                         dynamic_list_id=db_obj.dynamic_list_id,
@@ -59,7 +59,6 @@ def create_dynamic_list_result(
                         company_id=db_obj.company_id,
                         source=db_obj.source,
                         cause=result.cause,
-                        deleted_at=None,
                     )
                     crud.dynamic_list_result.update(
                         db, obj_in=obj_in, db_obj=db_obj
