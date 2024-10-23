@@ -48,10 +48,10 @@ def create_dynamic_list_result(
 
         for result in results:
             db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(
-                db, dynamic_list_id=dynamic_list_id, sds_id=result.uuid, show_deleted_at=True)
+                db, dynamic_list_id=dynamic_list_id, sds_id=result.uuid)
 
             if db_obj:
-                if result.cause != db_obj.cause or db_obj.deleted_at is not None:
+                if result.cause != db_obj.cause:
                     obj_in = DynamicListResultUpdate(
                         id=db_obj.id,
                         dynamic_list_id=db_obj.dynamic_list_id,
@@ -59,7 +59,6 @@ def create_dynamic_list_result(
                         company_id=db_obj.company_id,
                         source=db_obj.source,
                         cause=result.cause,
-                        deleted_at=None,
                     )
                     crud.dynamic_list_result.update(
                         db, obj_in=obj_in, db_obj=db_obj
@@ -82,12 +81,12 @@ def create_dynamic_list_result(
 
         if dynamic_list_db_obj is not None:
             dynamic_list_obj_in = DynamicListUpdate(
-                id=dynamic_list_db_obj.id,
                 name=dynamic_list_db_obj.name,
                 query=dynamic_list_db_obj.query,
                 company_id=dynamic_list_db_obj.company_id,
                 last_count=last_count,
                 created_by=dynamic_list_db_obj.created_by,
+                is_query_ready=True, # TODO: is_query_readyの判定を追加する必要がある
             )
             crud.dynamic_list.update(
                 db=db, obj_in=dynamic_list_obj_in, db_obj=dynamic_list_db_obj)
