@@ -99,6 +99,7 @@ def test_update_sds(
         "status_id": create_sds_first_check_processing_nodata.status_id,
         "published_at": datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.now().strftime("%Y-%m-%d"),
+        "supplier_confirmed_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
@@ -458,6 +459,9 @@ def test_update_sds(
         "%Y-%m-%d"
     )
     assert sds.revised_at.strftime("%Y-%m-%d") == datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+    assert sds.supplier_confirmed_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
@@ -711,6 +715,7 @@ def test_update_sds_by_status_id(
         "status_id": create_sds_first_check_processing_nodata.status_id,
         "published_at": datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.now().strftime("%Y-%m-%d"),
+        "supplier_confirmed_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
@@ -1070,6 +1075,9 @@ def test_update_sds_by_status_id(
         "%Y-%m-%d"
     )
     assert sds.revised_at.strftime("%Y-%m-%d") == datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+    assert sds.supplier_confirmed_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]

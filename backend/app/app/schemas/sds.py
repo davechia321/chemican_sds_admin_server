@@ -30,6 +30,7 @@ class SdsBase(BaseSchema):
     sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
+    supplier_confirmed_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
     tag_ids: Optional[List[int]] = Field(default=[], description="List of tag IDs associated with the SDS")
 
