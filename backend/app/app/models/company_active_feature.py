@@ -10,5 +10,5 @@ class CompanyActiveFeature(BaseModel):
         return "company_active_feature"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    company_id = Column(Integer, ForeignKey("company.uuid"), nullable=False)
+    company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
     company_feature_id = Column(String, ForeignKey("m_company_feature.id"), nullable=False)
