@@ -87,6 +87,15 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .first()
         )
 
+    def get_by_uuid_and_company_id(self, db: Session, *, uuid: str, company_id: str) -> Optional[User]:
+        return (
+            db.query(User)
+            .filter(User.uuid == uuid)
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .first()
+        )
+
     def get_active_user_by_department_id(self, db: Session, *, company_id: str, department_id: str) -> List[User]:
         return (
             db.query(User)
