@@ -1,11 +1,10 @@
 import json
 import pprint
-from typing import List
+from typing import List, TypedDict
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from app.core.config import settings
 from googleapiclient.errors import HttpError
-from app.schemas.base import BaseSchema
 from returns.result import Result, Failure, Success
 
 MIME_TYPE_FOLDER = "application/vnd.google-apps.folder"
@@ -16,11 +15,9 @@ bulkupload_credentials = service_account.Credentials.from_service_account_info(
 )
 
 
-class DriveFileResult(BaseSchema):
-    kind: str
-    id: str
-    name: str
-    mime_type: str
+DriveFileResult = TypedDict(
+    "DriveFileResult", {"kind": str, "id": str, "name": str, "mime_type": str}
+)
 
 
 def drive_api_client(credentials: service_account.Credentials):
@@ -43,12 +40,12 @@ class GoogleDrive:
         try:
             response = self.drive_service.files().get(fileId=file_id).execute()
             return Success(
-                DriveFileResult(
-                    kind=response.get("kind"),
-                    id=response.get("id"),
-                    name=response.get("name"),
-                    mime_type=response.get("mimeType"),
-                )
+                {
+                    "kind": response.get("kind"),
+                    "id": response.get("id"),
+                    "name": response.get("name"),
+                    "mime_type": response.get("mimeType"),
+                }
             )
         except HttpError as e:
             pprint.pp(e)
