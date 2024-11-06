@@ -5,12 +5,13 @@ from app.schemas.base import BaseSchema
 
 class BulkUploadJobBase(BaseSchema):
     id: int
-    execute_user_id: str
+    folder_id: str
+    execute_admin_user_id: str
     company_id: str
     upload_user_id: str
     department_id: Optional[str] = None
     title: str
-    status: str
+    started_at: Optional[datetime] = None
     finished_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
 

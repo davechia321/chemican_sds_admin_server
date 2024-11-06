@@ -8,8 +8,11 @@ class BulkUploadQueueBase(BaseSchema):
     job_id: int
     file_id: str
     file_name: str
+    file_size: str
     status: str
     result: Optional[str] = None
+    started_at: Optional[datetime] = None
+    finished_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
 
 

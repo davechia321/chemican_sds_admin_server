@@ -16,14 +16,15 @@ class BulkUploadJob(BaseModel):
         primary_key=True,
         index=True,
     )
-    execute_user_id = Column(String, ForeignKey("admin_user.uuid"))
+    folder_id = Column(String, index=True, unique=True)
+    execute_admin_user_id = Column(String, ForeignKey("admin_user.uuid"))
     company_id = Column(String, ForeignKey("company.uuid"))
     upload_user_id = Column(String, ForeignKey("user.uuid"))
     department_id = Column(
         String, ForeignKey("department.uuid"), default=None, nullable=True
     )
     title = Column(String, default="")
-    status = Column(String, default="")
+    started_at = Column(DateTime, default=None, nullable=True)
     finished_at = Column(DateTime, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
 

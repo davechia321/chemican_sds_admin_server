@@ -1,6 +1,5 @@
 from datetime import datetime
 from typing import Any, List, Optional
-import pprint
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -40,16 +39,19 @@ def get_bulk_upload_drive_folder(
     try:
         result = google_drive.get_file(folder_id)
         if not is_successful(result):
-            return JSONResponse(content={"message": result.failure()}, status_code=500)
+            return JSONResponse(content={"detail": result.failure()}, status_code=400)
         drive_folder = result.unwrap()
         if drive_folder["mime_type"] != MIME_TYPE_FOLDER:
             return JSONResponse(
-                content={"message": "フォルダのIDを指定してください"}, status_code=500
+                content={"detail": "フォルダのIDを指定してください"}, status_code=400
             )
-        # TODO: 登録済みかどうかをチェック
-        # return JSONResponse(
-        #     content={"folder_name": drive_folder.name, "message": "すでに登録済みです"}, status_code=200
-        # )
+
+        job = crud.bulk_upload_job.unscope_find_by_folder_id(db=db, folder_id=folder_id)
+        if job is not None:
+            return JSONResponse(
+                content={"detail": "すでに登録済みのフォルダIDです"}, status_code=400
+            )
+
         return JSONResponse(
             content={"folder_name": drive_folder["name"]}, status_code=200
         )
@@ -58,8 +60,8 @@ def get_bulk_upload_drive_folder(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400,
-            content="Bad Request",
+            status_code=500,
+            content="Internal Server Error",
         )
 
 
@@ -79,30 +81,39 @@ def bulk_upload_sds(
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
-        pprint.pp(request_param)
         # 入力値チェック
         if not request_param.folder_id:
             return JSONResponse(
-                content={"message": "フォルダIDが設定されていません"}, status_code=500
+                content={"detail": "フォルダIDが設定されていません"}, status_code=400
             )
         if not request_param.company_id:
             return JSONResponse(
-                content={"message": "企業IDが設定されていません"}, status_code=500
+                content={"detail": "企業IDが設定されていません"}, status_code=400
             )
         if not request_param.upload_user_id:
             return JSONResponse(
-                content={"message": "アップロードユーザーIDが設定されていません"},
-                status_code=500,
+                content={"detail": "アップロードユーザーIDが設定されていません"},
+                status_code=400,
             )
 
-        result = google_drive.get_file(request_param.folder_id)
-        if not is_successful(result):
-            return JSONResponse(content={"message": result.failure()}, status_code=500)
-        drive_folder = result.unwrap()
+        result_get_file = google_drive.get_file(request_param.folder_id)
+        if not is_successful(result_get_file):
+            return JSONResponse(
+                content={"detail": result_get_file.failure()}, status_code=400
+            )
+        drive_folder = result_get_file.unwrap()
         if drive_folder["mime_type"] != MIME_TYPE_FOLDER:
             return JSONResponse(
-                content={"message": "正しいフォルダIDを指定してください"},
-                status_code=500,
+                content={"detail": "正しいフォルダIDを指定してください"},
+                status_code=400,
+            )
+
+        job = crud.bulk_upload_job.unscope_find_by_folder_id(
+            db=db, folder_id=request_param.folder_id
+        )
+        if job is not None:
+            return JSONResponse(
+                content={"detail": "すでに登録済みのフォルダIDです"}, status_code=400
             )
 
         # 企業IDとユーザーID、部署IDの存在チェック
@@ -112,8 +123,8 @@ def bulk_upload_sds(
         )
         if company is None:
             return JSONResponse(
-                content={"message": "無効な企業IDです"},
-                status_code=500,
+                content={"detail": "無効な企業IDです"},
+                status_code=400,
             )
         upload_user = crud.user.get_by_uuid_and_company_id(
             db=db,
@@ -122,8 +133,8 @@ def bulk_upload_sds(
         )
         if upload_user is None:
             return JSONResponse(
-                content={"message": "無効なアップロードユーザーIDです"},
-                status_code=500,
+                content={"detail": "無効なアップロードユーザーIDです"},
+                status_code=400,
             )
         if (
             request_param.department_id is not None
@@ -136,61 +147,56 @@ def bulk_upload_sds(
             )
             if department is None:
                 return JSONResponse(
-                    content={"message": "無効な部署IDです"},
-                    status_code=500,
+                    content={"detail": "無効な部署IDです"},
+                    status_code=400,
                 )
 
         # フォルダに含まれるファイル一覧を取得し、DBに登録する
-        result2 = google_drive.get_files(request_param.folder_id)
-        if not is_successful(result2):
-            return JSONResponse(content={"message": result2.failure()}, status_code=500)
-        drive_files = result2.unwrap()
-        pprint.pp(drive_files)
-
-        try:
-            job = crud.bulk_upload_job.create(
-                db=db,
-                obj_in=BulkUploadJobCreate(
-                    execute_user_id=current_user.uuid,
-                    company_id=request_param.company_id,
-                    upload_user_id=request_param.upload_user_id,
-                    department_id=(
-                        request_param.department_id
-                        if request_param.department_id is not None
-                        and len(request_param.department_id) > 0
-                        else None
-                    ),
-                    title=drive_folder["name"],
-                    status="ready",
-                ),
-            )
-            queues = [
-                {
-                    "job_id": job.id,
-                    "file_id": file["id"],
-                    "file_name": file["name"],
-                    "status": "unchecked",
-                }
-                for file in drive_files
-            ]
-            db.execute(BulkUploadQueue.__table__.insert(), queues)
-            db.commit()
-        except Exception as e:
-            db.rollback()
-            cloud_logger.log_exception(e)
+        result_get_files = google_drive.get_files(
+            request_param.folder_id, "mimeType = 'application/pdf'"
+        )
+        if not is_successful(result_get_files):
             return JSONResponse(
-                status_code=400,
-                content="Bad Request",
+                content={"detail": result_get_files.failure()}, status_code=500
             )
+        drive_files = result_get_files.unwrap()
 
+        job = crud.bulk_upload_job.create(
+            db=db,
+            obj_in=BulkUploadJobCreate(
+                folder_id=request_param.folder_id,
+                execute_admin_user_id=current_user.uuid,
+                company_id=request_param.company_id,
+                upload_user_id=request_param.upload_user_id,
+                department_id=(
+                    request_param.department_id
+                    if request_param.department_id is not None
+                    and len(request_param.department_id) > 0
+                    else None
+                ),
+                title=drive_folder["name"],
+            ),
+        )
+        queues = [
+            {
+                "job_id": job.id,
+                "file_id": file["id"],
+                "file_name": file["name"],
+                "file_size": file["size"],
+                "status": "unchecked",
+            }
+            for file in drive_files
+        ]
+        db.execute(BulkUploadQueue.__table__.insert(), queues)
+        db.commit()
         return JSONResponse(content={"data": "登録完了"}, status_code=200)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400,
-            content="Bad Request",
+            status_code=500,
+            content="Internal Server Error",
         )
 
 
@@ -198,8 +204,8 @@ class GetBulkUploadJobsResponse(BaseSchema):
     job_id: int
     title: str
     company_name: str
-    status: str
     created_at: datetime
+    started_at: Optional[datetime]
     finished_at: Optional[datetime]
 
 
@@ -219,8 +225,8 @@ def get_bulk_upload_jobs(
                 job_id=job.id,
                 title=job.title,
                 company_name=job.company.name,
-                status=job.status,
                 created_at=job.created_at,
+                started_at=job.started_at,
                 finished_at=job.finished_at,
             )
             for job in jobs
@@ -230,6 +236,6 @@ def get_bulk_upload_jobs(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400,
-            content="Bad Request",
+            status_code=500,
+            content="Internal Server Error",
         )

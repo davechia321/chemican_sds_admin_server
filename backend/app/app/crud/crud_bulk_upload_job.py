@@ -1,7 +1,7 @@
 from sqlalchemy import and_
 from app.crud.base import CRUDBase
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from app.models.bulk_upload_job import BulkUploadJob
 from app.models.company import Company
 from app.schemas.bulk_upload_job import (
@@ -17,12 +17,11 @@ class CRUDBulkUploadJob(
         BulkUploadJobCreate,
     ]
 ):
-    def find_by_sds_id(self, db: Session, *, sds_id: str) -> List[BulkUploadJob]:
+    def unscope_find_by_folder_id(self, db: Session, *, folder_id: str) -> Optional[BulkUploadJob]:
         return (
             db.query(BulkUploadJob)
-            .filter(BulkUploadJob.sds_id == sds_id)
-            .order_by(BulkUploadJob.created_at.asc())
-            .all()
+            .filter(BulkUploadJob.folder_id == folder_id)
+            .first()
         )
 
     def find_jobs(self, db: Session) -> List[BulkUploadJob]:
@@ -39,6 +38,5 @@ class CRUDBulkUploadJob(
             .order_by(BulkUploadJob.created_at.desc(), BulkUploadJob.finished_at.desc())
             .all()
         )
-
 
 bulk_upload_job = CRUDBulkUploadJob(BulkUploadJob)

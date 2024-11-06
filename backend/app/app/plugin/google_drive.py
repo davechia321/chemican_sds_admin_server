@@ -16,7 +16,8 @@ bulkupload_credentials = service_account.Credentials.from_service_account_info(
 
 
 DriveFileResult = TypedDict(
-    "DriveFileResult", {"kind": str, "id": str, "name": str, "mime_type": str}
+    "DriveFileResult",
+    {"kind": str, "id": str, "name": str, "mime_type": str, "size": str},
 )
 
 
@@ -38,13 +39,21 @@ class GoogleDrive:
 
     def get_file(self, file_id: str) -> Result[DriveFileResult, str]:
         try:
-            response = self.drive_service.files().get(fileId=file_id).execute()
+            response = (
+                self.drive_service.files()
+                .get(
+                    fileId=file_id,
+                    fields="kind,id,name,mimeType,size",
+                )
+                .execute()
+            )
             return Success(
                 {
                     "kind": response.get("kind"),
                     "id": response.get("id"),
                     "name": response.get("name"),
                     "mime_type": response.get("mimeType"),
+                    "size": response.get("size", None),
                 }
             )
         except HttpError as e:
@@ -55,9 +64,11 @@ class GoogleDrive:
             return Failure(f"予期せぬエラーが発生しました: {e}")
 
     # Driveフォルダのファイル一覧を取得
-    def get_files(self, folder_id: str) -> Result[List[DriveFileResult], str]:
+    def get_files(self, folder_id: str, add_query: str = None) -> Result[List[DriveFileResult], str]:
         try:
             q = f"'{folder_id}' in parents and trashed = false"
+            if add_query is not None:
+                q += f" and ({add_query})"
             files: List[DriveFileResult] = []
             nextPageToken: str = None
             while True:
@@ -69,7 +80,7 @@ class GoogleDrive:
                         q=q,
                         pageSize=1000,
                         supportsAllDrives=True,
-                        fields="nextPageToken, files(mimeType,id,name,kind)",
+                        fields="nextPageToken, files(mimeType,id,name,kind,size)",
                         pageToken=nextPageToken,
                     )
                     .execute()
