@@ -17,7 +17,7 @@ cloud_logger = CloudLogger()
 def get_company_features(
     *,
     db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.is_assistant_and_more),
+    current_user: User = Depends(deps.is_admin),
 ):
     try:
         return crud.company_feature.get_all(db=db)
