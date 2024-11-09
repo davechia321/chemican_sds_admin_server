@@ -76,10 +76,22 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
                 .count()
             )
 
-    def suspend_owned_by_company_id(self, db: Session, *, company_id: str):
+    def suspend_by_disabling_feature(self, db: Session, *, company_id: str):
         (db.query(DynamicList)
          .filter(DynamicList.company_id == company_id)
-         .filter(DynamicList.created_by != "ケミカン運営")
+         .filter(DynamicList.name.not_in([
+            "毒物及び劇物取締法の規制対象物質を含む可能性のあるSDS",
+            "安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS",
+            "安衛法：皮膚等障害化学物質（労働安全衛生規則第594条の２（令和６年４月１日施行））及び特別規則に基づく不浸透性の保護具等の使用義務物質を含む可能性のあるSDS",
+            "安衛法：濃度基準値が設定されている対象物質を含む可能性のあるSDSのリスト（2025年10月施行分を含む）",
+            "安衛法：濃度基準値が設定されている対象物質を含む可能性のあるSDSのリスト",
+            "安衛法：強い変異原性が認められた化学物質を含む可能性のあるSDS",
+            "安衛法：「がん原性物質」及び「がん原性に係る指針対象物質に該当する物質」を含む可能性のあるSDS",
+            "化管法対象物質：令和４年度分までの排出量等の把握や令和４年度末までのSDS提供の対象",
+            "化管法対象物質：令和５年度分以降の排出量等の把握や令和５年度以降のSDS提供の対象",
+            "SDSの最終更新日・改訂日（作成日しか記載がない場合は作成日）から5年以上経過している可能性のあるSDS",
+            "REACH規則 SVHC対象物質（第31次まで）を含む可能性のあるSDS",
+         ]))
          .update({DynamicList.suspended_at: datetime.now()}, synchronize_session="fetch"))
         db.flush()
 

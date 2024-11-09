@@ -709,9 +709,9 @@ def update_active_company_feature(
             crud.user.bulk_update_role_by_company_id(
                 db, company_id=company_id, role_id=RoleId.USER_ADMIN
             )
-        # チェックリストは自作したものは更新停止になる
+        # チェックリストは特定のもの以外は更新停止になる
         if CompanyFeatureId.CREATE_CHECKLIST.value not in body.company_features:
-            crud.dynamic_list.suspend_owned_by_company_id(
+            crud.dynamic_list.suspend_by_disabling_feature(
                 db, company_id=company_id,
             )
 
