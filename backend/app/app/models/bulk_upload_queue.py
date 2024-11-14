@@ -20,10 +20,9 @@ class BulkUploadQueue(BaseModel):
     file_id = Column(String, default="")
     file_name = Column(String, default="")
     file_size = Column(String, default="")
-    status = Column(String, default="")
-    result = Column(String, default=None, nullable=True)
-    started_at = Column(DateTime, default=None, nullable=True)
-    finished_at = Column(DateTime, default=None, nullable=True)
+    status = Column(String, default="ready")
+    upload_filename = Column(String, default=None, nullable=True)
+    error = Column(String, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     job = relationship("BulkUploadJob", back_populates="queues", uselist=False)

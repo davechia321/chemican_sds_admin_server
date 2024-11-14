@@ -183,7 +183,7 @@ def bulk_upload_sds(
                 "file_id": file["id"],
                 "file_name": file["name"],
                 "file_size": file["size"],
-                "status": "unchecked",
+                "status": "ready",
             }
             for file in drive_files
         ]
@@ -238,4 +238,30 @@ def get_bulk_upload_jobs(
         return JSONResponse(
             status_code=500,
             content="Internal Server Error",
+        )
+
+
+@router.delete(
+    "/bulk_upload_jobs/{job_id}",
+    response_model=List[GetBulkUploadJobsResponse],
+)
+def delete_bulk_upload_job(
+    *,
+    db: Session = Depends(deps.get_db),
+    job_id: str,
+    _current_user: User = Depends(deps.is_manager_and_more),
+) -> Any:
+    try:
+        crud.bulk_upload_job.delete(db=db, id=job_id, deleted_at=datetime.now())
+        db.commit()
+        return JSONResponse(
+            status_code=200,
+            content="Success",
+        )
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            content={"detail": "削除処理でエラーが発生しました"},
+            status_code=500,
         )
