@@ -137,6 +137,17 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
+    def get_company_detail(self, db: Session, *, uuid: str) -> Optional[Company]:
+        return (
+            db.query(Company)
+            .options(
+                joinedload(Company.company_active_features),
+            )
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+
     def get_all_before_scheduled_at(
         self, db: Session, *, scheduled_at: datetime
     ) -> List[Company]:

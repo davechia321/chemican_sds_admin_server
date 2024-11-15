@@ -6,7 +6,7 @@ from typing import Any, List, Optional
 
 from app import crud, libs, schemas
 from app.api import deps
-from app.constant.enum import PlanId, RoleId
+from app.constant.enum import CompanyFeatureId, PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
@@ -24,7 +24,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -147,6 +147,30 @@ def count_companies(
 
         return JSONResponse(content=jsonable_encoder({"total": result}))
 
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
+@router.get("/{company_id}", response_model=schemas.company.CompanyDetailResponse)
+def get_company_detail(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        company = crud.company.get_company_detail(db, uuid=company_id)
+        if company is None:
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content="Bad Request",
+            )
+        return company
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -643,6 +667,56 @@ def get_company_departments(
         departments = crud.department.get_by_company_id(db=db, company_id=company_id)
         return departments
 
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
+class UpdateActiveCompanyFeatureBody(BaseModel):
+    company_features: List[str] = Field(default=[])
+
+    @validator("company_features")
+    def validate_company_features(cls, value):
+        for feature in value:
+            if feature not in CompanyFeatureId.get_values():
+                raise ValueError('Invalid company feature')
+        return value
+
+
+@router.put("/{company_id}/active_features")
+def update_active_company_feature(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    body: UpdateActiveCompanyFeatureBody = Body(...),
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
+        crud.company_active_feature.create_bulk(
+            db, company_id=company_id, company_features=body.company_features
+        )
+
+        # IPアドレス管理は未設定に戻る
+        if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in body.company_features:
+            crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
+        # ユーザー権限管理は管理者に戻る
+        if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in body.company_features:
+            crud.user.bulk_update_role_by_company_id(
+                db, company_id=company_id, role_id=RoleId.USER_ADMIN
+            )
+        # チェックリストは特定のもの以外は更新停止になる
+        if CompanyFeatureId.CREATE_CHECKLIST.value not in body.company_features:
+            crud.dynamic_list.suspend_by_disabling_feature(
+                db, company_id=company_id,
+            )
+
+        db.commit()
+        return JSONResponse(content={"detail": "Success"})
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
