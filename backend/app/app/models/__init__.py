@@ -5,10 +5,12 @@ from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
 from .company import Company  # noqa
+from .company_active_feature import CompanyActiveFeature  # noqa
 from .department import Department  # noqa
 from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list_result import DynamicListResult  # noqa
+from .m_company_feature import MCompanyFeature  # noqa
 from .m_composition import MComposition  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa
 from .m_language import MLanguage  # noqa

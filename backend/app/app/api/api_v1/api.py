@@ -10,6 +10,7 @@ from app.api.api_v1.endpoints.admin import \
     assistant_log_cross_check_comment as \
     admin_assistant_log_cross_check_comment
 from app.api.api_v1.endpoints.admin import company as admin_company
+from app.api.api_v1.endpoints.admin import company_feature as admin_company_feature
 from app.api.api_v1.endpoints.admin import dynamic_list as admin_dynamic_list
 from app.api.api_v1.endpoints.admin import \
     dynamic_list_result as admin_dynamic_list_result
@@ -25,6 +26,9 @@ api_router = APIRouter()
 # admin用API
 api_router.include_router(
     admin_company.router, prefix="/admin/companies", tags=["admin_companies"]
+)
+api_router.include_router(
+    admin_company_feature.router, prefix="/admin/company_features", tags=["admin_company_features"]
 )
 api_router.include_router(admin_sds.router, prefix="/admin/sdses", tags=["sdses"])
 api_router.include_router(admin_user.router, prefix="/admin/users", tags=["users"])

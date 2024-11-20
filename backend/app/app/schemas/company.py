@@ -4,6 +4,7 @@ from typing import Optional, List
 from app.schemas.base import BaseSchema
 
 from app.constant.enum import PlanId
+from app.schemas.company_feature import CompanyFeatureResponse
 from app.schemas.company_plan_schedule import CompanyPlanScheduleCreate
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
 
@@ -47,6 +48,20 @@ class CompanySummaryResponse(BaseSchema):
     created_at: Optional[datetime]
     scheduled_at: Optional[datetime] = None
     next_plan_id: Optional[int] = None
+
+
+class CompanyDetailResponse(BaseSchema):
+    uuid: str
+    name: str
+    phone: str
+    customer_id: Optional[str] = ""
+    subscription_id: str
+    plan_id: int
+    next_paid_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
+    renewed_at: Optional[datetime]
+    deleted_at: Optional[datetime] = None
+    company_active_features: Optional[List[CompanyFeatureResponse]] = []
 
 
 # Properties to receive via API on creation

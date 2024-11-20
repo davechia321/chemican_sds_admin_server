@@ -173,6 +173,16 @@ class StatusId(IntEnum):
         return ""
 
 
+class CompanyFeatureId(Enum):
+    MANAGE_IP_ADDRESS = "MANAGE_IP_ADDRESS"
+    MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
+    CREATE_CHECKLIST = "CREATE_CHECKLIST"
+
+    @classmethod
+    def get_values(self) -> List[str]:
+        return [self.MANAGE_IP_ADDRESS.value, self.MANAGE_USER_PERMISSION.value, self.CREATE_CHECKLIST.value]
+
+
 class OktaGroupId(Enum):
     ASSISTANT = settings.OKTA_GROUP_ID_ASSISTANT
     SUPERVISOR = settings.OKTA_GROUP_ID_SUPERVISOR

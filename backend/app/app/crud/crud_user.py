@@ -163,6 +163,15 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             update_data["hashed_password"] = hashed_password
         return super().update(db, db_obj=db_obj, obj_in=update_data)
 
+
+    def bulk_update_role_by_company_id(self, db: Session, *, company_id: str, role_id: int):
+        (db.query(User)
+         .filter(User.company_id == company_id)
+         .filter(User.deleted_at.is_(None))
+         .update({User.role_id: role_id}, synchronize_session="fetch"))
+        db.flush()
+
+
     def update_password(
         self, db: Session, *, db_obj: User, obj_in: UserUpdatePassword,
     ) -> User:

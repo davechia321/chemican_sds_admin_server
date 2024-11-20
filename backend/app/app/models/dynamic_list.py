@@ -33,6 +33,7 @@ class DynamicList(BaseModel):
     created_by = Column(String, index=True)
     query = Column(String)
     is_query_ready = Column(Boolean)
+    suspended_at = Column(DateTime, nullable=True)
     highlight = Column(JSONB, nullable=True)
     last_count = Column(Integer, default=0)
     company_id = Column(
