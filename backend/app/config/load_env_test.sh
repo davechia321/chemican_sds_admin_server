@@ -66,3 +66,6 @@ export OKTA_GROUP_ID_ADMIN=$(gcloud secrets versions access latest --secret="DEV
 export OKTA_GROUP_ID_ASSISTANT=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_ASSISTANT")
 export OKTA_GROUP_ID_SUPERVISOR=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_SUPERVISOR")
 export OKTA_GROUP_ID_MANAGER=$(gcloud secrets versions access latest --secret="DEV_OKTA_GROUP_ID_MANAGER")
+
+# 2024-12-10 added
+export GOOGLE_BULK_UPLOAD_CREDENTIALS=$(gcloud secrets versions access latest --secret="DEV_SERVICE_ACCOUNT_BULK_UPLOAD")
