@@ -37,3 +37,4 @@ class Company(BaseModel):
         uselist=True,
         lazy="noload"
     )
+    bulk_upload_jobs = relationship("BulkUploadJob", back_populates="company")

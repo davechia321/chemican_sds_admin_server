@@ -17,3 +17,4 @@ class Department(BaseModel):
 
     users = relationship("User", secondary="department_user", back_populates="departments", uselist=True, lazy="noload")
     sdses = relationship("Sds", secondary="sds_department", back_populates="departments", uselist=True, lazy="noload")
+    bulk_upload_jobs = relationship("BulkUploadJob", back_populates="department")

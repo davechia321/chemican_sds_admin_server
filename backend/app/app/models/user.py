@@ -43,3 +43,4 @@ class User(BaseModel):
     user_reanalysis_comment = relationship(
         "UserReanalysisComment", back_populates="user", uselist=True, lazy="noload"
     )
+    bulk_upload_jobs = relationship("BulkUploadJob", back_populates="user")
