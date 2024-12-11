@@ -124,8 +124,8 @@ async def update_admin_sds_assistant_log_end(
         prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)  # noqa E501
         if prev_assistant_log is None:
             return JSONResponse(content="Bad Request", status_code=400)
-
-        sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log.sds_id)
+        sds_id = prev_assistant_log.sds_id
+        sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id >= StatusId.SECOND_CHECK_PROCESSING:
@@ -133,7 +133,7 @@ async def update_admin_sds_assistant_log_end(
                 content={"detail": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400  # noqa E501
             )
 
-        prev_assistant_log_list = crud.assistant_log.get_by_sds_id(db=db, sds_id=prev_assistant_log.sds_id)  # noqa E501
+        prev_assistant_log_list = crud.assistant_log.get_by_sds_id(db=db, sds_id=sds_id)  # noqa E501
 
         for prev_assistant_log in prev_assistant_log_list:
             obj_in_assistant_log = AssistantLogUpdate(
@@ -148,7 +148,7 @@ async def update_admin_sds_assistant_log_end(
 
         crud.sds.update_sds_status_id(
             db=db,
-            sds_id=prev_assistant_log.sds_id,
+            sds_id=sds_id,
             obj_in=SdsUpdateStatusId(
                 status_id=StatusId.FIRST_CHECK_DONE),  # type: ignore
         )
@@ -164,20 +164,21 @@ async def update_admin_sds_assistant_log_end(
 
         # 仕分け者レベル以上は、2次チェック完了とする
         if is_supervisor_and_more:
-            crud.sds.update_sds_status_id(
-                db=db,
-                sds_id=prev_assistant_log.sds_id,
-                obj_in=SdsUpdateStatusId(
-                    status_id=StatusId.SECOND_CHECK_DONE),  # type: ignore
-            )
+            for prev_assistant_log in prev_assistant_log_list:
+                crud.sds.update_sds_status_id(
+                    db=db,
+                    sds_id=sds_id,
+                    obj_in=SdsUpdateStatusId(
+                        status_id=StatusId.SECOND_CHECK_DONE),  # type: ignore
+                )
 
-            obj_in_assistant_cross_check_log = AssistantLogCrossCheckCreate(
-                sds_id=prev_assistant_log.sds_id,
-                user_id=current_user.uuid,
-                started_at=datetime.now(),
-                ended_at=datetime.now()
-            )  # type: ignore
-            crud.assistant_log_cross_check.create(db=db, obj_in=obj_in_assistant_cross_check_log)  # noqa E501
+                obj_in_assistant_cross_check_log = AssistantLogCrossCheckCreate(
+                    sds_id=sds_id,
+                    user_id=prev_assistant_log.user_id,
+                    started_at=datetime.now(),
+                    ended_at=datetime.now()
+                )  # type: ignore
+                crud.assistant_log_cross_check.create(db=db, obj_in=obj_in_assistant_cross_check_log)  # noqa E501
 
         db.commit()
 
