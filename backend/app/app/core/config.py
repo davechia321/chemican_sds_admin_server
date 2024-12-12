@@ -118,6 +118,7 @@ class Settings(BaseSettings):
 
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
+    GOOGLE_BULK_UPLOAD_CREDENTIALS: str
 
     BOT_USER_UUID: str
 

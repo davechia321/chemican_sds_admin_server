@@ -39,8 +39,6 @@ class AdminUser(BaseModel):
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )
     assistant_log_cannot_analysis = relationship(
-        "AssistantLogCannotAnalysis",
-        back_populates="user",
-        uselist=True,
-        lazy="noload"
+        "AssistantLogCannotAnalysis", back_populates="user", uselist=True, lazy="noload"
     )
+    bulk_upload_jobs = relationship("BulkUploadJob", back_populates="admin_user")

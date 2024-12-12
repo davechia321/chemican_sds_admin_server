@@ -18,7 +18,7 @@ from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
-
+from app.api.api_v1.endpoints.admin import tool as admin_tool
 from fastapi import APIRouter
 
 api_router = APIRouter()
@@ -72,3 +72,4 @@ api_router.include_router(
     prefix="/admin/assistant/log/reconfirmation",
     tags=["admin_assistant_log_reconfirmation"],
 )
+api_router.include_router(admin_tool.router, prefix="/admin/tool", tags=["tool"])

@@ -5,6 +5,8 @@ from .crud_assistant_log_cannot_analysis import assistant_log_cannot_analysis
 from .crud_assistant_log_cross_check import assistant_log_cross_check
 from .crud_assistant_log_cross_check_comment import assistant_log_cross_check_comment
 from .crud_assistant_log_reconfirmation import assistant_log_reconfirmation
+from .crud_bulk_upload_job import bulk_upload_job
+from .crud_bulk_upload_queue import bulk_upload_queue
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_feature import company_feature
