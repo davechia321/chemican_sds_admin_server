@@ -6,13 +6,13 @@ from typing import Any, List, Optional
 
 from app import crud, libs, schemas
 from app.api import deps
-from app.constant.enum import CompanyFeatureId, PlanId, RoleId
+from app.constant.enum import BlockType, CompanyFeatureId, PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
-from app.schemas import DepartmentCreate, DepartmentUserCreate
+from app.schemas import BlockedUserBulkCreate, DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.company_plan_schedule import (
     CompanyPlanSchedule,
@@ -719,6 +719,16 @@ def update_active_company_feature(
             crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
                 db, company_id=company_id
             )
+
+        # 企業のユーザーを強制ログアウト対象にする
+        crud.blocked_user.create_or_update_bulk(
+            db,
+            obj_in=BlockedUserBulkCreate(
+                company_id=company_id,
+                block_type=BlockType.FORCE_LOGOUT,
+                reason="active company features changed",
+            )
+        )
 
         db.commit()
         return JSONResponse(content={"detail": "Success"})
