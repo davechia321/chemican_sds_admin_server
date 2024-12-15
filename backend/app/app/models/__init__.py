@@ -4,6 +4,7 @@ from .assistant_log_cannot_analysis import AssistantLogCannotAnalysis  # noqa
 from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
+from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
 from .department import Department  # noqa
