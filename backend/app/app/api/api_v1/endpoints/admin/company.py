@@ -527,7 +527,7 @@ def execute_scheduled_plan_changes(
             companies_text += f"\n・{company.name}({company.uuid})"
         sendSuccess(
             url=settings.SLACK_WEBHOOK_URL_PLAN,
-            text=f"以下の企業の契約フラン変更を実行します{companies_text}",
+            text=f"以下の企業の契約プラン変更を実行します{companies_text}",
         )
 
         # プラン変更
