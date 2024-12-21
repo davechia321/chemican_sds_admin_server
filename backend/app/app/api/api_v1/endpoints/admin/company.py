@@ -12,7 +12,13 @@ from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
-from app.schemas import BlockedUserBulkCreate, DepartmentCreate, DepartmentUserCreate
+from app.schemas import (
+    BlockedUserBulkCreate,
+    CompanyFeatureSwitchScheduleCreate,
+    CompanyFeatureSwitchScheduleResponse,
+    DepartmentCreate,
+    DepartmentUserCreate
+)
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.company_plan_schedule import (
     CompanyPlanSchedule,
@@ -678,6 +684,7 @@ def get_company_departments(
 
 class UpdateActiveCompanyFeatureBody(BaseModel):
     company_features: List[str] = Field(default=[])
+    scheduled_at: Optional[datetime] = None
 
     @validator("company_features")
     def validate_company_features(cls, value):
@@ -696,6 +703,19 @@ def update_active_company_feature(
     current_user: User = Depends(deps.is_admin),
 ):
     try:
+        # 予約の場合はスケジュールのみを登録する
+        if body.scheduled_at is not None:
+            crud.company_feature_switch_schedule.create(
+                db,
+                obj_in=CompanyFeatureSwitchScheduleCreate(
+                    company_id=company_id,
+                    next_active_feature_ids=",".join(sorted(body.company_features)),
+                    scheduled_at=body.scheduled_at,
+                )
+            )
+            db.commit()
+            return JSONResponse(content={"detail": "Success"})
+
         crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
         crud.company_active_feature.create_bulk(
             db, company_id=company_id, company_features=body.company_features

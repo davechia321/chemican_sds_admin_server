@@ -4,9 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
 from app.models import CompanyFeatureSwitchSchedule
+from app.schemas import CompanyFeatureSwitchScheduleCreate
 
 
-class CRUDCompanyFeatureSwitchSchedule(CRUDBase[CompanyFeatureSwitchSchedule, None, None]):
+class CRUDCompanyFeatureSwitchSchedule(CRUDBase[CompanyFeatureSwitchSchedule, CompanyFeatureSwitchScheduleCreate, None]):
     def get_scheduled_by_company_id(
         self,
         db: Session,

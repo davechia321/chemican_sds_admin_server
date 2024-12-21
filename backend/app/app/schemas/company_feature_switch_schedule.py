@@ -12,3 +12,10 @@ class CompanyFeatureSwitchScheduleResponse(BaseSchema):
     completed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
 
+
+class CompanyFeatureSwitchScheduleCreate(BaseSchema):
+    company_id: str
+    # カンマ区切り文字列
+    next_active_feature_ids: str
+    scheduled_at: datetime
+
