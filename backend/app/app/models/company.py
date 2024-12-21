@@ -37,4 +37,7 @@ class Company(BaseModel):
         uselist=True,
         lazy="noload"
     )
+    company_feature_switch_schedules = relationship(
+        "CompanyFeatureSwitchSchedule", back_populates="company", lazy="noload"
+    )
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="company")

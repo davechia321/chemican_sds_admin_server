@@ -11,6 +11,7 @@ from .crud_bulk_upload_queue import bulk_upload_queue
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_feature import company_feature
+from .crud_company_feature_switch_schedule import company_feature_switch_schedule
 from .crud_department import department
 from .crud_department_user import department_user
 from .crud_dynamic_list import dynamic_list

@@ -1,0 +1,14 @@
+from datetime import datetime
+from typing import Optional
+
+from app.schemas import BaseSchema
+
+
+class CompanyFeatureSwitchScheduleResponse(BaseSchema):
+    id: int
+    company_id: str
+    next_active_feature_ids: str
+    scheduled_at: datetime
+    completed_at: Optional[datetime] = None
+    deleted_at: Optional[datetime] = None
+
