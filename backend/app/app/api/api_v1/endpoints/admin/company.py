@@ -682,6 +682,36 @@ def get_company_departments(
         )
 
 
+@router.get(
+    "/{company_id}/company_features/schedules",
+    response_model=List[CompanyFeatureSwitchScheduleResponse]
+)
+def get_company_feature_switch_schedule(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        scheduled_data = crud.company_feature_switch_schedule.get_scheduled_by_company_id(db, company_id)
+        response = [CompanyFeatureSwitchScheduleResponse(
+            id=data.id,
+            company_id=data.company_id,
+            next_active_feature_ids=data.next_active_feature_ids.split(",") if data.next_active_feature_ids else [],
+            scheduled_at=data.scheduled_at,
+            completed_at=data.completed_at,
+            deleted_at=data.deleted_at,
+        ) for data in scheduled_data]
+        return response
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
 class UpdateActiveCompanyFeatureBody(BaseModel):
     company_features: List[str] = Field(default=[])
     scheduled_at: Optional[datetime] = None

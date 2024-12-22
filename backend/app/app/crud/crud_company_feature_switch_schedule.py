@@ -17,6 +17,7 @@ class CRUDCompanyFeatureSwitchSchedule(CRUDBase[CompanyFeatureSwitchSchedule, Co
                 .filter(CompanyFeatureSwitchSchedule.company_id == company_id)
                 .filter(CompanyFeatureSwitchSchedule.completed_at.is_(None))
                 .filter(CompanyFeatureSwitchSchedule.deleted_at.is_(None))
+                .order_by(CompanyFeatureSwitchSchedule.scheduled_at.asc())
                 .all())
 
 company_feature_switch_schedule = CRUDCompanyFeatureSwitchSchedule(CompanyFeatureSwitchSchedule)

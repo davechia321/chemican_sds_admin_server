@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from app.schemas import BaseSchema
 
@@ -7,7 +7,7 @@ from app.schemas import BaseSchema
 class CompanyFeatureSwitchScheduleResponse(BaseSchema):
     id: int
     company_id: str
-    next_active_feature_ids: str
+    next_active_feature_ids: List[str] = []
     scheduled_at: datetime
     completed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
