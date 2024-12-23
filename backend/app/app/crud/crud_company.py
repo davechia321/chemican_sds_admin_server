@@ -50,6 +50,22 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         skip: int = 0,
         limit: int = 15,
     ) -> List[CompanySummaryResponse]:
+        oldest_users = (
+            db.query(
+                User.company_id,
+                User.first_name.label('first_name'),
+                User.last_name.label('last_name'),
+                User.email.label('email'),
+            )
+            .filter(User.deleted_at.is_(None))
+            .order_by(
+                User.company_id,
+                User.created_at.asc()
+            )
+            .distinct(User.company_id)
+            .subquery()
+        )
+
         query = (
             db.query(
                 Company.uuid,
@@ -60,6 +76,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                 Company.created_at,
                 CompanyPlanSchedule.scheduled_at,
                 CompanyPlanSchedule.next_plan_id,
+                oldest_users.c.first_name,
+                oldest_users.c.last_name,
+                oldest_users.c.email,
             )
             .outerjoin(
                 CompanyPlanSchedule,
@@ -68,8 +87,13 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                     CompanyPlanSchedule.deleted_at.is_(None),
                 ),
             )
+            .outerjoin(
+                oldest_users,
+                oldest_users.c.company_id == Company.uuid,
+            )
             .filter(Company.deleted_at.is_(None))
         )
+
         if searchQuery is not None and len(searchQuery) > 0:
             query = query.filter(
                 or_(
@@ -77,7 +101,33 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                     Company.uuid.ilike(f"%%{searchQuery}%%"),
                 )
             )
-        return query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+        results = query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+
+        formatted_results = []
+        for result in results:
+            contact_name = None
+            if result.first_name or result.last_name:
+                name_parts = []
+                if result.last_name:
+                    name_parts.append(result.last_name)
+                if result.first_name:
+                    name_parts.append(result.first_name)
+                contact_name = " ".join(name_parts)
+
+            formatted_results.append({
+                "uuid": result.uuid,
+                "name": result.name,
+                "plan_id": result.plan_id,
+                "subscribed_at": result.subscribed_at,
+                "renewed_at": result.renewed_at,
+                "created_at": result.created_at,
+                "scheduled_at": result.scheduled_at,
+                "next_plan_id": result.next_plan_id,
+                "contact_name": contact_name,
+                "contact_email": result.email,
+            })
+
+        return formatted_results
 
     def count_company_summaries(self, db: Session, searchQuery: str) -> int:
         query = db.query(Company).filter(Company.deleted_at.is_(None))

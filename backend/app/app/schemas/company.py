@@ -49,6 +49,8 @@ class CompanySummaryResponse(BaseSchema):
     created_at: Optional[datetime]
     scheduled_at: Optional[datetime] = None
     next_plan_id: Optional[int] = None
+    contact_name: Optional[str] = None
+    contact_email: Optional[str] = None
 
 
 class CompanyDetailResponse(BaseSchema):
