@@ -19,3 +19,15 @@ class CompanyFeatureSwitchScheduleCreate(BaseSchema):
     next_active_feature_ids: str
     scheduled_at: datetime
 
+
+class CompanyFeatureSwitchScheduleUpdate(BaseSchema):
+    completed_at: Optional[datetime] = None
+    deleted_at: Optional[datetime] = None
+
+
+class CompanyFeatureSwitchSchedulePatch(BaseSchema):
+    id: int
+    company_id: str
+    company_name: str
+    current_features: List[str] = []
+    next_features: List[str] = []

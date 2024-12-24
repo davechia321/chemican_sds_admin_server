@@ -712,6 +712,47 @@ def get_company_feature_switch_schedule(
         )
 
 
+def update_company_features(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    company_features: List[str]
+):
+    crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
+    crud.company_active_feature.create_bulk(
+        db, company_id=company_id, company_features=company_features
+    )
+
+    # IPアドレス管理は未設定に戻る
+    if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in company_features:
+        crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
+    # ユーザー権限管理は管理者に戻る
+    if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in company_features:
+        crud.user.bulk_update_role_by_company_id(
+            db, company_id=company_id, role_id=RoleId.USER_ADMIN
+        )
+    # チェックリストは特定のもの以外は更新停止になる
+    if CompanyFeatureId.CREATE_CHECKLIST.value not in company_features:
+        crud.dynamic_list.suspend_by_disabling_feature(
+            db, company_id=company_id,
+        )
+    # SMS認証は未設定に戻す
+    if CompanyFeatureId.MANAGE_SMS_AUTHENTICATION.value not in company_features:
+        crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
+            db, company_id=company_id
+        )
+
+    # 企業のユーザーを強制ログアウト対象にする
+    company_users = crud.user.get_all_by_company_id(db, company_id=company_id)
+    crud.blocked_user.create_or_update_bulk(
+        db,
+        company_users=company_users,
+        block_type=BlockType.FORCE_LOGOUT,
+        reason="active company features changed",
+    )
+    db.flush()
+
+
 class UpdateActiveCompanyFeatureBody(BaseModel):
     company_features: List[str] = Field(default=[])
     scheduled_at: Optional[datetime] = None
@@ -746,41 +787,9 @@ def update_active_company_feature(
             db.commit()
             return JSONResponse(content={"detail": "Success"})
 
-        crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
-        crud.company_active_feature.create_bulk(
-            db, company_id=company_id, company_features=body.company_features
-        )
-
-        # IPアドレス管理は未設定に戻る
-        if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in body.company_features:
-            crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
-        # ユーザー権限管理は管理者に戻る
-        if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in body.company_features:
-            crud.user.bulk_update_role_by_company_id(
-                db, company_id=company_id, role_id=RoleId.USER_ADMIN
-            )
-        # チェックリストは特定のもの以外は更新停止になる
-        if CompanyFeatureId.CREATE_CHECKLIST.value not in body.company_features:
-            crud.dynamic_list.suspend_by_disabling_feature(
-                db, company_id=company_id,
-            )
-        # SMS認証は未設定に戻す
-        if CompanyFeatureId.MANAGE_SMS_AUTHENTICATION.value not in body.company_features:
-            crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
-                db, company_id=company_id
-            )
-
-        # 企業のユーザーを強制ログアウト対象にする
-        crud.blocked_user.create_or_update_bulk(
-            db,
-            obj_in=BlockedUserBulkCreate(
-                company_id=company_id,
-                block_type=BlockType.FORCE_LOGOUT,
-                reason="active company features changed",
-            )
-        )
-
+        update_company_features(db=db, company_id=company_id, company_features=body.company_features)
         db.commit()
+
         return JSONResponse(content={"detail": "Success"})
     except Exception as e:
         db.rollback()

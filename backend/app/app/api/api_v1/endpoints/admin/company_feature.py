@@ -1,13 +1,22 @@
+from datetime import datetime, timedelta
+import os
 from typing import List
 
-from fastapi import APIRouter, Body, Depends, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import jwt
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
+from app.api.api_v1.endpoints.admin.company import update_company_features
+from app.core.config import settings
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
+from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
+from app.schemas.company_feature_switch_schedule import CompanyFeatureSwitchSchedulePatch, \
+    CompanyFeatureSwitchScheduleUpdate
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -28,3 +37,88 @@ def get_company_features(
             status_code=status.HTTP_400_BAD_REQUEST,
             content="Bad Request",
         )
+
+
+@router.patch("/execute_scheduled")
+def execute_scheduled_company_features_change(
+    *,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
+    db: Session = Depends(deps.get_db),
+):
+    try:
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(
+                content={"detail": "トークン不一致です"}, status_code=401
+            )
+
+        # 対象のスケジュール一覧を取得
+        # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
+        checkdate = datetime.utcnow() + timedelta(hours=9)
+        planed_schedules = crud.company_feature_switch_schedule.get_all_before_scheduled_at(db, scheduled_at=checkdate)
+
+        if len(planed_schedules) == 0:
+            return Response()
+
+        companies_text = ""
+
+        schedules = []
+        for schedule in planed_schedules:
+            companies_text += f"\n・{schedule.company.name}({schedule.company.uuid})"
+            schedules.append(CompanyFeatureSwitchSchedulePatch(
+                id=schedule.id,
+                company_id=schedule.company_id,
+                company_name=schedule.company.name,
+                current_features=[feature.id for feature in schedule.company.company_active_features],
+                next_features=schedule.next_active_feature_ids.split(",") if schedule.next_active_feature_ids != "" else [],
+            ))
+
+        sendSuccess(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text=f"以下の企業の機能変更を実行します{companies_text}",
+        )
+
+        # 機能制限変更
+        # TODO: 1企業ごとの非同期実行が望ましい
+        for schedule in schedules:
+            completed_text = f"企業名: {schedule.company_name}({schedule.company_id})"
+            completed_text += f"\n変更前: {','.join(schedule.current_features)}"
+            completed_text += f"\n変更後: {','.join(schedule.next_features)}"
+
+            update_company_features(
+                db=db,
+                company_id=schedule.company_id,
+                company_features=schedule.next_features,
+            )
+
+            crud.company_feature_switch_schedule.update(
+                db=db,
+                id=schedule.id,
+                obj_in=CompanyFeatureSwitchScheduleUpdate(
+                    completed_at=datetime.now()
+                )
+            )
+            db.commit()
+
+            sendSuccess(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"スケジュールされた機能制限変更が実行されました。\n{completed_text}",
+            )
+
+        return JSONResponse(content={"result count": len(schedules)})
+
+    except Exception as e:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text="機能制限変更の実行中にエラーが発生しました。",
+        )
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"detail": "機能制限変更の実行中にエラーが発生しました。"}, status_code=400)
