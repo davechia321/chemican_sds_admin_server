@@ -20,11 +20,6 @@ class CompanyFeatureSwitchScheduleCreate(BaseSchema):
     scheduled_at: datetime
 
 
-class CompanyFeatureSwitchScheduleUpdate(BaseSchema):
-    completed_at: Optional[datetime] = None
-    deleted_at: Optional[datetime] = None
-
-
 class CompanyFeatureSwitchSchedulePatch(BaseSchema):
     id: int
     company_id: str

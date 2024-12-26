@@ -6,13 +6,13 @@ from sqlalchemy.orm import Session, joinedload
 from app.crud.base import CRUDBase
 from app.models import CompanyFeatureSwitchSchedule
 from app.schemas import CompanyFeatureSwitchScheduleCreate
-from app.schemas.company_feature_switch_schedule import CompanyFeatureSwitchScheduleUpdate
-
 
 class CRUDCompanyFeatureSwitchSchedule(CRUDBase[CompanyFeatureSwitchSchedule, CompanyFeatureSwitchScheduleCreate, None]):
-    def get_by_id(self, db: Session, id: int) -> CompanyFeatureSwitchSchedule:
+    def get_by_id_and_company_id(self, db: Session, id: int, company_id: str) -> CompanyFeatureSwitchSchedule:
         return (db.query(CompanyFeatureSwitchSchedule)
-                .get(id))
+                .filter(CompanyFeatureSwitchSchedule.id == id)
+                .filter(CompanyFeatureSwitchSchedule.company_id == company_id)
+                .first())
 
     def get_scheduled_by_company_id(
         self,
@@ -35,20 +35,18 @@ class CRUDCompanyFeatureSwitchSchedule(CRUDBase[CompanyFeatureSwitchSchedule, Co
                 .order_by(CompanyFeatureSwitchSchedule.scheduled_at.asc())
                 .all())
 
-    def update(
+    def update_completed_at(
         self,
         db: Session,
         id: int,
-        obj_in: CompanyFeatureSwitchScheduleUpdate
+        company_id: str,
+        completed_at: datetime,
     ):
-        schedule = self.get_by_id(db, id)
+        schedule = self.get_by_id_and_company_id(db, id=id, company_id=company_id)
         if schedule is None:
             raise Exception
 
-        if obj_in.deleted_at is not None:
-            schedule.deleted_at = obj_in.deleted_at
-        if obj_in.completed_at is not None:
-            schedule.completed_at = obj_in.completed_at
+        schedule.completed_at = completed_at
         db.flush()
         return schedule
 

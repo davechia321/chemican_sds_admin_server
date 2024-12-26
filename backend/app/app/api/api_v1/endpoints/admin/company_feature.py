@@ -14,9 +14,8 @@ from app.api.api_v1.endpoints.admin.company import update_company_features
 from app.core.config import settings
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
-from app.schemas.company_feature_switch_schedule import CompanyFeatureSwitchSchedulePatch, \
-    CompanyFeatureSwitchScheduleUpdate
+from app.plugin.slack import sendError, sendSuccess
+from app.schemas.company_feature_switch_schedule import CompanyFeatureSwitchSchedulePatch
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -98,12 +97,11 @@ def execute_scheduled_company_features_change(
                 company_features=schedule.next_features,
             )
 
-            crud.company_feature_switch_schedule.update(
+            crud.company_feature_switch_schedule.update_completed_at(
                 db=db,
                 id=schedule.id,
-                obj_in=CompanyFeatureSwitchScheduleUpdate(
-                    completed_at=datetime.now()
-                )
+                company_id=schedule.company_id,
+                completed_at=datetime.now()
             )
             db.commit()
 
