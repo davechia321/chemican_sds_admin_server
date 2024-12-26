@@ -14,7 +14,7 @@ from app.api.api_v1.endpoints.admin.company import update_company_features
 from app.core.config import settings
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.slack import sendError, sendSuccess
+from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
 from app.schemas.company_feature_switch_schedule import CompanyFeatureSwitchSchedulePatch
 
 router = APIRouter()
@@ -79,7 +79,7 @@ def execute_scheduled_company_features_change(
                 next_features=schedule.next_active_feature_ids.split(",") if schedule.next_active_feature_ids != "" else [],
             ))
 
-        sendSuccess(
+        sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_PLAN,
             text=f"以下の企業の機能変更を実行します{companies_text}",
         )
