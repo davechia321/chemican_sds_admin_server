@@ -712,6 +712,28 @@ def get_company_feature_switch_schedule(
         )
 
 
+@router.delete(
+    "/{company_id}/company_features/schedules/{schedule_id}",
+)
+def delete_company_feature_switch_schedule(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    schedule_id: int,
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        crud.company_feature_switch_schedule.delete(db, schedule_id=schedule_id, company_id=company_id)
+        db.commit()
+        return JSONResponse(content={"detail": "Success"})
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
 def update_company_features(
     *,
     db: Session = Depends(deps.get_db),

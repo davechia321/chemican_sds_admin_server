@@ -50,5 +50,13 @@ class CRUDCompanyFeatureSwitchSchedule(CRUDBase[CompanyFeatureSwitchSchedule, Co
         db.flush()
         return schedule
 
+    def delete(self, db: Session, schedule_id: int, company_id: str) -> CompanyFeatureSwitchSchedule:
+        schedule = self.get_by_id_and_company_id(db, id=schedule_id, company_id=company_id)
+        if schedule is None:
+            raise Exception
+        schedule.deleted_at = datetime.now()
+        db.flush()
+        return schedule
+
 
 company_feature_switch_schedule = CRUDCompanyFeatureSwitchSchedule(CompanyFeatureSwitchSchedule)
