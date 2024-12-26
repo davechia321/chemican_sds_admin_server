@@ -798,6 +798,15 @@ def update_active_company_feature(
     try:
         # 予約の場合はスケジュールのみを登録する
         if body.scheduled_at is not None:
+            #同日ですでに予約がある場合はエラー
+            schedules = crud.company_feature_switch_schedule.get_scheduled_by_company_id(db, company_id)
+            for schedule in schedules:
+                if schedule.scheduled_at.date() == body.scheduled_at.date():
+                    return JSONResponse(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        content={"detail": "同日の予約がすでに存在します。"},
+                    )
+
             crud.company_feature_switch_schedule.create(
                 db,
                 obj_in=CompanyFeatureSwitchScheduleCreate(
