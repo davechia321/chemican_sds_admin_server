@@ -4,13 +4,14 @@ import base64
 import uuid
 
 from app import crud, schemas
-from app.constant.enum import PlanId, RoleId, OktaGroupId
+from app.constant.enum import CompanyFeatureId, PlanId, RoleId, OktaGroupId
 from app.core.config import settings
 from app.models.sds import Sds
 from app.models.user import User
 from app.tests.constant.seed import (customer_company_other_user_phone,
                                      customer_company_other_user_position)
 from app.tests.utils.utils import random_email
+from app.tests.utils.creator import create_company_feature_switch_schedule, create_company_v2
 
 import pytest
 from fastapi import status
@@ -790,3 +791,146 @@ def test_count_companies(
     assert r.status_code == status.HTTP_200_OK
     response = r.json()
     assert response["total"] == 12
+
+
+def test_get_company_feature_switch_schedule(
+    client: TestClient,
+    db: Session,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    teardown,
+    mocker
+):
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            None,
+            None,
+        ),
+    )
+
+    company = create_company_v2(db=db)
+    schedule = create_company_feature_switch_schedule(
+        db=db,
+        company_id=company.uuid,
+        next_active_feature_ids=",".join(
+            [CompanyFeatureId.CREATE_CHECKLIST.value, CompanyFeatureId.MANAGE_USER_PERMISSION.value]
+        ),
+        scheduled_at=datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    )
+
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{company.uuid}/company_features/schedules",
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert r.status_code == status.HTTP_200_OK
+    response = r.json()[0]
+    assert response["company_id"] == schedule.company_id
+    assert len(response["next_active_feature_ids"]) == 2
+    assert response["scheduled_at"] == schedule.scheduled_at.strftime("%Y-%m-%dT%H:%M:%S")
+    assert response["completed_at"] is None
+    assert response["deleted_at"] is None
+
+
+def test_update_company_active_features(
+    client: TestClient,
+    db: Session,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    teardown,
+    mocker
+):
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            None,
+            None,
+        ),
+    )
+    company = create_company_v2(db=db)
+    data = {
+        "company_features": [CompanyFeatureId.CREATE_CHECKLIST.value],
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{company.uuid}/active_features",
+        headers=dict(Authorization="Bearer thisismocktoken"),
+        json=data,
+    )
+    assert r.status_code == status.HTTP_200_OK
+    updated_company = crud.company.get_company_detail(db=db, uuid=company.uuid)
+    assert len(updated_company.company_active_features) == 1
+
+
+def test_create_company_feature_switch_schedule(
+    client: TestClient,
+    db: Session,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    teardown,
+    mocker
+):
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            None,
+            None,
+        ),
+    )
+
+    company = create_company_v2(db=db)
+    data = {
+        "company_features": [
+            CompanyFeatureId.CREATE_CHECKLIST.value,
+        ],
+        "scheduled_at": datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{company.uuid}/active_features",
+        headers=dict(Authorization="Bearer thisismocktoken"),
+        json=data,
+    )
+    assert r.status_code == status.HTTP_200_OK
+
+def test_delete_company_feature_switch_schedule(
+    client: TestClient,
+    db: Session,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    teardown,
+    mocker
+):
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            None,
+            None,
+        ),
+    )
+
+    company = create_company_v2(db=db)
+    schedule = create_company_feature_switch_schedule(
+        db=db,
+        company_id=company.uuid,
+    )
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{company.uuid}/company_features/schedules/{schedule.id}",
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert r.status_code == status.HTTP_200_OK
+
+
+
+
+    # mock_slack_notification,
