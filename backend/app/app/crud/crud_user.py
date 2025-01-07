@@ -181,6 +181,14 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         db.flush()
 
 
+    def bulk_update_reset_tfa_phone_number_by_company_id(self, db: Session, *, company_id: str):
+        (db.query(User)
+         .filter(User.company_id == company_id)
+         .filter(User.deleted_at.is_(None))
+         .update({User.tfa_phone_number: None}, synchronize_session="fetch"))
+        db.flush()
+
+
     def update_password(
         self, db: Session, *, db_obj: User, obj_in: UserUpdatePassword,
     ) -> User:
