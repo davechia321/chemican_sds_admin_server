@@ -714,8 +714,8 @@ def update_active_company_feature(
             crud.dynamic_list.suspend_by_disabling_feature(
                 db, company_id=company_id,
             )
-        # 二要素認証は未設定に戻す
-        if CompanyFeatureId.MANAGE_MULTI_FACTOR_AUTHENTICATION.value not in body.company_features:
+        # SMS認証は未設定に戻す
+        if CompanyFeatureId.MANAGE_SMS_AUTHENTICATION.value not in body.company_features:
             crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
                 db, company_id=company_id
             )
