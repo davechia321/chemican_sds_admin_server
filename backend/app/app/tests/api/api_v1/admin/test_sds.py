@@ -1838,16 +1838,16 @@ def test_update_sds_by_ai_by_role(
     mocker,
 ) -> None:
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.publish",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.create_task",
+        return_value=SimpleNamespace(**{"name": "mocked-task-name"}),
     )
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.topic_path",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.queue_path",
+        return_value="projects/test-project/locations/test-location/queues/test-queue",
     )
     mocker.patch(
-        "google.oauth2.service_account.Credentials.from_service_account_info",
-        return_value=dict(id=""),
+        "google.oauth2.service_account.Credentials.from_service_account_file",
+        return_value=SimpleNamespace(**{"project_id": "test-project"}),
     )
     crud.sds.update_sds_status_id(
         db=db,
@@ -1940,16 +1940,16 @@ def test_update_sds_by_ai_by_status(
     mocker,
 ) -> None:
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.publish",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.create_task",
+        return_value=SimpleNamespace(**{"name": "mocked-task-name"}),
     )
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.topic_path",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.queue_path",
+        return_value="projects/test-project/locations/test-location/queues/test-queue",
     )
     mocker.patch(
-        "google.oauth2.service_account.Credentials.from_service_account_info",
-        return_value=dict(id=""),
+        "google.oauth2.service_account.Credentials.from_service_account_file",
+        return_value=SimpleNamespace(**{"project_id": "test-project"}),
     )
     crud.sds.update_sds_status_id(
         db=db,
