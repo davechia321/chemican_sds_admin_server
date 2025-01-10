@@ -6,6 +6,7 @@ from typing import Any, List, Optional
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
+from app.core.security import generate_jwt_token
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
@@ -995,7 +996,7 @@ def update_sds_by_ai(
         parent = client.queue_path(project, location, queue)
 
         access_token = generate_jwt_token(
-            uuid="BOT_USER_UUID",
+            uuid=settings.BOT_USER_UUID,
             delta=timedelta(minutes=60 * 24 * 3),
         )
 
