@@ -1932,6 +1932,9 @@ def test_update_sds_by_ai_by_status(
     teardown_before_test,
     create_company,
     create_user,
+    create_sds_uploading,
+    create_sds_assort,
+    create_sdses_assort_done,
     create_sds_first_check_processing_nodata,
     db: Session,
     teardown,
@@ -1951,13 +1954,7 @@ def test_update_sds_by_ai_by_status(
         "google.oauth2.service_account.Credentials.from_service_account_file",
         return_value=SimpleNamespace(**{"project_id": "test-project"}),
     )
-    crud.sds.update_sds_status_id(
-        db=db,
-        obj_in=schemas.sds.SdsUpdateStatusId(
-            status_id=status_id,
-        ),
-        sds_id=create_sds_first_check_processing_nodata.uuid,
-    )
+
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
         customer_id="",
@@ -2009,8 +2006,20 @@ def test_update_sds_by_ai_by_status(
             None,
         ),
     )
+
+    # Get the appropriate SDS UUID based on status
+    sds_uuid = None
+    if status_id == StatusId.UPLOADING:
+        sds_uuid = create_sds_uploading.uuid
+    elif status_id == StatusId.ASSORT:
+        sds_uuid = create_sds_assort.uuid
+    elif status_id == StatusId.ASSORT_DONE:
+        sds_uuid = create_sdses_assort_done[0].uuid
+    else:
+        sds_uuid = create_sds_first_check_processing_nodata.uuid
+
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}/analysis",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{sds_uuid}/analysis",
         headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
