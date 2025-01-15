@@ -22,8 +22,14 @@ from .assistant_log_cross_check_comment import (
     AssistantLogCrossCheckCommentCreate,
 )
 from .base import BaseSchema
+from .blocked_user import BlockedUserBase, BlockedUserCreate, BlockedUserBulkCreate, BlockedUserUpdate
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate
 from .company_feature import CompanyFeatureResponse
+from .company_feature_switch_schedule import (
+    CompanyFeatureSwitchScheduleResponse,
+    CompanyFeatureSwitchScheduleCreate,
+    CompanyFeatureSwitchSchedulePatch
+)
 from .company_plan_schedule import (
     CompanyPlanSchedule,
     CompanyPlanScheduleCreate,

@@ -5,11 +5,13 @@ from .crud_assistant_log_cannot_analysis import assistant_log_cannot_analysis
 from .crud_assistant_log_cross_check import assistant_log_cross_check
 from .crud_assistant_log_cross_check_comment import assistant_log_cross_check_comment
 from .crud_assistant_log_reconfirmation import assistant_log_reconfirmation
+from .crud_blocked_user import blocked_user
 from .crud_bulk_upload_job import bulk_upload_job
 from .crud_bulk_upload_queue import bulk_upload_queue
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_feature import company_feature
+from .crud_company_feature_switch_schedule import company_feature_switch_schedule
 from .crud_department import department
 from .crud_department_user import department_user
 from .crud_dynamic_list import dynamic_list

@@ -6,13 +6,19 @@ from typing import Any, List, Optional
 
 from app import crud, libs, schemas
 from app.api import deps
-from app.constant.enum import CompanyFeatureId, PlanId, RoleId
+from app.constant.enum import BlockType, CompanyFeatureId, PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendError, sendSlackNotification, sendSuccess
-from app.schemas import DepartmentCreate, DepartmentUserCreate
+from app.schemas import (
+    BlockedUserBulkCreate,
+    CompanyFeatureSwitchScheduleCreate,
+    CompanyFeatureSwitchScheduleResponse,
+    DepartmentCreate,
+    DepartmentUserCreate
+)
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.company_plan_schedule import (
     CompanyPlanSchedule,
@@ -527,7 +533,7 @@ def execute_scheduled_plan_changes(
             companies_text += f"\n・{company.name}({company.uuid})"
         sendSuccess(
             url=settings.SLACK_WEBHOOK_URL_PLAN,
-            text=f"以下の企業の契約フラン変更を実行します{companies_text}",
+            text=f"以下の企業の契約プラン変更を実行します{companies_text}",
         )
 
         # プラン変更
@@ -676,8 +682,102 @@ def get_company_departments(
         )
 
 
+@router.get(
+    "/{company_id}/company_features/schedules",
+    response_model=List[CompanyFeatureSwitchScheduleResponse]
+)
+def get_company_feature_switch_schedule(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        scheduled_data = crud.company_feature_switch_schedule.get_scheduled_by_company_id(db, company_id)
+        response = [CompanyFeatureSwitchScheduleResponse(
+            id=data.id,
+            company_id=data.company_id,
+            next_active_feature_ids=data.next_active_feature_ids.split(",") if data.next_active_feature_ids else [],
+            scheduled_at=data.scheduled_at,
+            completed_at=data.completed_at,
+            deleted_at=data.deleted_at,
+        ) for data in scheduled_data]
+        return response
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
+@router.delete(
+    "/{company_id}/company_features/schedules/{schedule_id}",
+)
+def delete_company_feature_switch_schedule(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    schedule_id: int,
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        crud.company_feature_switch_schedule.delete(db, schedule_id=schedule_id, company_id=company_id)
+        db.commit()
+        return JSONResponse(content={"detail": "Success"})
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+def update_company_features(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    company_features: List[str]
+):
+    crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
+    crud.company_active_feature.create_bulk(
+        db, company_id=company_id, company_features=company_features
+    )
+
+    # IPアドレス管理は未設定に戻る
+    if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in company_features:
+        crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
+    # ユーザー権限管理は管理者に戻る
+    if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in company_features:
+        crud.user.bulk_update_role_by_company_id(
+            db, company_id=company_id, role_id=RoleId.USER_ADMIN
+        )
+    # チェックリストは特定のもの以外は更新停止になる
+    if CompanyFeatureId.CREATE_CHECKLIST.value not in company_features:
+        crud.dynamic_list.suspend_by_disabling_feature(
+            db, company_id=company_id,
+        )
+    # SMS認証は未設定に戻す
+    if CompanyFeatureId.MANAGE_SMS_AUTHENTICATION.value not in company_features:
+        crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
+            db, company_id=company_id
+        )
+
+    # 企業のユーザーを強制ログアウト対象にする
+    company_users = crud.user.get_all_by_company_id(db, company_id=company_id)
+    crud.blocked_user.create_or_update_bulk(
+        db,
+        company_users=company_users,
+        block_type=BlockType.FORCE_LOGOUT,
+        reason="active company features changed",
+    )
+    db.flush()
+
+
 class UpdateActiveCompanyFeatureBody(BaseModel):
     company_features: List[str] = Field(default=[])
+    scheduled_at: Optional[datetime] = None
 
     @validator("company_features")
     def validate_company_features(cls, value):
@@ -696,31 +796,31 @@ def update_active_company_feature(
     current_user: User = Depends(deps.is_admin),
 ):
     try:
-        crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
-        crud.company_active_feature.create_bulk(
-            db, company_id=company_id, company_features=body.company_features
-        )
+        # 予約の場合はスケジュールのみを登録する
+        if body.scheduled_at is not None:
+            #同日ですでに予約がある場合はエラー
+            schedules = crud.company_feature_switch_schedule.get_scheduled_by_company_id(db, company_id)
+            for schedule in schedules:
+                if schedule.scheduled_at.date() == body.scheduled_at.date():
+                    return JSONResponse(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        content={"detail": "同日の予約がすでに存在します。"},
+                    )
 
-        # IPアドレス管理は未設定に戻る
-        if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in body.company_features:
-            crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
-        # ユーザー権限管理は管理者に戻る
-        if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in body.company_features:
-            crud.user.bulk_update_role_by_company_id(
-                db, company_id=company_id, role_id=RoleId.USER_ADMIN
+            crud.company_feature_switch_schedule.create(
+                db,
+                obj_in=CompanyFeatureSwitchScheduleCreate(
+                    company_id=company_id,
+                    next_active_feature_ids=",".join(sorted(body.company_features)),
+                    scheduled_at=body.scheduled_at,
+                )
             )
-        # チェックリストは特定のもの以外は更新停止になる
-        if CompanyFeatureId.CREATE_CHECKLIST.value not in body.company_features:
-            crud.dynamic_list.suspend_by_disabling_feature(
-                db, company_id=company_id,
-            )
-        # SMS認証は未設定に戻す
-        if CompanyFeatureId.MANAGE_SMS_AUTHENTICATION.value not in body.company_features:
-            crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
-                db, company_id=company_id
-            )
+            db.commit()
+            return JSONResponse(content={"detail": "Success"})
 
+        update_company_features(db=db, company_id=company_id, company_features=body.company_features)
         db.commit()
+
         return JSONResponse(content={"detail": "Success"})
     except Exception as e:
         db.rollback()

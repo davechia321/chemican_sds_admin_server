@@ -241,10 +241,7 @@ def get_bulk_upload_jobs(
         )
 
 
-@router.delete(
-    "/bulk_upload_jobs/{job_id}",
-    response_model=List[GetBulkUploadJobsResponse],
-)
+@router.delete("/bulk_upload_jobs/{job_id}")
 def delete_bulk_upload_job(
     *,
     db: Session = Depends(deps.get_db),
