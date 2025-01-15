@@ -1,4 +1,5 @@
 import copy
+import re
 import datetime
 from typing import List, Optional
 
@@ -207,30 +208,32 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ):
         common_uuid_list = set()
         for i, keyword in enumerate(keyword_list):
+            escaped_keyword = re.escape(keyword.lower())
+
             sds_uuid_list = set()
 
             sds_list_from_sds = db.query(Sds).filter(
-                (func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+                (func.lower(Sds.name)).regexp_match(generateRegex(escaped_keyword))).all()
             for sds in sds_list_from_sds:
                 sds_uuid_list.add(sds.uuid)
 
-            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
+            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(escaped_keyword))).all()  # noqa
             for product in sds_list_from_sds_product:
                 sds_uuid_list.add(product.sds_id)
 
-            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
+            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(escaped_keyword))).all()  # noqa
             for material in sds_list_from_material:
                 sds_uuid_list.add(material.sds_id)
 
-            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
+            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(escaped_keyword))).all()  # noqa
             for cas in sds_list_cas:
                 sds_uuid_list.add(cas.sds_id)
 
             law_id_row_list = db.query(MLaw.id).filter(func.lower(
-                MLaw.name).regexp_match(generateRegex(keyword))).all()
+                MLaw.name).regexp_match(generateRegex(escaped_keyword))).all()
             law_ids = set(x.id for x in law_id_row_list)
             regulation_id_row_list = (db.query(MRegulation.id)
-                                        .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                                        .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
             regulation_ids = set(x.id for x in regulation_id_row_list)
             sds_list_from_section15 = (db.query(SdsSection15.sds_id)
                                         .filter(or_(SdsSection15.law_id.in_(law_ids),
@@ -251,6 +254,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 common_uuid_list |= sds_uuid_list
             else:
                 common_uuid_list &= sds_uuid_list
+
+        for keyword in keyword_list:
+            common_uuid_list.add(keyword)
 
         return common_uuid_list
 

@@ -100,7 +100,6 @@ async def get_sdses(
         if is_supervisor_and_more is False:
             limit = 15
             page = 0
-        keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
         sdses = crud.sds.get_sdses(
             db=db,
