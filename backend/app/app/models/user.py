@@ -41,3 +41,4 @@ class User(BaseModel):
         "UserReanalysisComment", back_populates="user", uselist=True, lazy="noload"
     )
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="user")
+    blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")

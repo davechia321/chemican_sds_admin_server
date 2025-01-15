@@ -15,6 +15,7 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
                                StatusId)
 from app.core.config import settings
 from app.main import app
+from app.models import BlockedUser, CompanyActiveFeature, CompanyFeatureSwitchSchedule
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
@@ -4013,9 +4014,15 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(AdminUser).delete()
 
+    db.query(BlockedUser).delete()
+
     db.query(User).delete()
 
     db.query(WhitelistIp).delete()
+
+    db.query(CompanyActiveFeature).delete()
+
+    db.query(CompanyFeatureSwitchSchedule).delete()
 
     db.query(Company).delete()
 
@@ -4115,9 +4122,15 @@ def teardown(db: Session, worker_id):
 
     db.query(AdminUser).delete()
 
+    db.query(BlockedUser).delete()
+
     db.query(User).delete()
 
     db.query(WhitelistIp).delete()
+
+    db.query(CompanyActiveFeature).delete()
+
+    db.query(CompanyFeatureSwitchSchedule).delete()
 
     db.query(Company).delete()
 

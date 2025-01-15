@@ -26,6 +26,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_all_by_company_id(self, db: Session, company_id: str) -> List[User]:
         return (
             db.query(User)
+            .options(joinedload(User.blocked))
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
             .all()
