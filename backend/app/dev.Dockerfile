@@ -3,7 +3,7 @@ FROM python:3.9.7-buster
 WORKDIR /app
 
 # Poetryをインストール
-RUN curl -sSL https://install.python-poetry.org | python3 -
+RUN curl -sSL https://install.python-poetry.org | python3 - --version 1.8.4
 
 # パスにPoetryを追加
 ENV PATH="/root/.local/bin:$PATH"
