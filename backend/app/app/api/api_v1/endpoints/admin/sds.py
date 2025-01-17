@@ -987,7 +987,7 @@ def update_sds_by_ai(
         credentials = service_account.Credentials.from_service_account_file(
             filename=settings.GOOGLE_APPLICATION_CREDENTIALS
         )
-        client = tasks_v2.CloudTasksClient()
+        client = tasks_v2.CloudTasksClient(credentials=credentials)
 
         project = settings.PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID
         location = settings.PDF_ANALYSIS_CLOUD_TASKS_LOCATION
