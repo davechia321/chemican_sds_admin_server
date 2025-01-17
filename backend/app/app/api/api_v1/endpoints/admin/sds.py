@@ -8,6 +8,7 @@ from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
+from app.core.security import generate_jwt_token
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
@@ -988,9 +989,9 @@ def update_sds_by_ai(
         )
         client = tasks_v2.CloudTasksClient()
 
-        project = settings.PDF_ANALYSIS_CLOUD_TASK_PROJECT_ID
+        project = settings.PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID
+        location = settings.PDF_ANALYSIS_CLOUD_TASKS_LOCATION
         queue = settings.PENDING_PDFANALYSIS_QUEUE_NAME
-        location = settings.PROJECT_LOCATION
         parent = client.queue_path(project, location, queue)
 
         access_token = generate_jwt_token(

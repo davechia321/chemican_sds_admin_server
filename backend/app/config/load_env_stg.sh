@@ -75,3 +75,9 @@ export OKTA_GROUP_ID_MANAGER=$(gcloud secrets versions access latest --secret="S
 
 # 2024-12-10 added
 export GOOGLE_BULK_UPLOAD_CREDENTIALS=$(gcloud secrets versions access latest --secret="STG_SERVICE_ACCOUNT_BULK_UPLOAD")
+
+# 2025-01-17 added
+export PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID=$(gcloud secrets versions access latest --secret="STG_PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID")
+export PDF_ANALYSIS_CLOUD_TASKS_LOCATION=$(gcloud secrets versions access latest --secret="STG_PDF_ANALYSIS_CLOUD_TASKS_LOCATION")
+export PENDING_PDFANALYSIS_QUEUE_NAME=$(gcloud secrets versions access latest --secret="STG_PENDING_PDFANALYSIS_QUEUE_NAME")
+export PDF_ANALYSIS_EXECUTION_URL=$(gcloud secrets versions access latest --secret="STG_PDF_ANALYSIS_EXECUTION_URL")
