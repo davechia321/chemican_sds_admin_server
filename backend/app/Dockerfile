@@ -19,7 +19,7 @@ RUN apt-get update && \
     apt-get install --no-install-recommends -y curl && \
     apt-get clean
 
-RUN curl -sSL https://install.python-poetry.org/ | python -
+RUN curl -sSL https://install.python-poetry.org | python3 - --version 1.8.4
 
 COPY pyproject.toml poetry.lock* ./
 RUN poetry install --no-root --only main
