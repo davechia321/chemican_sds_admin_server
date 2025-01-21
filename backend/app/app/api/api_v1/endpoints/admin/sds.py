@@ -6,7 +6,6 @@ from typing import Any, List, Optional
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
-from app.core.security import generate_jwt_token
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
