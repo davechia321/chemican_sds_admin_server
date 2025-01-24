@@ -1980,12 +1980,13 @@ def test_update_sds_by_ai_by_status(
         is_active=True,
     )
     crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
+    sds_id = create_sdses_assort_done.uuid[0]
     crud.sds.update_sds_status_id(
         db=db,
         obj_in=schemas.sds.SdsUpdateStatusId(
             status_id=status_id,
         ),
-        sds_id=create_sdses_assort_done.uuid,
+        sds_id=sds_id,
     )
     db.commit()
 
@@ -2011,7 +2012,7 @@ def test_update_sds_by_ai_by_status(
     )
 
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sdses_assort_done.uuid}/analysis",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{sds_id}/analysis",
         headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status
