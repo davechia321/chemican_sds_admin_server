@@ -1980,7 +1980,7 @@ def test_update_sds_by_ai_by_status(
         is_active=True,
     )
     crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
-    sds_id = create_sdses_assort_done.uuid[0]
+    sds_id = create_sdses_assort_done[0].uuid
     crud.sds.update_sds_status_id(
         db=db,
         obj_in=schemas.sds.SdsUpdateStatusId(
