@@ -2,7 +2,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
 
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, AttachmentLimitId
 from app.models.base_model import BaseModel
 
 
@@ -21,6 +21,9 @@ class Company(BaseModel):
     subscribed_at = Column(DateTime, default=None)
     plan_id = Column(
         "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
+    )
+    attachment_limit_id = Column(
+        "attachment_limit_id", Integer, ForeignKey("m_attachment_limit.id"), default=f"{AttachmentLimitId.LIMIT_1}"
     )
     subscription_id = Column("subscription_id", String, default="")
     users = relationship("User", back_populates="company")

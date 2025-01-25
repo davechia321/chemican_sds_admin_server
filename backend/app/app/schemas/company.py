@@ -3,7 +3,7 @@ from typing import Optional, List
 
 from app.schemas.base import BaseSchema
 
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, AttachmentLimitId
 from app.schemas.company_feature import CompanyFeatureResponse
 from app.schemas.company_plan_schedule import CompanyPlanScheduleCreate
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
@@ -17,6 +17,7 @@ class CompanyBase(BaseSchema):
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
+    attachment_limit_id: Optional[int] = AttachmentLimitId.LIMIT_1
     next_paid_at: Optional[datetime]
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
@@ -57,6 +58,7 @@ class CompanyDetailResponse(BaseSchema):
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: int
+    attachment_limit_id: int
     next_paid_at: Optional[datetime]
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
@@ -86,6 +88,7 @@ class CompanyUpdate(CompanyBase):
     customer_id: str
     subscription_id: str
     plan_id: int
+    attachment_limit_id: int
     next_paid_at: Optional[datetime]
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
