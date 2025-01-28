@@ -26,8 +26,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         if search_query:
             query = query.filter(
-                Company.name.ilike(
-                    bindparam("search_query", f"%{search_query}%")
+                or_(
+                    Company.name.ilike(f"%%{search_query}%%"),
+                    Company.uuid.ilike(f"%%{search_query}%%"),
                 )
             )
 
