@@ -99,6 +99,29 @@ class PlanId(IntEnum):
         return ""
 
 
+class AttachmentLimitId(IntEnum):
+    LIMIT_1 = 1
+    LIMIT_10 = 10
+    LIMIT_50 = 50
+    
+    def to_max_upload(self) -> int:
+        if self is self.LIMIT_1:
+            return 1
+        if self is self.LIMIT_10:
+            return 10
+        if self is self.LIMIT_50:
+            return 50
+        return 1
+    
+    def to_string(self) -> str:
+        if self is self.LIMIT_1:
+            return "SDS ごとに 1 つの添付ファイル"
+        if self is self.LIMIT_10:
+            return "SDS あたり 10 個の添付ファイル"
+        if self is self.LIMIT_50:
+            return "SDS あたり 50 個の添付ファイル"
+        return ""
+
 class StatusId(IntEnum):
     DEFAULT = 0
     UPLOADING = 10000

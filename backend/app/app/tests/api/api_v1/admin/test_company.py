@@ -4,7 +4,7 @@ import base64
 import uuid
 
 from app import crud, schemas
-from app.constant.enum import CompanyFeatureId, PlanId, RoleId, OktaGroupId
+from app.constant.enum import CompanyFeatureId, PlanId, RoleId, OktaGroupId, AttachmentLimitId
 from app.core.config import settings
 from app.models.sds import Sds
 from app.models.user import User
@@ -502,6 +502,7 @@ def test_update_company(
     data = {
         "name": "1",
         "plan_id": PlanId.PAID_UNLIMITED,
+        "attachment_limit_id": AttachmentLimitId.LIMIT_1,
         "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
         "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
