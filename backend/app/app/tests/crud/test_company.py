@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, AttachmentLimitId
 from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyUpdate
 
@@ -41,6 +41,7 @@ def test_update_company(
         customer_id=create_company.customer_id,
         next_paid_at=None,
         plan_id=PlanId.FREE,
+        attachment_limit_id=AttachmentLimitId.LIMIT_1,
         subscription_id="",
     )
     company_in = CompanyUpdate(
@@ -49,6 +50,7 @@ def test_update_company(
         phone=create_company.phone,
         customer_id=create_company.customer_id,
         plan_id=PlanId.FREE,
+        attachment_limit_id=AttachmentLimitId.LIMIT_1,
         next_paid_at=None,
         subscription_id="",
     )

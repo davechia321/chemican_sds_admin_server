@@ -368,6 +368,7 @@ def update_company(
     company_id: str = "",
     name: str = Body(...),
     plan_id: int = Body(...),
+    attachment_limit_id: int = Body(...),
     subscribed_at: Optional[datetime] = Body(default=None),
     renewed_at: Optional[datetime] = Body(default=None),
     scheduled_at: Optional[datetime] = Body(default=None),
@@ -403,6 +404,7 @@ def update_company(
             subscribed_at=subscribed_at,
             renewed_at=renewed_at,
             plan_id=plan_id,
+            attachment_limit_id=attachment_limit_id,
             subscription_id="",
         )
         if scheduled_at is not None:
@@ -423,6 +425,7 @@ def update_company(
                 subscribed_at=subscribed_at,
                 renewed_at=renewed_at,
                 plan_id=prev_company.plan_id,
+                attachment_limit_id=attachment_limit_id,
                 subscription_id="",
                 company_plan_schedule=schedule,
             )

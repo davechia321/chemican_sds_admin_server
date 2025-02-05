@@ -247,6 +247,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.subscription_id = obj_in.subscription_id
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
+        company.attachment_limit_id = obj_in.attachment_limit_id
         company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
