@@ -213,19 +213,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_uuid_list = set()
 
             sds_list_from_sds = db.query(Sds).filter(
-                (func.lower(Sds.name)).regexp_match(generateRegex(escaped_keyword))).all()
+                (func.lower(Sds.name)).regexp_match(generateRegex(escaped_keyword))).where(Sds.deleted_at.is_(None)).all()
             for sds in sds_list_from_sds:
                 sds_uuid_list.add(sds.uuid)
 
-            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(escaped_keyword))).all()  # noqa
+            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(escaped_keyword))).where(SdsProduct.deleted_at.is_(None)).all()  # noqa
             for product in sds_list_from_sds_product:
                 sds_uuid_list.add(product.sds_id)
 
-            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(escaped_keyword))).all()  # noqa
+            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Material.deleted_at.is_(None)).all()  # noqa
             for material in sds_list_from_material:
                 sds_uuid_list.add(material.sds_id)
 
-            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(escaped_keyword))).all()  # noqa
+            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Cas.deleted_at.is_(None)).all()  # noqa
             for cas in sds_list_cas:
                 sds_uuid_list.add(cas.sds_id)
 
@@ -246,6 +246,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                                     SdsSection15.regulation4_id.in_(
                                                         regulation_ids),
                                                     SdsSection15.regulation5_id.in_(regulation_ids)))
+                                        .where(SdsSection15.deleted_at.is_(None))
                                         .all())
             for item in sds_list_from_section15:
                 sds_uuid_list.add(item.sds_id)
