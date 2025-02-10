@@ -234,6 +234,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             db_schedule.append(CompanyPlanSchedule(
                 company_id=obj_in.company_plan_schedule.company_id,
                 next_plan_id=obj_in.company_plan_schedule.next_plan_id,
+                next_attachment_limit_id=obj_in.company_plan_schedule.next_attachment_limit_id,
                 scheduled_at=obj_in.company_plan_schedule.scheduled_at,
                 migrate_sds=obj_in.company_plan_schedule.migrate_sds,
                 migrate_user=obj_in.company_plan_schedule.migrate_user,
@@ -248,6 +249,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
         company.attachment_limit_id = obj_in.attachment_limit_id
+        company.attachment_limit_id = obj_in.attachment_limit_id
         company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
@@ -258,7 +260,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return company
 
     def scheduled_plan_change(
-        self, db: Session, *, uuid: str, plan_id: int, deleted_at: datetime
+        self, db: Session, *, uuid: str, plan_id: int, attachment_limit_id: int, deleted_at: datetime
     ) -> Company:
         company = (
             db.query(Company)
@@ -270,6 +272,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             raise Exception
 
         company.plan_id = plan_id
+        company.attachment_limit_id = attachment_limit_id
         for schedule in company.company_plan_schedules:
             schedule.deleted_at = deleted_at
 

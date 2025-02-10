@@ -10,6 +10,7 @@ class CompanyPlanScheduleBase(BaseSchema):
     id: int
     company_id: str
     next_plan_id: int
+    next_attachment_limit_id: int
     scheduled_at: datetime
     migrate_sds: bool
     migrate_user: bool
@@ -29,6 +30,7 @@ class CompanyPlanScheduleCreate(CompanyPlanScheduleBase):
     id: Optional[int] = None
     company_id: str
     next_plan_id: int
+    next_attachment_limit_id: int
     scheduled_at: datetime
     migrate_sds: bool
     migrate_user: bool

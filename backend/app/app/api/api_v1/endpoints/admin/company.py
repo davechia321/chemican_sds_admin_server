@@ -411,6 +411,7 @@ def update_company(
             schedule = CompanyPlanScheduleCreate(
                 company_id=company_id,
                 next_plan_id=plan_id,
+                next_attachment_limit_id=attachment_limit_id,
                 scheduled_at=scheduled_at,
                 migrate_sds=migrate_sds,
                 migrate_user=migrate_user,
@@ -425,7 +426,7 @@ def update_company(
                 subscribed_at=subscribed_at,
                 renewed_at=renewed_at,
                 plan_id=prev_company.plan_id,
-                attachment_limit_id=attachment_limit_id,
+                attachment_limit_id=prev_company.attachment_limit_id,
                 subscription_id="",
                 company_plan_schedule=schedule,
             )
@@ -571,6 +572,7 @@ def execute_scheduled_plan_changes(
                 db,
                 uuid=company.uuid,
                 plan_id=schedule.next_plan_id,
+                attachment_limit_id=schedule.next_attachment_limit_id,
                 deleted_at=now,
             )
             db.commit()
