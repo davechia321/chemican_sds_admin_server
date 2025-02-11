@@ -162,6 +162,7 @@ from .sds_tag import SdsTagBase, SdsTagRequest
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate
 from .tag import Tag, TagCreate, TagNameUpdate, TagUpdate
 from .token import OktaApprove, OktaToken, Token, TokenPayload  # noqa
+from .used_user_token import UsedUserTokenCreate
 from .user import User, UserCreate, UserInDB, UserUpdate
 from .admin_user import AdminUser, AdminUserCreate, AdminUserInDB, AdminUserUpdate
 from .user_reanalysis_comment import UserReanalysisCommentBase
