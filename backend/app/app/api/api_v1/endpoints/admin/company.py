@@ -767,14 +767,8 @@ def update_company_features(
             db, company_id=company_id
         )
 
-    # 企業のユーザーを強制ログアウト対象にする
-    company_users = crud.user.get_all_by_company_id(db, company_id=company_id)
-    crud.blocked_user.create_or_update_bulk(
-        db,
-        company_users=company_users,
-        block_type=BlockType.FORCE_LOGOUT,
-        reason="active company features changed",
-    )
+    # 企業のユーザーのログイン情報を破棄する
+    crud.used_user_token.delete_access_token_by_company_id(db, company_id=company_id)
     db.flush()
 
 
