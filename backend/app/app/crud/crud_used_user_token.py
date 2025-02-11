@@ -21,6 +21,14 @@ class CRUDUsedUserToken(CRUDBase[UsedUserToken, UsedUserTokenCreate, None]):
         return db_obj
 
 
+    def delete_activation_token_by_user_id(self, db: Session, *, user_id: str):
+        (db.query(UsedUserToken)
+         .filter(UsedUserToken.user_id == user_id)
+         .filter(UsedUserToken.type == UsedTokenType.ACTIVATION.value)
+         .delete())
+        db.flush()
+
+
     def delete_access_token_by_company_id(self, db: Session, *, company_id: str):
         (db.query(UsedUserToken)
          .filter(UsedUserToken.company_id == company_id)
