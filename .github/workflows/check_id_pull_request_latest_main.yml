@@ -41,12 +41,13 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
+            const prAuthor = context.payload.pull_request.user.login;
             const { owner, repo, number } = context.issue;
             github.rest.issues.createComment({
               owner,
               repo,
               issue_number: number,
-              body: "🚨 This branch is not up to date with `master`. Please rebase (preferred!) or merge the latest changes before merging this PR."
+              body: "🚨 @${prAuthor} This branch is not up to date with `master`. Please rebase (preferred!) or merge the latest changes before merging this PR."
             });
       - name: Fail the workflow if PR is out-of-date
         if: env.status == 'fail'
