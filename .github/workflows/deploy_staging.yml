@@ -3,7 +3,7 @@ name: Deploy to Staging
 on:
   push:
     branches:
-      - master
+      - main
       - release/**
     tags:
       - 'release-stg-**'
@@ -88,7 +88,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `sds_scan_admin_serverリポジトリのmasterブランチに変更が加えられたので、Stagingへデプロイを開始します。\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
+                text: `sds_scan_admin_serverリポジトリのmainブランチに変更が加えられたので、Stagingへデプロイを開始します。\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
               }]
             }
         env:

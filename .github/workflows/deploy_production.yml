@@ -54,8 +54,8 @@ jobs:
           release_name=$(echo "$release_info" | jq -r '.name')
           release_tag=$(echo "$release_info" | jq -r '.tag_name')
           target_commitish=$(echo "$release_info" | jq -r '.target_commitish')
-          # タグが特定の形式にマッチするかと、特定のブランチ（mainまたはmaster）に属しているかをチェック
-          if [[ "$release_tag" =~ ^release && ("$target_commitish" == "main" || "$target_commitish" == "master") ]]; then
+          # タグが特定の形式にマッチするかと、特定のブランチ（main）に属しているかをチェック
+          if [[ "$release_tag" =~ ^release && ("$target_commitish" == "main") ]]; then
             echo "RELEASE_NAME=$release_name" >> $GITHUB_ENV
             echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/tag/$release_tag" >> $GITHUB_ENV
           else
