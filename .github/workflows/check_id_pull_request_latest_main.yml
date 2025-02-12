@@ -1,0 +1,53 @@
+name: Check if PR is up-to-date
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check-up-to-date:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # すべての履歴を取得
+          
+      - name: Pull Request のブランチ名を取得
+        run: echo "PR_BRANCH=${{ github.head_ref }}" >> $GITHUB_ENV
+
+      - name: Check if PR branch is based on latest master
+        id: check
+        run: |
+          git fetch origin master
+          git fetch origin $PR_BRANCH --depth=100
+          git checkout $PR_BRANCH
+      
+          BASE_BRANCH=$(git merge-base origin/master $PR_BRANCH)
+          MASTER_LATEST=$(git rev-parse origin/master)
+
+          if [ "$BASE_BRANCH" = "$MASTER_LATEST" ]; then
+            echo "This branch is based on the latest master."
+            echo "status=success" >> $GITHUB_ENV
+          else
+            echo "This branch is NOT based on the latest master."
+            echo "status=fail" >> $GITHUB_ENV
+            exit 1
+          fi
+
+      - name: Comment on PR if out-of-date
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo, number } = context.issue;
+            github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: number,
+              body: "🚨 This branch is not up to date with `master`. Please rebase (preferred!) or merge the latest changes before merging this PR."
+            });
+      - name: Fail the workflow if PR is out-of-date
+        if: env.status == 'fail'
+        run: exit 1
