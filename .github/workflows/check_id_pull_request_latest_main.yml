@@ -16,21 +16,21 @@ jobs:
       - name: Pull Request のブランチ名を取得
         run: echo "PR_BRANCH=${{ github.head_ref }}" >> $GITHUB_ENV
 
-      - name: Check if PR branch is based on latest master
+      - name: Check if PR branch is based on latest main
         id: check
         run: |
-          git fetch origin master
+          git fetch origin main
           git fetch origin $PR_BRANCH --depth=100
           git checkout $PR_BRANCH
       
-          BASE_BRANCH=$(git merge-base origin/master $PR_BRANCH)
-          MASTER_LATEST=$(git rev-parse origin/master)
+          BASE_BRANCH=$(git merge-base origin/main $PR_BRANCH)
+          MAIN_LATEST=$(git rev-parse origin/main)
 
-          if [ "$BASE_BRANCH" = "$MASTER_LATEST" ]; then
-            echo "This branch is based on the latest master."
+          if [ "$BASE_BRANCH" = "$MAIN_LATEST" ]; then
+            echo "This branch is based on the latest main."
             echo "status=success" >> $GITHUB_ENV
           else
-            echo "This branch is NOT based on the latest master."
+            echo "This branch is NOT based on the latest main."
             echo "status=fail" >> $GITHUB_ENV
             exit 1
           fi
@@ -47,7 +47,7 @@ jobs:
               owner,
               repo,
               issue_number: number,
-              body: "🚨 @${prAuthor} This branch is not up to date with `master`. Please rebase (preferred!) or merge the latest changes before merging this PR."
+              body: "🚨 @${prAuthor} This branch is not up to date with `main`. Please rebase (preferred!) or merge the latest changes before merging this PR."
             });
       - name: Fail the workflow if PR is out-of-date
         if: env.status == 'fail'
