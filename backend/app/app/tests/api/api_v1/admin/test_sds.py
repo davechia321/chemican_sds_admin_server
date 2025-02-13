@@ -1838,16 +1838,16 @@ def test_update_sds_by_ai_by_role(
     mocker,
 ) -> None:
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.publish",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.create_task",
+        return_value=SimpleNamespace(**{"name": "mocked-task-name"}),
     )
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.topic_path",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.queue_path",
+        return_value="projects/test-project/locations/test-location/queues/test-queue",
     )
     mocker.patch(
-        "google.oauth2.service_account.Credentials.from_service_account_info",
-        return_value=dict(id=""),
+        "google.oauth2.service_account.Credentials.from_service_account_file",
+        return_value=SimpleNamespace(**{"project_id": "test-project"}),
     )
     crud.sds.update_sds_status_id(
         db=db,
@@ -1932,7 +1932,7 @@ def test_update_sds_by_ai_by_status(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_first_check_processing_nodata,
+    create_sdses_assort_done,
     db: Session,
     teardown,
     status_id,
@@ -1940,24 +1940,18 @@ def test_update_sds_by_ai_by_status(
     mocker,
 ) -> None:
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.publish",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.create_task",
+        return_value=SimpleNamespace(**{"name": "mocked-task-name"}),
     )
     mocker.patch(
-        "google.cloud.pubsub_v1.PublisherClient.topic_path",
-        return_value=dict(id=""),
+        "google.cloud.tasks_v2.CloudTasksClient.queue_path",
+        return_value="projects/test-project/locations/test-location/queues/test-queue",
     )
     mocker.patch(
-        "google.oauth2.service_account.Credentials.from_service_account_info",
-        return_value=dict(id=""),
+        "google.oauth2.service_account.Credentials.from_service_account_file",
+        return_value=SimpleNamespace(**{"project_id": "test-project"}),
     )
-    crud.sds.update_sds_status_id(
-        db=db,
-        obj_in=schemas.sds.SdsUpdateStatusId(
-            status_id=status_id,
-        ),
-        sds_id=create_sds_first_check_processing_nodata.uuid,
-    )
+
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
         customer_id="",
@@ -1986,7 +1980,14 @@ def test_update_sds_by_ai_by_status(
         is_active=True,
     )
     crud.admin_user.create(db, obj_in=user_in)  # noqa: F841
-
+    sds_id = create_sdses_assort_done[0].uuid
+    crud.sds.update_sds_status_id(
+        db=db,
+        obj_in=schemas.sds.SdsUpdateStatusId(
+            status_id=status_id,
+        ),
+        sds_id=sds_id,
+    )
     db.commit()
 
     mocker.patch(
@@ -2009,8 +2010,9 @@ def test_update_sds_by_ai_by_status(
             None,
         ),
     )
+
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}/analysis",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{sds_id}/analysis",
         headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == expected_status

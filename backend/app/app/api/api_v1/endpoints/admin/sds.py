@@ -1,6 +1,6 @@
 import re
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, List, Optional
 
 from app import crud, schemas
@@ -8,6 +8,7 @@ from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
+from app.core.security import generate_jwt_token
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
@@ -16,7 +17,7 @@ from fastapi import APIRouter, Body, Depends, Form, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-from google.cloud import pubsub_v1
+from google.cloud import tasks_v2
 from google.oauth2 import service_account
 
 router = APIRouter()
@@ -986,16 +987,43 @@ def update_sds_by_ai(
         credentials = service_account.Credentials.from_service_account_file(
             filename=settings.GOOGLE_APPLICATION_CREDENTIALS
         )
-        project_id = settings.PDF_ANALYSIS_PUB_SUB_PROJECT_ID
-        topic_id = settings.PDF_ANALYSIS_PUB_SUB_TOPIC_ID
-        publisher = pubsub_v1.PublisherClient(credentials=credentials)
-        topic_path = publisher.topic_path(project_id, topic_id)
+        client = tasks_v2.CloudTasksClient(credentials=credentials)
 
-        data_bytes = json.dumps({
+        project = settings.PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID
+        location = settings.PDF_ANALYSIS_CLOUD_TASKS_LOCATION
+        queue = settings.PENDING_PDFANALYSIS_QUEUE_NAME
+        parent = client.queue_path(project, location, queue)
+
+        access_token = generate_jwt_token(
+            uuid=settings.BOT_USER_UUID,
+            delta=timedelta(minutes=60 * 24 * 3),
+        )
+
+        payload = json.dumps({
             "replaced_name": sds.replaced_name,
             "resource_name": f"sds/{sds.company_id}/{sds.timestamp}.{sds.replaced_name}",
         }).encode("utf-8")
-        publisher.publish(topic_path, data_bytes)
+
+        task = tasks_v2.Task(
+            http_request=tasks_v2.HttpRequest(
+                http_method=tasks_v2.HttpMethod.POST,
+                url=settings.PDF_ANALYSIS_EXECUTION_URL,
+                headers={
+                    "Authorization": f"Bearer {access_token}",
+                    "Content-Type": "application/json"
+                },
+                body=payload,
+            ),
+        )
+
+        response = client.create_task(
+            tasks_v2.CreateTaskRequest(
+                parent=parent,
+                task=task,
+            )
+        )
+
+        cloud_logger.log("info", f"Created Cloud Task: {response.name}")
 
         return JSONResponse(content={})
 
