@@ -33,16 +33,19 @@ def generate_jwt_token(
     expires = now + delta
     exp = int(expires.timestamp())
     token_uuid = str(uuid.uuid4())
-    crud.used_user_token.create(
-        db,
-        obj_in=UsedUserTokenCreate(
-            id=token_uuid,
-            user_id=user_uuid,
-            company_id=company_id,
-            type=used_token_type,
-            expired_at=expires
+
+    if user_uuid != settings.BOT_USER_UUID:
+        crud.used_user_token.create(
+            db,
+            obj_in=UsedUserTokenCreate(
+                id=token_uuid,
+                user_id=user_uuid,
+                company_id=company_id,
+                type=used_token_type,
+                expired_at=expires
+            )
         )
-    )
+        db.flush()
 
     encoded_jwt = jwt.encode(
         {
