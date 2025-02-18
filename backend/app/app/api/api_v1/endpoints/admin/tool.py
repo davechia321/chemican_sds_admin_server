@@ -187,7 +187,8 @@ def bulk_upload_sds(
             }
             for file in drive_files
         ]
-        db.execute(BulkUploadQueue.__table__.insert(), queues)
+        if len(queues) > 0:
+            db.execute(BulkUploadQueue.__table__.insert(), queues)
         db.commit()
         return JSONResponse(content={"data": "登録完了"}, status_code=200)
 
