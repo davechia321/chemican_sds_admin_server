@@ -125,12 +125,16 @@ async def update_admin_sds_assistant_log_end(
         if prev_assistant_log is None:
             return JSONResponse(content="Bad Request", status_code=400)
         sds_id = prev_assistant_log.sds_id
-        sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        sds = crud.sds.get_sds(db=db, uuid=sds_id, has_product=True)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id >= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(
                 content={"detail": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400  # noqa E501
+            )
+        if len(sds.sds_products) == 0:
+            return JSONResponse(
+                content={"detail": "製品が入力されていません"}, status_code=400  # noqa E501
             )
 
         prev_assistant_log_list = crud.assistant_log.get_by_sds_id(db=db, sds_id=sds_id)  # noqa E501
