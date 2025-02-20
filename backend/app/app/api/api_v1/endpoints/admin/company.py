@@ -394,7 +394,8 @@ def update_company(
                     status_code=400,
                 )
         prev_plan_id = prev_company.plan_id
-
+        prev_attachment_number = prev_company.attachment_limit_id
+        next_attachment_number = attachment_limit_id
         obj_in = CompanyUpdate(
             uuid=company_id,
             name=name,
@@ -477,8 +478,8 @@ def update_company(
             next_plan_amount = libs.get_plan_max_upload_amount(plan_id)
             common_text = (
                 f"\n企業名: {name}\nUUID: {company_id}"
-                + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
-                + f"\n変更後プラン: {PlanId(plan_id).to_string()}({next_plan_amount})"
+                + f"\n現在のプラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount}),添付ファイル{prev_attachment_number}個"
+                + f"\n変更後プラン: {PlanId(plan_id).to_string()}({next_plan_amount}),添付ファイル{next_attachment_number}個"
             )
             if scheduled_at is None:
                 sendSuccess(
@@ -558,6 +559,8 @@ def execute_scheduled_plan_changes(
                 else []
             )
             prev_plan_id = company.plan_id
+            prev_attachment_number = company.attachment_limit_id
+            next_attachment_number = schedule.next_attachment_limit_id
             for from_uuid in from_uuids:
                 libs.merge_company(
                     db,
@@ -593,8 +596,8 @@ def execute_scheduled_plan_changes(
             next_plan_amount = libs.get_plan_max_upload_amount(updated_company.plan_id)
             common_text = (
                 f"\n企業名: {updated_company.name}\nUUID: {updated_company.uuid}"
-                + f"\n変更前プラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount})"
-                + f"\n現在のプラン: {PlanId(updated_company.plan_id).to_string()}({next_plan_amount})"
+                + f"\n変更前プラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount}),添付ファイル{prev_attachment_number}個"
+                + f"\n現在のプラン: {PlanId(updated_company.plan_id).to_string()}({next_plan_amount}),添付ファイル{next_attachment_number}個"
             )
             sendSuccess(
                 url=settings.SLACK_WEBHOOK_URL_PLAN,
