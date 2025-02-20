@@ -13,6 +13,7 @@ class CompanyPlanSchedule(BaseModel):
     id = Column(Integer, primary_key=True, index=True)
     company_id = Column(String, ForeignKey("company.uuid"), index=True)
     next_plan_id = Column(Integer, ForeignKey("m_plan.id"))
+    next_attachment_limit_id = Column(Integer, ForeignKey("m_attachment_limit.id"))
     scheduled_at = Column(DateTime)
     migrate_sds = Column(Boolean, nullable=True)
     migrate_user = Column(Boolean, nullable=True)
