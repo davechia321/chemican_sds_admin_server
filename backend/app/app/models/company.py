@@ -1,6 +1,7 @@
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.constant.enum import PlanId, AttachmentLimitId
 from app.models.base_model import BaseModel
@@ -46,3 +47,27 @@ class Company(BaseModel):
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="company")
     used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
 
+
+    @hybrid_property
+    def oldest_user(self):
+        """最古のユーザーを取得"""
+        if not self.users:
+            return None
+        active_users = [u for u in self.users if u.deleted_at is None]
+        return min(active_users, key=lambda u: u.created_at, default=None)
+
+    @hybrid_property
+    def contact_name(self):
+        """契約担当者（最古のユーザー）のフルネームを取得"""
+        user = self.oldest_user
+        if not user:
+            return None
+        return f"{user.first_name} {user.last_name}"
+
+    @hybrid_property
+    def contact_email(self):
+        """契約担当者（最古のユーザー）のメールアドレスを取得"""
+        user = self.oldest_user
+        if not user:
+            return None
+        return user.email

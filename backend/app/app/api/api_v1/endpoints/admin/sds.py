@@ -1,4 +1,3 @@
-import re
 import json
 from datetime import date, datetime, timedelta
 from typing import Any, List, Optional
@@ -1003,6 +1002,7 @@ def update_sds_by_ai(
         )
 
         payload = json.dumps({
+            "sds_id": sds.uuid,
             "replaced_name": sds.replaced_name,
             "resource_name": f"sds/{sds.company_id}/{sds.timestamp}.{sds.replaced_name}",
         }).encode("utf-8")

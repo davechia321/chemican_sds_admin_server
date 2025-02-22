@@ -51,16 +51,8 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         limit: int = 15,
     ) -> List[CompanySummaryResponse]:
         query = (
-            db.query(
-                Company.uuid,
-                Company.name,
-                Company.plan_id,
-                Company.subscribed_at,
-                Company.renewed_at,
-                Company.created_at,
-                CompanyPlanSchedule.scheduled_at,
-                CompanyPlanSchedule.next_plan_id,
-            )
+            db.query(Company)
+            .options(joinedload(Company.users))
             .outerjoin(
                 CompanyPlanSchedule,
                 and_(
@@ -70,6 +62,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             )
             .filter(Company.deleted_at.is_(None))
         )
+        
         if searchQuery is not None and len(searchQuery) > 0:
             query = query.filter(
                 or_(
@@ -77,7 +70,24 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                     Company.uuid.ilike(f"%%{searchQuery}%%"),
                 )
             )
-        return query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+        
+        companies = query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+
+        return [
+            CompanySummaryResponse(
+                uuid=company.uuid,
+                name=company.name,
+                plan_id=company.plan_id,
+                subscribed_at=company.subscribed_at,
+                renewed_at=company.renewed_at,
+                created_at=company.created_at,
+                scheduled_at=company.company_plan_schedules[0].scheduled_at if company.company_plan_schedules else None,
+                next_plan_id=company.company_plan_schedules[0].next_plan_id if company.company_plan_schedules else None,
+                contact_name=company.contact_name,
+                contact_email=company.contact_email,
+            )
+            for company in companies
+        ]
 
     def count_company_summaries(self, db: Session, searchQuery: str) -> int:
         query = db.query(Company).filter(Company.deleted_at.is_(None))
@@ -234,6 +244,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             db_schedule.append(CompanyPlanSchedule(
                 company_id=obj_in.company_plan_schedule.company_id,
                 next_plan_id=obj_in.company_plan_schedule.next_plan_id,
+                next_attachment_limit_id=obj_in.company_plan_schedule.next_attachment_limit_id,
                 scheduled_at=obj_in.company_plan_schedule.scheduled_at,
                 migrate_sds=obj_in.company_plan_schedule.migrate_sds,
                 migrate_user=obj_in.company_plan_schedule.migrate_user,
@@ -248,6 +259,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
         company.attachment_limit_id = obj_in.attachment_limit_id
+        company.attachment_limit_id = obj_in.attachment_limit_id
         company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
@@ -258,7 +270,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return company
 
     def scheduled_plan_change(
-        self, db: Session, *, uuid: str, plan_id: int, deleted_at: datetime
+        self, db: Session, *, uuid: str, plan_id: int, attachment_limit_id: int, deleted_at: datetime
     ) -> Company:
         company = (
             db.query(Company)
@@ -270,6 +282,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             raise Exception
 
         company.plan_id = plan_id
+        company.attachment_limit_id = attachment_limit_id
         for schedule in company.company_plan_schedules:
             schedule.deleted_at = deleted_at
 
