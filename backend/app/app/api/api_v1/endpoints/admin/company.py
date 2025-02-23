@@ -771,6 +771,9 @@ def update_company_features(
         crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
             db, company_id=company_id
         )
+    # TODO: 定期エクスポート設定スケジュールの削除（無効化）
+    if CompanyFeatureId.MANAGE_PERIODIC_EXPORT.value not in company_features:
+        pass
 
     # 企業のユーザーのログイン情報を破棄する
     crud.used_user_token.delete_access_token_by_company_id(db, company_id=company_id)
