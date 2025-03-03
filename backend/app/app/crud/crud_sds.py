@@ -1601,7 +1601,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         current_sds = (
             db.query(Sds)
             .filter(Sds.uuid == sds_uuid)
-            .filter(Sds.delete_at.is_(None))
+            .filter(Sds.deleted_at.is_(None))
             .first()
         )
         if not current_sds:
