@@ -1663,7 +1663,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for_update_revision_group_uuid = not_none_revision_group_uuids[0]
 
         db.query(Sds).filter(
-            Sds.id.in_(to_update_sds_uuids)
+            Sds.uuid.in_(to_update_sds_uuids)
         ).update(
             {
                 Sds.revision_group_uuid: for_update_revision_group_uuid
