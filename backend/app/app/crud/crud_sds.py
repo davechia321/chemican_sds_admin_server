@@ -1,6 +1,8 @@
 import copy
 import re
 import datetime
+import uuid
+
 from typing import List, Optional
 
 from app.constant.enum import LanguageId, StatusId
@@ -24,7 +26,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
                         SdsType, User)
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import and_, case
 
@@ -1592,6 +1594,76 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .first()
         )
         sds.company_id = company_id
+        db.flush()
+
+    # to be called when new SDS is added and extracted to define revision_group_uuid
+    def update_revision_group_uuid(self, db: Session, sds_uuid: str):
+        current_sds = db.query(
+            Sds.uuid,
+            Sds.company_id,
+            SdsSection1Manufacturer.name,
+            SdsProduct.name
+        ).join(SdsProduct).filter(SdsProduct.sds_id == sds_uuid).first()
+
+        if not current_sds:
+            return None
+
+        current_sds_uuid, current_company_id, current_sds_manufacturer_name, current_sds_product_name = current_sds
+
+        # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
+        existing_grouped_revisions = (
+            db.query(Sds)
+            .join(SdsProduct)
+            .join(SdsSection1Manufacturer)
+            .filter(
+                Sds.company_id == current_company_id,
+                Sds.uuid != current_sds_uuid,
+                Sds.deleted_at.is_(None),
+                func.normalize(SdsSection1Manufacturer.name, text('NFKC')) == func.normalize(current_sds_manufacturer_name, text('NFKC')),
+                func.normalize(SdsProduct.name, text('NFKC')) == func.normalize(current_sds_product_name, text('NFKC')),
+            )
+            .all()
+        )
+
+        # no related sds
+        if len(existing_grouped_revisions) == 0:
+            return None
+
+        grouped_revisions = {}
+        for sds in existing_grouped_revisions:
+            revision_uuid = sds.revision_group_uuid
+            if revision_uuid not in grouped_revisions:
+                grouped_revisions[revision_uuid] = []
+            grouped_revisions[revision_uuid].append(sds)
+
+        for_update_revision_group_uuid = None
+        to_update_sds_uuids = (current_sds_uuid,)
+
+        if len(grouped_revisions) == 1:  # ideal result, only one group exists
+            first_revision_group_uuid, first_grouped_revisions = next(iter(grouped_revisions.items()))
+            if first_revision_group_uuid is not None:
+                # existing group already has revision_group_uuid assigned
+                for_update_revision_group_uuid = first_revision_group_uuid
+            else:
+                # existing group doesn't have revision_group_uuid assigned
+                for_update_revision_group_uuid = str(uuid.uuid4())
+                # also update existing related sdses
+                to_update_sds_uuids = tuple(sds.uuid for sds in first_grouped_revisions) + to_update_sds_uuids
+        else:
+            # If multiple groups exist, pick the first non-empty revision_group_uuid
+            # TODO check spec, what to do when this happens
+            # TODO: temporary result need to check spec
+            not_none_revision_group_uuids = [uuid for uuid in grouped_revisions.keys() if uuid is not None]
+            for_update_revision_group_uuid = not_none_revision_group_uuids[0]
+
+        db.query(Sds).filter(
+            Sds.id.in_(to_update_sds_uuids)
+        ).update(
+            {
+                Sds.revision_group_uuid: for_update_revision_group_uuid
+            },
+            synchronize_session=False
+        )
         db.flush()
 
 
