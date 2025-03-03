@@ -1617,7 +1617,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         current_sds_manufacturer_name, current_sds_product_name = current_sds_product
 
         # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
-        existing_grouped_revisions = (
+        revisions = (
             db.query(Sds)
             .join(SdsProduct)
             .join(SdsSection1Manufacturer)
@@ -1632,11 +1632,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
         # no related sds
-        if len(existing_grouped_revisions) == 0:
+        if len(revisions) == 0:
             return None
 
         grouped_revisions = {}
-        for sds in existing_grouped_revisions:
+        for sds in revisions:
             revision_uuid = sds.revision_group_uuid
             if revision_uuid not in grouped_revisions:
                 grouped_revisions[revision_uuid] = []
