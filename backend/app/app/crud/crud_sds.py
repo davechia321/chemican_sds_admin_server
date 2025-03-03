@@ -1598,17 +1598,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
     # to be called when new SDS is added and extracted to define revision_group_uuid
     def update_revision_group_uuid(self, db: Session, sds_uuid: str):
-        current_sds = db.query(
-            Sds.uuid,
-            Sds.company_id,
-            SdsSection1Manufacturer.name,
-            SdsProduct.name
-        ).join(SdsProduct).filter(SdsProduct.sds_id == sds_uuid).first()
-
+        current_sds = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_uuid)
+            .filter(Sds.delete_at.is_(None))
+            .first()
+        )
         if not current_sds:
             return None
 
-        current_sds_uuid, current_company_id, current_sds_manufacturer_name, current_sds_product_name = current_sds
+        current_sds_product = db.query(
+            SdsSection1Manufacturer.name,
+            SdsProduct.name
+        ).join(SdsProduct).filter(SdsProduct.sds_id == sds_uuid).first()
+        if not current_sds_product:
+            return None
+
+        current_sds_manufacturer_name, current_sds_product_name = current_sds_product
 
         # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
         existing_grouped_revisions = (
@@ -1616,8 +1622,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .join(SdsProduct)
             .join(SdsSection1Manufacturer)
             .filter(
-                Sds.company_id == current_company_id,
-                Sds.uuid != current_sds_uuid,
+                Sds.company_id == current_sds.company_id,
+                Sds.uuid != current_sds.uuid,
                 Sds.deleted_at.is_(None),
                 func.normalize(SdsSection1Manufacturer.name, text('NFKC')) == func.normalize(current_sds_manufacturer_name, text('NFKC')),
                 func.normalize(SdsProduct.name, text('NFKC')) == func.normalize(current_sds_product_name, text('NFKC')),
@@ -1637,7 +1643,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             grouped_revisions[revision_uuid].append(sds)
 
         for_update_revision_group_uuid = None
-        to_update_sds_uuids = (current_sds_uuid,)
+        to_update_sds_uuids = (current_sds.uuid,)
 
         if len(grouped_revisions) == 1:  # ideal result, only one group exists
             first_revision_group_uuid, first_grouped_revisions = next(iter(grouped_revisions.items()))
