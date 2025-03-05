@@ -7,7 +7,7 @@ import requests
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import RoleId
+from app.constant.enum import RoleId, UsedTokenType
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.plugin.aws import send_email
@@ -37,8 +37,15 @@ def regenerate_activation_email(
                 content="このユーザーは存在しません",
             )
 
+        # 発行済のアクティベーション用トークンを削除してから再発行
+        crud.used_user_token.delete_activation_token_by_user_id(db=db, user_id=user.uuid)
         activation_token = generate_jwt_token(
-            uuid=user.uuid, delta=timedelta(hours=24))
+            db=db,
+            user_uuid=user.uuid,
+            company_id=user.company_id,
+            delta=timedelta(hours=24),
+            used_token_type=UsedTokenType.ACTIVATION.value
+        )
         send_email(
             toList=[email],
             subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",

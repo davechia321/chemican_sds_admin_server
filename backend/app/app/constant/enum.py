@@ -3558,3 +3558,10 @@ class TemparatureUnitId(IntEnum):
 class BlockType(IntEnum):
     # A greater number means a more tighter constraint
     FORCE_LOGOUT = 10
+
+
+class UsedTokenType(IntEnum):
+    ACCESS_TOKEN = 0
+    PASSWORD_RESET = 1
+    ACTIVATION = 2
+    TFA_TOKEN = 3
