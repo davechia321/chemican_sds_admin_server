@@ -316,3 +316,59 @@ def update_assistant_cross_check(
             status_code=400,
             detail=f"Bad Request: {str(e)}",
         )
+
+
+@router.post(
+    "/",
+    response_model=schemas.assistant_log.AssistantLogResponse,
+)
+def create_assistant_log(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_in: schemas.assistant_log.AssistantLogCreate,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log = crud.assistant_log.create(
+            db=db, 
+            obj_in=assistant_log_in
+        )
+
+        db.commit()
+
+        return assistant_log
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.post(
+    "/cross-checks/",
+    response_model=schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse,
+)
+def create_assistant_log_cross_check(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_cross_check_in: schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log_cross_check = crud.assistant_log_cross_check.create(
+            db=db, 
+            obj_in=assistant_log_cross_check_in
+        )
+
+        db.commit()
+
+        return assistant_log_cross_check
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
