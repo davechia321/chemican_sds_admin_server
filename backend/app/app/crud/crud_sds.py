@@ -1607,29 +1607,66 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if not current_sds:
             return None
 
-        current_sds_product = db.query(
-            SdsSection1Manufacturer.name,
-            SdsProduct.name
-        ).join(SdsProduct).filter(SdsProduct.sds_id == sds_uuid).first()
-        if not current_sds_product:
-            return None
+        current_sds_info = db.execute(text("""
+            SELECT s.id AS sds_id,
+                s.uuid AS sds_uuid,
+                    STRING_AGG(
+                        CONCAT(sm.name, sp.name),
+                        ''
+                        ORDER BY CONCAT(sm.name, sp.name)
+                    ) AS sorted_pairs
+            FROM sds s
+        LEFT JOIN sds_product sp ON s.uuid = sp.sds_id
+        LEFT JOIN sds_section1_manufacturer sm ON sp.id = sm.sds_product_id
+            WHERE s.company_id = :company_id
+            AND s.deleted_at IS NULL
+            AND sm.deleted_at IS NULL
+            AND sp.deleted_at IS NULL
+            AND (s.uuid = :sds_uuid)
+            GROUP BY s.id, s.uuid;
+        """), {
+            "company_id": current_sds.company_id,
+            "sds_uuid": current_sds.uuid
+        }).fetchone()
 
-        current_sds_manufacturer_name, current_sds_product_name = current_sds_product
+        sorted_pairs = current_sds_info[2]
+        if sorted_pairs == '':
+            print(sorted_pairs)
+
+        # no revisions for empty names
+        if not current_sds_info or sorted_pairs == '':
+            return []
 
         # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
-        revisions = (
-            db.query(Sds)
-            .join(SdsProduct)
-            .join(SdsSection1Manufacturer)
-            .filter(
-                Sds.company_id == current_sds.company_id,
-                Sds.uuid != current_sds.uuid,
-                Sds.deleted_at.is_(None),
-                func.normalize(SdsSection1Manufacturer.name, text('NFKC')) == func.normalize(current_sds_manufacturer_name, text('NFKC')),
-                func.normalize(SdsProduct.name, text('NFKC')) == func.normalize(current_sds_product_name, text('NFKC')),
+        # fetch sdses with same sorted pairs
+        revisions = db.execute(text("""
+            WITH sds_concatenated AS (
+                SELECT s.id AS id,
+                    s.uuid AS uuid,
+                    s.revision_group_uuid AS revision_group_uuid
+                    STRING_AGG(
+                        CONCAT(sm.name, sp.name),
+                        ''
+                        ORDER BY CONCAT(sm.name, sp.name)
+                    ) AS concatenated_pairs
+                FROM sds s
+                LEFT JOIN sds_product sp ON s.uuid = sp.sds_id
+                LEFT JOIN sds_section1_manufacturer sm ON sp.id = sm.sds_product_id
+                WHERE s.company_id = :company_id
+                AND s.deleted_at IS NULL
+                AND sm.deleted_at IS NULL
+                AND sp.deleted_at IS NULL
+                AND s.uuid != :sds_uuid
+                GROUP BY s.id, s.uuid
             )
-            .all()
-        )
+            SELECT id, uuid, revision_group_uuid
+            FROM sds_concatenated
+            WHERE normalize(concatenated_pairs, NFKC) = normalize(:sorted_pairs, NFKC);
+        """), {
+            "sds_uuid": current_sds.uuid,
+            "company_id": current_sds.company_id,
+            "sorted_pairs": sorted_pairs
+        }).fetchall()
 
         # no related sds
         if len(revisions) == 0:
@@ -1637,10 +1674,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         grouped_revisions = {}
         for sds in revisions:
-            revision_uuid = sds.revision_group_uuid
+            revision_uuid = sds[2]
             if revision_uuid not in grouped_revisions:
                 grouped_revisions[revision_uuid] = []
-            grouped_revisions[revision_uuid].append(sds)
+            grouped_revisions[revision_uuid].append({
+                "id": sds[0],
+                "uuid": sds[1],
+                "revision_group_uuid": sds[2],
+            })
 
         for_update_revision_group_uuid = None
         to_update_sds_uuids = (current_sds.uuid,)
@@ -1654,7 +1695,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 # existing group doesn't have revision_group_uuid assigned
                 for_update_revision_group_uuid = str(uuid.uuid4())
                 # also update existing related sdses
-                to_update_sds_uuids = tuple(sds.uuid for sds in first_grouped_revisions) + to_update_sds_uuids
+                to_update_sds_uuids = tuple(sds["uuid"] for sds in first_grouped_revisions) + to_update_sds_uuids
         else:
             # If multiple groups exist, pick the first non-empty revision_group_uuid
             # TODO check spec, what to do when this happens
