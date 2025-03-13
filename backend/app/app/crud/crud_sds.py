@@ -1643,7 +1643,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             WITH sds_concatenated AS (
                 SELECT s.id AS id,
                     s.uuid AS uuid,
-                    s.revision_group_uuid AS revision_group_uuid
+                    s.revision_group_uuid AS revision_group_uuid,
                     STRING_AGG(
                         CONCAT(sm.name, sp.name),
                         ''
