@@ -3,7 +3,7 @@ import re
 import datetime
 import uuid
 
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
@@ -1596,17 +1596,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.company_id = company_id
         db.flush()
 
-    # to be called when new SDS is added and extracted to define revision_group_uuid
-    def update_revision_group_uuid(self, db: Session, sds_uuid: str):
-        current_sds = (
-            db.query(Sds)
-            .filter(Sds.uuid == sds_uuid)
-            .filter(Sds.deleted_at.is_(None))
-            .first()
-        )
-        if not current_sds:
-            return None
-
+    def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds) -> Tuple[Tuple[str, ...], Optional[str]]:
         current_sds_info = db.execute(text("""
             SELECT s.id AS sds_id,
                 s.uuid AS sds_uuid,
@@ -1625,17 +1615,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             AND (s.uuid = :sds_uuid)
             GROUP BY s.id, s.uuid;
         """), {
-            "company_id": current_sds.company_id,
-            "sds_uuid": current_sds.uuid
+            "company_id": sds.company_id,
+            "sds_uuid": sds.uuid
         }).fetchone()
 
-        sorted_pairs = current_sds_info[2]
-        if sorted_pairs == '':
-            print(sorted_pairs)
+        if not current_sds_info:
+            return (sds.uuid,), None
 
         # no revisions for empty names
-        if not current_sds_info or sorted_pairs == '':
-            return []
+        sorted_pairs = current_sds_info[2]
+        if sorted_pairs == "":
+            return (sds.uuid,), None
 
         # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
         # fetch sdses with same sorted pairs
@@ -1663,28 +1653,28 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             FROM sds_concatenated
             WHERE normalize(concatenated_pairs, NFKC) = normalize(:sorted_pairs, NFKC);
         """), {
-            "sds_uuid": current_sds.uuid,
-            "company_id": current_sds.company_id,
+            "sds_uuid": sds.uuid,
+            "company_id": sds.company_id,
             "sorted_pairs": sorted_pairs
         }).fetchall()
 
         # no related sds
         if len(revisions) == 0:
-            return None
+            return (sds.uuid,), None
 
-        grouped_revisions = {}
-        for sds in revisions:
-            revision_uuid = sds[2]
+        grouped_revisions: dict[str, list[dict[str, str]]] = {}
+        for revision in revisions:
+            revision_uuid = revision[2]
             if revision_uuid not in grouped_revisions:
                 grouped_revisions[revision_uuid] = []
             grouped_revisions[revision_uuid].append({
-                "id": sds[0],
-                "uuid": sds[1],
-                "revision_group_uuid": sds[2],
+                "id": revision[0],
+                "uuid": revision[1],
+                "revision_group_uuid": revision[2],
             })
 
         for_update_revision_group_uuid = None
-        to_update_sds_uuids = (current_sds.uuid,)
+        to_update_sds_uuids = (sds.uuid,)
 
         if len(grouped_revisions) == 1:  # ideal result, only one group exists
             first_revision_group_uuid, first_grouped_revisions = next(iter(grouped_revisions.items()))
@@ -1703,15 +1693,31 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             not_none_revision_group_uuids = [uuid for uuid in grouped_revisions.keys() if uuid is not None]
             for_update_revision_group_uuid = not_none_revision_group_uuids[0]
 
-        db.query(Sds).filter(
-            Sds.uuid.in_(to_update_sds_uuids)
-        ).update(
-            {
-                Sds.revision_group_uuid: for_update_revision_group_uuid
-            },
-            synchronize_session=False
+        return to_update_sds_uuids, for_update_revision_group_uuid
+
+    # to be called when new SDS is updated and extracted to define revision_group_uuid
+    def update_revision_group_uuid(self, db: Session, sds_uuid: str) -> Optional[None]:
+        current_sds = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .first()
         )
-        db.flush()
+        if not current_sds:
+            return None
+
+        sds_uuids, revision_group_uuid = self._get_revision_group_uuid_to_update(db=db, sds=current_sds)
+
+        if revision_group_uuid is not None or current_sds.revision_group_uuid is not None:
+            db.query(Sds).filter(
+                Sds.uuid.in_(sds_uuids)
+            ).update(
+                {
+                    Sds.revision_group_uuid: revision_group_uuid
+                },
+                synchronize_session=False
+            )
+            db.flush()
 
 
 sds = CRUDSds(Sds)
