@@ -45,6 +45,8 @@ class Company(BaseModel):
         "CompanyFeatureSwitchSchedule", back_populates="company", lazy="noload"
     )
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="company")
+    used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
+
 
     @hybrid_property
     def oldest_user(self):

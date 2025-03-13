@@ -24,6 +24,7 @@ from .crud_sds_type import sds_type
 from .crud_std_tag import sdsTag
 from .crud_storage import storage
 from .crud_tag import tag
+from .crud_used_user_token import used_user_token
 from .crud_user import user
 from .crud_admin_user import admin_user
 from .crud_user_reanalysis_comment import user_reanalysis_comment
