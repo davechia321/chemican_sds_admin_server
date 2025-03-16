@@ -1,7 +1,9 @@
 import copy
 import re
 import datetime
-from typing import List, Optional
+import uuid
+
+from typing import List, Optional, Tuple
 
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
@@ -24,7 +26,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
                         SdsType, User)
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import and_, case
 
@@ -1593,6 +1595,129 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
         sds.company_id = company_id
         db.flush()
+
+    def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds) -> Tuple[Tuple[str, ...], Optional[str]]:
+        current_sds_info = db.execute(text("""
+            SELECT s.id AS sds_id,
+                s.uuid AS sds_uuid,
+                    STRING_AGG(
+                        CONCAT(sm.name, sp.name),
+                        ''
+                        ORDER BY CONCAT(sm.name, sp.name)
+                    ) AS sorted_pairs
+            FROM sds s
+        LEFT JOIN sds_product sp ON s.uuid = sp.sds_id
+        LEFT JOIN sds_section1_manufacturer sm ON sp.id = sm.sds_product_id
+            WHERE s.company_id = :company_id
+            AND s.deleted_at IS NULL
+            AND sm.deleted_at IS NULL
+            AND sp.deleted_at IS NULL
+            AND (s.uuid = :sds_uuid)
+            GROUP BY s.id, s.uuid;
+        """), {
+            "company_id": sds.company_id,
+            "sds_uuid": sds.uuid
+        }).fetchone()
+
+        if not current_sds_info:
+            return (sds.uuid,), None
+
+        # no revisions for empty names
+        sorted_pairs = current_sds_info[2]
+        if sorted_pairs == "":
+            return (sds.uuid,), None
+
+        # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
+        # fetch sdses with same sorted pairs
+        revisions = db.execute(text("""
+            WITH sds_concatenated AS (
+                SELECT s.id AS id,
+                    s.uuid AS uuid,
+                    s.revision_group_uuid AS revision_group_uuid,
+                    STRING_AGG(
+                        CONCAT(sm.name, sp.name),
+                        ''
+                        ORDER BY CONCAT(sm.name, sp.name)
+                    ) AS concatenated_pairs
+                FROM sds s
+                LEFT JOIN sds_product sp ON s.uuid = sp.sds_id
+                LEFT JOIN sds_section1_manufacturer sm ON sp.id = sm.sds_product_id
+                WHERE s.company_id = :company_id
+                AND s.deleted_at IS NULL
+                AND sm.deleted_at IS NULL
+                AND sp.deleted_at IS NULL
+                AND s.uuid != :sds_uuid
+                GROUP BY s.id, s.uuid
+            )
+            SELECT id, uuid, revision_group_uuid
+            FROM sds_concatenated
+            WHERE normalize(concatenated_pairs, NFKC) = normalize(:sorted_pairs, NFKC);
+        """), {
+            "sds_uuid": sds.uuid,
+            "company_id": sds.company_id,
+            "sorted_pairs": sorted_pairs
+        }).fetchall()
+
+        # no related sds
+        if len(revisions) == 0:
+            return (sds.uuid,), None
+
+        grouped_revisions: dict[str, list[dict[str, str]]] = {}
+        for revision in revisions:
+            revision_uuid = revision[2]
+            if revision_uuid not in grouped_revisions:
+                grouped_revisions[revision_uuid] = []
+            grouped_revisions[revision_uuid].append({
+                "id": revision[0],
+                "uuid": revision[1],
+                "revision_group_uuid": revision[2],
+            })
+
+        for_update_revision_group_uuid = None
+        to_update_sds_uuids = (sds.uuid,)
+
+        if len(grouped_revisions) == 1:  # ideal result, only one group exists
+            first_revision_group_uuid, first_grouped_revisions = next(iter(grouped_revisions.items()))
+            if first_revision_group_uuid is not None:
+                # existing group already has revision_group_uuid assigned
+                for_update_revision_group_uuid = first_revision_group_uuid
+            else:
+                # existing group doesn't have revision_group_uuid assigned
+                for_update_revision_group_uuid = str(uuid.uuid4())
+                # also update existing related sdses
+                to_update_sds_uuids = tuple(sds["uuid"] for sds in first_grouped_revisions) + to_update_sds_uuids
+        else:
+            # If multiple groups exist, pick the first non-empty revision_group_uuid
+            # TODO check spec, what to do when this happens
+            # TODO: temporary result need to check spec
+            not_none_revision_group_uuids = [uuid for uuid in grouped_revisions.keys() if uuid is not None]
+            for_update_revision_group_uuid = not_none_revision_group_uuids[0]
+
+        return to_update_sds_uuids, for_update_revision_group_uuid
+
+    # to be called when new SDS is updated and extracted to define revision_group_uuid
+    def update_revision_group_uuid(self, db: Session, sds_uuid: str) -> Optional[None]:
+        current_sds = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .first()
+        )
+        if not current_sds:
+            return None
+
+        sds_uuids, revision_group_uuid = self._get_revision_group_uuid_to_update(db=db, sds=current_sds)
+
+        if revision_group_uuid is not None or current_sds.revision_group_uuid is not None:
+            db.query(Sds).filter(
+                Sds.uuid.in_(sds_uuids)
+            ).update(
+                {
+                    Sds.revision_group_uuid: revision_group_uuid
+                },
+                synchronize_session=False
+            )
+            db.flush()
 
 
 sds = CRUDSds(Sds)
