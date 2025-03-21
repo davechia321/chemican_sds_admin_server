@@ -144,6 +144,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             position=obj_in.position,
             phone=obj_in.phone,
             is_active=obj_in.is_active,
+            locale=obj_in.locale,
         )
         db.add(db_obj)
         db.flush()
