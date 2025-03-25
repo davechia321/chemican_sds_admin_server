@@ -289,6 +289,7 @@ def create_client_user(
     role_id: int = Body(RoleId.USER_VIEWER),
     password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     current_user: User = Depends(deps.is_admin),
+    locale: str = Body("ja-JP"),
 ) -> Any:
     """
     Args:
@@ -298,6 +299,7 @@ def create_client_user(
         middle_name(str): 招待したユーザーの氏名
         email(str): 招待したユーザーのemail
         password(str): 招待したユーザーのpassword
+        locale(str): 招待したユーザーの言語
     Returns:
         None
     """
@@ -321,6 +323,7 @@ def create_client_user(
             role_id=role_id,
             position=position,
             phone=phone,
+            locale=locale,
         )
         user = crud.user.create(db, obj_in=user_in)
 
@@ -439,6 +442,7 @@ def admin_update_user(
     company_id: str = Body(...),
     role_id: int = Body(...),
     current_user: User = Depends(deps.is_admin),
+    locale: str = Body(...),
 ) -> Any:
     """
     Args:
@@ -469,6 +473,7 @@ def admin_update_user(
             role_id=role_id,
             is_active=user.is_active,
             deleted_at=user.deleted_at,
+            locale=locale,
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
 
