@@ -200,9 +200,17 @@ def test_create_user_by_role_id(
             "department": assistant_user_department,
             "position": assistant_user_position,
             "phone": assistant_user_phone,
+            "locale": "en-US",
         },
     )
     assert r.status_code == expected_status
+    if r.status_code == status.HTTP_200_OK:  # Only check user details on success
+        user = crud.user.get_by_email(db, email="f-oda+fromassistant@good-mgr.com")
+        # specifically testing locale since this field was added later
+        assert user is not None
+        assert user.locale == "en-US"
+
+
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -290,7 +298,14 @@ def test_update_user_by_role_id(
         "role_id": int(RoleId.USER_VIEWER),
         "position": super_user_position,
         "phone": super_user_phone,
+        "locale": "en-US",
     }
+
+    user = crud.user.get_by_uuid(db, uuid=create_user.uuid)
+    assert user is not None
+    # specifically testing locale since this field was added later (default should be ja-JP)
+    assert user.locale == "ja-JP"
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_user.uuid}",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -313,6 +328,8 @@ def test_update_user_by_role_id(
         assert user.departments[0].name == create_departments[1].name
         assert user.position == super_user_position
         assert user.phone == super_user_phone
+        assert user.locale == "en-US"
+
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))

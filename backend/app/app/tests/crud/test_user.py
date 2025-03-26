@@ -31,6 +31,7 @@ def test_create_user(
         is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
+        locale="ja-JP",
     )
     user = crud.user.create(db, obj_in=user_in)
     db.commit()
@@ -41,6 +42,7 @@ def test_create_user(
     assert user.middle_name == customer_company_user_middle_name
     assert user.position == customer_company_user_position
     assert user.phone == customer_company_user_phone
+    assert user.locale == "ja-JP"
 
 
 def test_authenticate_user(
@@ -113,6 +115,31 @@ def test_update_user(
     assert next_user
     assert next_user.email == prev_user.email
     assert verify_password(new_password, next_user.hashed_password)
+
+
+def test_update_user_locale(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_superuser,
+    teardown,
+) -> None:
+    new_locale = "en-US"  # Using a different locale from the default "ja-JP"
+    prev_user = crud.user.get_by_email(db, email=create_user.email)
+    assert prev_user is not None
+    
+    # Create a minimal update dict with just the locale field
+    user_in_update = {"locale": new_locale}
+
+    # Use the generic update method to update the locale
+    crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)
+    db.commit()
+    
+    next_user = crud.user.get(db, uuid=prev_user.uuid)
+    assert next_user is not None
+    assert next_user.email == prev_user.email
+    assert next_user.locale == new_locale
 
 
 def test_get_by_email_success(

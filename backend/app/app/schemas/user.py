@@ -7,6 +7,7 @@ from pydantic import EmailStr, validator
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
 from app.schemas.base import BaseSchema
+from app.constant.constant import AVAILABLE_LOCALES
 
 
 # Shared properties
@@ -18,6 +19,11 @@ class UserBase(BaseSchema):
     position: str
     phone: str
     deleted_at: Optional[datetime] = None
+    locale: Optional[str] = None
+
+    @validator("locale")
+    def validate_language_code(cls, value):
+        return is_valid_language_code(value)
 
     @validator("email")
     def validate_email(cls, value):
@@ -32,6 +38,15 @@ def is_valid_email(email):
     # 例えば、正規表現を使用して検証することができます
     email_regex = re.compile(r"[^@]+@[^@]+\.[^@]+")
     return bool(re.match(email_regex, email))
+
+
+def is_valid_language_code(value):
+    if value is None:
+        return value
+    allowed_values = AVAILABLE_LOCALES
+    if value not in allowed_values:
+        raise ValueError(f"Invalid locale. Allowed values: {allowed_values}")
+    return value
 
 
 # Shared properties
