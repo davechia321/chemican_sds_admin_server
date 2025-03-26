@@ -118,9 +118,8 @@ def update_cross_checking_log_end(
             status_id=StatusId.SECOND_CHECK_DONE,
         )
         crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)  # noqa E501
-        # revision_group_uuid implementation
-        # if prev_sds.revision_group_uuid is None:
-        #    crud.sds.update_revision_group_uuid(db=db, sds_uuid=prev_sds.uuid)
+        if prev_sds.revision_group_uuid is None:
+            crud.sds.update_revision_group_uuid(db=db, sds_uuid=prev_sds.uuid)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckUpdate(
             id=assistant_log_cross_check_id,
