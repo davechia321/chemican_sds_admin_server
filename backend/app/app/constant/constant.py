@@ -321,3 +321,5 @@ COLUMN_SECTION8_DNEL_DMEL = [
 COLUMN_SECTION8_SKIN_PROTECTION = [
     "skin_protection",
 ]
+
+AVAILABLE_LOCALES = ['ja-JP', 'en-US']
