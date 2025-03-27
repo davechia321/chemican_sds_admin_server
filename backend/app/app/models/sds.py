@@ -23,7 +23,8 @@ class Sds(BaseModel):
     )
     note = Column(Text, nullable=False, default="")
     admin_note = Column(Text, nullable=False, default="")
-    revision_group_uuid = Column(String, nullable=True, default=None)
+    # revision_group_uuid implementation
+    # revision_group_uuid = Column(String, nullable=True, default=None)
 
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
