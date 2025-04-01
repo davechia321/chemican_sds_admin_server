@@ -1,16 +1,16 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import and_, or_, bindparam
-from sqlalchemy.orm import Session, joinedload
-
 from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.company_plan_schedule import CompanyPlanSchedule
 from app.models.user import User
-from app.schemas.company import CompanyCreate, CompanySummaryResponse, CompanyUpdate
+from app.schemas.company import (CompanyCreate, CompanySummaryResponse,
+                                 CompanyUpdate)
 from app.schemas.user import UserCreate
+from sqlalchemy import and_, bindparam, or_
+from sqlalchemy.orm import Session, joinedload
 
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
@@ -81,8 +81,8 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                 subscribed_at=company.subscribed_at,
                 renewed_at=company.renewed_at,
                 created_at=company.created_at,
-                scheduled_at=company.company_plan_schedules[0].scheduled_at if company.company_plan_schedules else None,
-                next_plan_id=company.company_plan_schedules[0].next_plan_id if company.company_plan_schedules else None,
+                scheduled_at=next((schedule.scheduled_at for schedule in company.company_plan_schedules if schedule.deleted_at is None), None),
+                next_plan_id=next((schedule.next_plan_id for schedule in company.company_plan_schedules if schedule.deleted_at is None), None),
                 contact_name=company.contact_name,
                 contact_email=company.contact_email,
             )
