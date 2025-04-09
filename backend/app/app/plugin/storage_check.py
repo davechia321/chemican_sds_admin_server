@@ -85,7 +85,7 @@ def check_sds_exists_and_password_protected(sdses, company, user):
 
     会社ウェブサイト： https://chemican.com/corporate
     ケミカンウェブサイト： https://chemican.com
-    お問い合わせ： n-mogi.r9i@chemican.net
+    お問い合わせ： https://chemican.com/ja/contact
     ===================================
     """,
             )
