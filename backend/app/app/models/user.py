@@ -25,6 +25,8 @@ class User(BaseModel):
     tfa_phone_number = Column(String, nullable=True)
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
+    locale = Column(String, nullable=False, default="ja-JP")
+
     role = relationship("MRole", back_populates="users", lazy="noload")
     company = relationship("Company", back_populates="users")
     departments = relationship(
@@ -43,4 +45,4 @@ class User(BaseModel):
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="user")
     blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
-    locale = Column(String, nullable=False, default="ja-JP")
+    search_criteria = relationship("UserSearchCriteria", back_populates="user", uselist=True, lazy="noload")

@@ -201,6 +201,7 @@ class CompanyFeatureId(Enum):
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
     CREATE_CHECKLIST = "CREATE_CHECKLIST"
     MANAGE_SMS_AUTHENTICATION = "MANAGE_SMS_AUTHENTICATION"
+    MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
 
     @classmethod
     def get_values(self) -> List[str]:
@@ -209,6 +210,7 @@ class CompanyFeatureId(Enum):
             self.MANAGE_USER_PERMISSION.value,
             self.CREATE_CHECKLIST.value,
             self.MANAGE_SMS_AUTHENTICATION.value,
+            self.MANAGE_SEARCH_CRITERIA.value
         ]
 
 

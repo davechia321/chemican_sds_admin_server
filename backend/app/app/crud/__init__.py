@@ -28,6 +28,7 @@ from .crud_used_user_token import used_user_token
 from .crud_user import user
 from .crud_admin_user import admin_user
 from .crud_user_reanalysis_comment import user_reanalysis_comment
+from .crud_user_search_criteria import user_search_criteria
 from .crud_whitelist_ip import whitelist_ip
 
 # For a new basic set of CRUD operations you could just do
