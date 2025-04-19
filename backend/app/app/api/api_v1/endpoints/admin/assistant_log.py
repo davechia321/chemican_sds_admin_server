@@ -168,9 +168,8 @@ async def update_admin_sds_assistant_log_end(
 
         # 仕分け者レベル以上は、2次チェック完了とする
         if is_supervisor_and_more:
-            # revision_group_uuid implementation
-            # if sds.revision_group_uuid is None:
-            #    crud.sds.update_revision_group_uuid(db=db, sds_uuid=sds.uuid)
+            if sds.revision_group_uuid is None:
+                crud.sds.update_revision_group_uuid(db=db, sds_uuid=sds.uuid)
             for prev_assistant_log in prev_assistant_log_list:
                 crud.sds.update_sds_status_id(
                     db=db,
