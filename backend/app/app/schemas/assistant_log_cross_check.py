@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional
 
 from app.schemas.base import BaseSchema
+from pydantic import BaseModel
 
 
 # Shared properties
@@ -37,10 +38,13 @@ class AssistantLogCrossCheckCreate(AssistantLogCrossCheckBase):
 
 
 # Properties to receive via API on updatetime
-class AssistantLogCrossCheckUpdate(AssistantLogCrossCheckBase):
-    id: Optional[int] = None
+class AssistantLogCrossCheckUpdate(BaseModel):
+    id: int
     user_id: str
     sds_id: str
-    started_at: Optional[datetime] = None
+    started_at: datetime
     ended_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
+
+    class Config:
+        orm_mode = True

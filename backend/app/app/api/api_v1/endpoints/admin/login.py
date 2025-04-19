@@ -73,7 +73,7 @@ URLの有効期限は24時間です。<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
+お問い合わせ： https://chemican.com/ja/contact<br>
 ===================================<br>
 """,
         )

@@ -227,3 +227,147 @@ def delete_assistant_files(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
+
+
+@router.delete(
+    "/cross-checks/{cross_check_id}",
+    response_model=schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse,
+)
+def delete_assistant_cross_check(
+    *,
+    db: Session = Depends(deps.get_db),
+    cross_check_id: int = 0,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log_cross_check = crud.assistant_log_cross_check.delete(
+            db=db, 
+            id=cross_check_id,
+        )
+
+        db.commit()
+
+        return assistant_log_cross_check
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put(
+    "/{assistant_log_id}",
+    response_model=schemas.assistant_log.AssistantLogResponse,
+)
+def update_assistant_log(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_id: int = 0,
+    obj_in: schemas.assistant_log.AssistantLogUpdate,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log = crud.assistant_log.update(
+            db=db,
+            id=assistant_log_id,
+            obj_in=obj_in,
+        )
+
+        db.commit()
+
+        return assistant_log
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put(
+    "/cross-checks/{cross_check_id}",
+    response_model=schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse,
+)
+def update_assistant_cross_check(
+    *,
+    db: Session = Depends(deps.get_db),
+    cross_check_id: int = 0,
+    obj_in: schemas.assistant_log_cross_check.AssistantLogCrossCheckUpdate,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        result = crud.assistant_log_cross_check.update(
+            db=db,
+            id=cross_check_id,
+            obj_in=obj_in,
+        )
+        
+        db.commit()
+        return result
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400,
+            detail=f"Bad Request: {str(e)}",
+        )
+
+
+@router.post(
+    "/",
+    response_model=schemas.assistant_log.AssistantLogResponse,
+)
+def create_assistant_log(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_in: schemas.assistant_log.AssistantLogCreate,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log = crud.assistant_log.create(
+            db=db, 
+            obj_in=assistant_log_in
+        )
+
+        db.commit()
+
+        return assistant_log
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.post(
+    "/cross-checks/",
+    response_model=schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse,
+)
+def create_assistant_log_cross_check(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_cross_check_in: schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log_cross_check = crud.assistant_log_cross_check.create(
+            db=db, 
+            obj_in=assistant_log_cross_check_in
+        )
+
+        db.commit()
+
+        return assistant_log_cross_check
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
