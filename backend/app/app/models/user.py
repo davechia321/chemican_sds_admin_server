@@ -16,6 +16,8 @@ class User(BaseModel):
     first_name = Column(String, index=True)
     last_name = Column(String, index=True)
     middle_name = Column(String, index=True)
+    # sortの実装
+    created_at = Column(DateTime, default=None, nullable=True)
     email = Column(String, unique=True, index=True, nullable=False)
     position = Column(String, nullable=False)
     phone = Column(String, nullable=False)
