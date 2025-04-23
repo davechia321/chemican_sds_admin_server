@@ -7,7 +7,6 @@ from typing import Any, List, Optional
 from app import crud, libs, schemas
 from app.api import deps
 from app.constant.enum import BlockType, CompanyFeatureId, PlanId, RoleId
-from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
@@ -30,7 +29,8 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
-from pydantic import BaseModel, Field, validator
+from app.libs.password import satisfy_password_complexity
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -268,27 +268,33 @@ def create_company(
         cloud_logger.log_exception(e)
         return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
+class CreateCompnayWithUserRequest(BaseModel):
+    first_name: str
+    last_name: str
+    middle_name: str
+    password: str = Field("11AAaa!!", min_length=8)
+    company_name: str
+    email: EmailStr
+    plan_id: int
+    department: str = Field("")
+    position: str
+    phone: str
+    subscribed_at: Optional[datetime]
+    renewed_at: Optional[datetime]
+    
+    @field_validator("password")
+    def validate_password(cls, v: str) -> str:
+        return satisfy_password_complexity(v)
 
 @router.post("/users", response_model=AdminCreateCompanyWithUser)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
-    first_name: str = Body(...),
-    last_name: str = Body(...),
-    middle_name: str = Body(...),
-    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
-    company_name: str = Body(...),
-    email: EmailStr = Body(...),
-    plan_id: int = Body(...),
-    department: str = Body(default=""),
-    position: str = Body(...),
-    phone: str = Body(...),
-    subscribed_at: Optional[datetime] = Body(default=None),
-    renewed_at: Optional[datetime] = Body(default=None),
+    body: CreateCompnayWithUserRequest,
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
-        user = crud.user.get_by_email(db, email=email)
+        user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
                 content={
@@ -302,27 +308,27 @@ def create_company_with_user(
 
         obj_in_company = CompanyCreate(
             uuid=company_id,
-            name=company_name,
+            name=body.company_name,
             phone="",
             customer_id="",
             next_paid_at=None,
-            subscribed_at=subscribed_at,
-            renewed_at=renewed_at,
-            plan_id=plan_id,
+            subscribed_at=body.subscribed_at,
+            renewed_at=body.renewed_at,
+            plan_id=body.plan_id,
             subscription_id="",
         )
         obj_in_user = UserCreate(
             uuid=user_id,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            email=email,
+            first_name=body.first_name,
+            last_name=body.last_name,
+            middle_name=body.middle_name,
+            email=body.email,
             company_id=company_id,
-            password=password,
+            password=body.password,
             is_active=True,
             role_id=RoleId.USER_ADMIN,
-            position=position,
-            phone=phone,
+            position=body.position,
+            phone=body.phone,
         )
 
         company = crud.company.create_with_user(
@@ -331,11 +337,11 @@ def create_company_with_user(
             obj_in_user=obj_in_user,
         )
 
-        if department:
+        if body.department:
             department_id = str(uuid.uuid4())
             obj_in_department = DepartmentCreate(
                 uuid=department_id,
-                name=department,
+                name=body.department,
                 company_id=company_id,
             )
             obj_in_department_user = DepartmentUserCreate(
@@ -347,7 +353,7 @@ def create_company_with_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {first_name + last_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}",  # noqa
+            text=f"新規ユーザーが登録されました\n企業名: {body.company_name}\n氏名: {body.first_name + body.last_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}",  # noqa
         )
 
         db.commit()
@@ -781,7 +787,7 @@ class UpdateActiveCompanyFeatureBody(BaseModel):
     company_features: List[str] = Field(default=[])
     scheduled_at: Optional[datetime] = None
 
-    @validator("company_features")
+    @field_validator("company_features")
     def validate_company_features(cls, value):
         for feature in value:
             if feature not in CompanyFeatureId.get_values():

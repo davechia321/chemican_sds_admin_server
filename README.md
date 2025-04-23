@@ -59,7 +59,7 @@
 9. [poetry](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
 
 ```shell:sh
-cd /backend/app
+cd backend/app
 poetry config --local virtualenvs.in-project true
 poetry install
 poetry shell
@@ -79,14 +79,14 @@ poetry shell
 10. [sds_scan_databaseのリポジトリ](https://github.com/GoodMoneyger/sds_scan_database)を参考に、データベースを作成する
 11. submoduleをupdateする
 ```shell:sh
-cd /sds_scan_database
+cd sds_scan_database
 git submodule sync --recursive
 git submodule update --init --force --recursive
 ```
 12. 仮想環境内で DB の初期データ(スーパーユーザー)を追加するシェルスクリプトを実行
 
 ```shell:sh
-cd /backend/app/scripts
+cd backend/app/scripts
 ./prestart.sh
 ```
 
@@ -94,7 +94,7 @@ cd /backend/app/scripts
 14. サーバー起動用のシェルスクリプトを使って、ローカルサーバーを立ち上げる(http://localhost)
 
 ```shell:sh
-cd /backend/app/scripts
+cd backend/app/scripts
 ./serve.dev.sh
 ```
 
