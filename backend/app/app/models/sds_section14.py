@@ -19,7 +19,7 @@ class SdsSection14(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    un_number = Column(String, server_default="", nullable=False)
+    un_number_list = Column(ARRAY(String), nullable=False, server_default="{}")
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,

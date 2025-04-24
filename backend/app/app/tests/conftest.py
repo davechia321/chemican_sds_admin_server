@@ -1217,7 +1217,7 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1487,7 +1487,7 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1758,7 +1758,7 @@ def create_sdses_assort_done(db: Session, worker_id):
                 )
             ],
             sds_section14=schemas.sds_section14.SdsSection14Create(
-                sds_id=str(i), un_number="1294", deleted_at=None,
+                sds_id=str(i), un_number_list=["1294"], deleted_at=None,
             ),
             sds_type=schemas.sds_type.SdsTypeCreate(
                 sds_id=str(i),
@@ -2088,7 +2088,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2145,7 +2145,7 @@ def create_sds_first_check_processing_nodata(db: Session, worker_id):
         sds_products=[],
         sds_section8_list=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number_list=[], deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2438,7 +2438,7 @@ def create_sds_first_check_processing(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2499,7 +2499,7 @@ def create_sds_before_assort(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number_list=["-"], deleted_at=None,
         ),
     )
     sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
@@ -2604,7 +2604,7 @@ def create_sds_product_from_ai(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number_list=[], deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2715,7 +2715,7 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number_list=["-"], deleted_at=None,
         ),
     )
     sds = crud.sds.create(db, obj_in=sds_in)  # noqa: F841
@@ -3001,7 +3001,7 @@ def create_sds_first_check_done(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3329,7 +3329,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3655,7 +3655,7 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3716,7 +3716,7 @@ def create_sds_uploading(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294",
+            sds_id=customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -4006,7 +4006,7 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=other_customer_company_sds_uuid, un_number="1294",
+            sds_id=other_customer_company_sds_uuid, un_number_list=["1294"],
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,

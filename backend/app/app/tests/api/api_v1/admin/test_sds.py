@@ -103,7 +103,7 @@ def test_update_sds(
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
-            "un_number": "1294|1295",
+            "un_number_list": ["1294", "1295"],
         },
         "updated_by": create_sds_first_check_processing_nodata.updated_by,
         "sds_section8_list": [
@@ -752,7 +752,7 @@ def test_update_sds_by_status_id(
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
-            "un_number": "1294|1295",
+            "un_number_list": ["1294", "1295"],
         },
         "updated_by": create_sds_first_check_processing_nodata.updated_by,
         "sds_section8_list": [

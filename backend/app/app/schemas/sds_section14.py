@@ -6,7 +6,7 @@ from app.schemas.base import BaseSchema
 
 # Shared properties
 class SdsSection14Base(BaseSchema):
-    un_number: str
+    un_number_list: list[str]
     deleted_at: Optional[datetime] = None
 
 
