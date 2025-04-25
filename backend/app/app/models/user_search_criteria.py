@@ -11,6 +11,5 @@ class UserSearchCriteria(BaseModel):
     company_id = Column(String, ForeignKey("company.uuid"))
     name = Column(String, nullable=False)
     criteria = Column(JSON, nullable=False, default={})
-    deleted_at = Column(DateTime, default=None, nullable=True)
 
     user = relationship("User", back_populates="search_criteria", lazy="noload")
