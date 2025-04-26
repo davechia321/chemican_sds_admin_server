@@ -128,6 +128,13 @@ class Settings(BaseSettings):
     PENDING_PDFANALYSIS_QUEUE_NAME: str
     PDF_ANALYSIS_EXECUTION_URL: str
 
+    # Access log middleware
+    ACCESS_LOG_BATCH_SIZE: int = 100
+    ACCESS_LOG_BATCH_INTERVAL: int = 10  # sec
+    ACCESS_LOG_SHUTDOWN_TIMEOUT: int = 10  # sec
+    ACCESS_LOG_PUBSUB_TOPIC_ID: str
+    GOOGLE_CLOUD_PROJECT_ID: str
+
     OKTA_CLIENT_ID: str
     OKTA_ISSUER: str
     OKTA_AUDIENCE: str
