@@ -297,6 +297,18 @@ pyflakes = ">=1.1.0,<3"
 tomli = {version = ">=2.0.1", markers = "python_version < \"3.11\""}
 
 [[package]]
+name = "backoff"
+version = "2.2.1"
+description = "Function decoration for backoff and retry"
+optional = false
+python-versions = ">=3.7,<4.0"
+groups = ["main"]
+files = [
+    {file = "backoff-2.2.1-py3-none-any.whl", hash = "sha256:63579f9a0628e06278f7e47b7d7d5b6ce20dc65c5e96a6f3ca99a6adca0396e8"},
+    {file = "backoff-2.2.1.tar.gz", hash = "sha256:03f829f5bb1923180821643f8753b0502c3b682293992485b0eef2807afa5cba"},
+]
+
+[[package]]
 name = "bcrypt"
 version = "4.1.2"
 description = "Modern password hashing for your software and your servers"
@@ -1246,6 +1258,41 @@ cloudevents = ">=1.2.0,<2.0.0"
 flask = ">=1.0,<4.0"
 gunicorn = {version = ">=19.2.0", markers = "platform_system != \"Windows\""}
 watchdog = ">=1.0.0"
+
+[[package]]
+name = "gcloud-aio-auth"
+version = "5.4.1"
+description = "Python Client for Google Cloud Auth"
+optional = false
+python-versions = "<4.0,>=3.9"
+groups = ["main"]
+files = [
+    {file = "gcloud_aio_auth-5.4.1-py3-none-any.whl", hash = "sha256:02089f4522d1c3323c52c6211a3e4c7820ba1d8c7b9df238633bbb3ff41d2731"},
+    {file = "gcloud_aio_auth-5.4.1.tar.gz", hash = "sha256:e9eae3c2be8bcc813358be8b60d1b0eafae487d27cff79040b7a3e4c6aeec76a"},
+]
+
+[package.dependencies]
+aiohttp = ">=3.9.0,<4.0.0"
+backoff = ">=1.0.0,<3.0.0"
+chardet = ">=2.0,<6.0"
+cryptography = ">=2.0.0,<47.0.0"
+pyjwt = ">=1.5.3,<3.0.0"
+
+[[package]]
+name = "gcloud-aio-pubsub"
+version = "6.1.0"
+description = "Python Client for Google Cloud Pub/Sub"
+optional = false
+python-versions = "<4.0,>=3.9"
+groups = ["main"]
+files = [
+    {file = "gcloud_aio_pubsub-6.1.0-py3-none-any.whl", hash = "sha256:6caf3716a1bf975806c82556bb1a4aa37a0e75fea7e63e6b6fb8a3c966e8116e"},
+    {file = "gcloud_aio_pubsub-6.1.0.tar.gz", hash = "sha256:c93b8d5470994ffcf122776cb12d0a842d3b080d287957505df69a198be390cc"},
+]
+
+[package.dependencies]
+gcloud-aio-auth = ">=3.3.0,<6.0.0"
+prometheus-client = ">=0.13.1,<1.0.0"
 
 [[package]]
 name = "google-api-core"
@@ -2680,6 +2727,21 @@ requests = "*"
 [package.extras]
 dev = ["black", "flake8", "therapist", "tox", "twine", "wheel"]
 test = ["mock", "nose"]
+
+[[package]]
+name = "prometheus-client"
+version = "0.21.1"
+description = "Python client for the Prometheus monitoring system."
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = [
+    {file = "prometheus_client-0.21.1-py3-none-any.whl", hash = "sha256:594b45c410d6f4f8888940fe80b5cc2521b305a1fafe1c58609ef715a001f301"},
+    {file = "prometheus_client-0.21.1.tar.gz", hash = "sha256:252505a722ac04b0456be05c05f75f45d760c2911ffc45f2a06bcaed9f3ae3fb"},
+]
+
+[package.extras]
+twisted = ["twisted"]
 
 [[package]]
 name = "proto-plus"
@@ -4204,4 +4266,4 @@ testing = ["big-O", "jaraco.functools", "jaraco.itertools", "more-itertools", "p
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.9.7"
-content-hash = "25d3d470fb9eae77ff6cc6b0de8119d150944ea717f94042f0dffd68f897ffe7"
+content-hash = "c5a3183f9b62c783a71fcc5c36a67cd9d71d69ba4a05528fe7cc31079dcf45a0"
