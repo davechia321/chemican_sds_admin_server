@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List, Optional
+
 from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
 from app.models.company import Company
@@ -10,7 +11,6 @@ from app.schemas.company import (CompanyCreate, CompanySummaryResponse,
 from app.schemas.user import UserCreate
 from sqlalchemy import and_, bindparam, or_
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import desc
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_all(
@@ -114,10 +114,8 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return (
             db.query(User)
             .options(joinedload(User.role).joinedload("permissions"))
-            .order_by(desc(User.created_at))
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
-            .filter(User.created_at.isnot(None))
             .all()
         )
 
