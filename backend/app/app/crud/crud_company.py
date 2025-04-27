@@ -12,6 +12,7 @@ from app.schemas.user import UserCreate
 from sqlalchemy import and_, bindparam, or_
 from sqlalchemy.orm import Session, joinedload
 
+
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_all(
         self,
