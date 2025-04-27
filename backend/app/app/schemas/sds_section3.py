@@ -45,8 +45,8 @@ class SdsSection3MaterialBase(BaseSchema):
     is_stated: bool
     concentration_inequality_sign: int
     concentration_unit: str
-    concentration_min: Optional[float]
-    concentration_max: Optional[float]
+    concentration_min: Optional[float] = None
+    concentration_max: Optional[float] = None
     cas_list: List[SdsSection3CasBase]
     deleted_at: Optional[datetime] = None
 
