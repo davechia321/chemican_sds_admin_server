@@ -7,7 +7,7 @@ from app.models import Department, DepartmentUser
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import and_
+from sqlalchemy import and_, desc
 from sqlalchemy.orm import Session, joinedload, noload
 
 
@@ -127,6 +127,8 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         skip = max(0, skip)
         query = query.options(joinedload(User.company))
+        # for user sort implementation
+        query = query.order_by(desc(User.created_at))
         results = query.limit(limit).offset(skip).all()
         return results
 
