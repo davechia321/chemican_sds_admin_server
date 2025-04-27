@@ -32,7 +32,6 @@ cloud_logger = CloudLogger()
 queue: asyncio.Queue = asyncio.Queue()
 shutdown_event = asyncio.Event()
 
-
 class AccessLogMiddleware(BaseHTTPMiddleware):
     def __init__(self, app):
         super().__init__(app)
