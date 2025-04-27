@@ -127,7 +127,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         skip = max(0, skip)
         query = query.options(joinedload(User.company))
-        # for user sort implementation
         query = query.order_by(desc(User.created_at))
         results = query.limit(limit).offset(skip).all()
         return results
