@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from app.crud.base import CRUDBase
 from app.models.company_periodic_export_setting import CompanyPeriodicExportSetting
@@ -39,12 +40,15 @@ class CRUDCompanyPeriodicExportSetting(
         )
         db.flush()
 
-    def disable_all_by_user_id(self, db: Session, *, user_id: str):
-        """ユーザーに紐づく定期エクスポート設定をすべて無効にする"""
+    def disable_all_related_user_id(self, db: Session, *, user_id: str):
+        """ユーザーが含まれる定期エクスポート設定をすべて無効にする"""
         db.execute(
             CompanyPeriodicExportSetting.__table__.update()
             .where(
-                CompanyPeriodicExportSetting.user_id == user_id,
+                or_(
+                    CompanyPeriodicExportSetting.user_id == user_id,
+                    CompanyPeriodicExportSetting.cc_user_ids.like(f"%{user_id}%"),
+                ),
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
             .values(next_execute_at=None)
