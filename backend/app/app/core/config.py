@@ -135,6 +135,9 @@ class Settings(BaseSettings):
     ACCESS_LOG_PUBSUB_TOPIC_ID: Optional[str] = None
     GOOGLE_CLOUD_PROJECT_ID: Optional[str] = None
 
+    # tracing
+    OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
+
     OKTA_CLIENT_ID: str
     OKTA_ISSUER: str
     OKTA_AUDIENCE: str

@@ -1,0 +1,15 @@
+services:
+  # OpenTelemetry local server instead of Cloud Trace
+  # run `docker compose -f compose-dev.yaml up jaeger`
+  # https://www.jaegertracing.io/docs/1.45/deployment/
+  jaeger:
+    hostname: jaeger
+    image: jaegertracing/all-in-one:latest
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+    # open only OTLP exporter and Web UI ports, 
+    # see https://www.jaegertracing.io/docs/1.45/deployment/ about other ports.
+      - '4317:4317'
+      - '4318:4318'
+      - '16686:16686'

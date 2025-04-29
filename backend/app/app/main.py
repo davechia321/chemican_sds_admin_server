@@ -9,6 +9,7 @@ from starlette.middleware.cors import CORSMiddleware
 from app.api.api_v1.api import api_router
 from app.api.middleware.access_log import AccessLogMiddleware
 from app.core.config import settings
+from app.tracing import setup_tracing
 
 docs_url = f"{settings.API_SERVER_PATH_PREFIX}/docs"
 redoc_url = f"{settings.API_SERVER_PATH_PREFIX}/redoc"
@@ -55,3 +56,7 @@ if settings.ENV in ["stg", "prod"]:
     app.add_middleware(AccessLogMiddleware)
 
 app.include_router(api_router, prefix=settings.API_SERVER_PATH_PREFIX)
+
+# tracing
+if settings.ENV in ["stg", "prod"]:
+    setup_tracing(app)
