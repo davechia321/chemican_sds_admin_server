@@ -655,6 +655,7 @@ def delete_company(
         )
 
         crud.department.delete_company_departments(db, company_id=company_id)
+        crud.company_periodic_export_setting.delete_all_by_company_id(db, company_id=company_id)
 
         db.commit()
         db.refresh(company)
@@ -769,6 +770,11 @@ def update_company_features(
     # SMS認証は未設定に戻す
     if CompanyFeatureId.MANAGE_SMS_AUTHENTICATION.value not in company_features:
         crud.user.bulk_update_reset_tfa_phone_number_by_company_id(
+            db, company_id=company_id
+        )
+    # 定期エクスポート設定スケジュールの削除（無効化）
+    if CompanyFeatureId.MANAGE_PERIODIC_EXPORT.value not in company_features:
+        crud.company_periodic_export_setting.disable_all_by_company_id(
             db, company_id=company_id
         )
     # マイフィルターを削除する

@@ -103,7 +103,7 @@ class AttachmentLimitId(IntEnum):
     LIMIT_1 = 1
     LIMIT_10 = 10
     LIMIT_50 = 50
-    
+
     def to_max_upload(self) -> int:
         if self is self.LIMIT_1:
             return 1
@@ -112,7 +112,7 @@ class AttachmentLimitId(IntEnum):
         if self is self.LIMIT_50:
             return 50
         return 1
-    
+
     def to_string(self) -> str:
         if self is self.LIMIT_1:
             return "SDS ごとに 1 つの添付ファイル"
@@ -201,6 +201,7 @@ class CompanyFeatureId(Enum):
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
     CREATE_CHECKLIST = "CREATE_CHECKLIST"
     MANAGE_SMS_AUTHENTICATION = "MANAGE_SMS_AUTHENTICATION"
+    MANAGE_PERIODIC_EXPORT = "MANAGE_PERIODIC_EXPORT"
     MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
 
     @classmethod
@@ -210,6 +211,7 @@ class CompanyFeatureId(Enum):
             self.MANAGE_USER_PERMISSION.value,
             self.CREATE_CHECKLIST.value,
             self.MANAGE_SMS_AUTHENTICATION.value,
+            self.MANAGE_PERIODIC_EXPORT.value,
             self.MANAGE_SEARCH_CRITERIA.value
         ]
 
