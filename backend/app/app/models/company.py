@@ -45,6 +45,8 @@ class Company(BaseModel):
         "CompanyFeatureSwitchSchedule", back_populates="company", lazy="noload"
     )
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="company")
+    periodic_export_logs = relationship("CompanyPeriodicExportLog", back_populates="company", lazy="noload")
+    periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="company", lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
 
 
