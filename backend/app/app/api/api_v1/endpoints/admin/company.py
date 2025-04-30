@@ -777,6 +777,9 @@ def update_company_features(
         crud.company_periodic_export_setting.disable_all_by_company_id(
             db, company_id=company_id
         )
+    # マイフィルターを削除する
+    if CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value not in company_features:
+        crud.user_search_criteria.delete_by_company_id(db=db, company_id=company_id)
 
     # 企業のユーザーのログイン情報を破棄する
     crud.used_user_token.delete_access_token_by_company_id(db, company_id=company_id)
