@@ -42,5 +42,6 @@ class User(BaseModel):
     )
     bulk_upload_jobs = relationship("BulkUploadJob", back_populates="user")
     blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")
+    company_periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="user")
     used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
     locale = Column(String, nullable=False, default="ja-JP")
