@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.models.base_model import BaseModel
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Boolean
+from sqlalchemy import ARRAY, Column, DateTime, ForeignKey, Integer, Sequence, String, Boolean
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
