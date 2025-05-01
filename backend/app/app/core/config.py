@@ -2,8 +2,9 @@ import os
 import secrets
 from typing import Any, Dict, List, Optional, Union
 
-from pydantic import (AnyHttpUrl, BaseSettings, EmailStr, PostgresDsn,
-                      validator)
+from pydantic import (AnyHttpUrl, EmailStr, PostgresDsn,
+                      field_validator, ValidationInfo)
+from pydantic_settings import BaseSettings
 from sqlalchemy import engine
 
 
@@ -19,7 +20,7 @@ class Settings(BaseSettings):
 
     BACKEND_CORS_ORIGINS: List[AnyHttpUrl] = []
 
-    @validator("BACKEND_CORS_ORIGINS", pre=True)
+    @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     def assemble_cors_origins(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
@@ -33,15 +34,15 @@ class Settings(BaseSettings):
     SDS_SCAN_DB_USER_NAME: str
     SDS_SCAN_DB_PASSWORD: str
     SDS_SCAN_DB_DATABASE: str
-    SDS_SCAN_DB_DRIVER_NAME: Optional[str]
-    SDS_SCAN_DB_PORT: Optional[str]
-    SDS_SCAN_DB_SOCKET_DIR: Optional[str]
-    SDS_SCAN_DB_CONNECTION_NAME: Optional[str]
+    SDS_SCAN_DB_DRIVER_NAME: Optional[str] = None
+    SDS_SCAN_DB_PORT: Optional[str] = None
+    SDS_SCAN_DB_SOCKET_DIR: Optional[str] = None
+    SDS_SCAN_DB_CONNECTION_NAME: Optional[str] = None
 
     SQLALCHEMY_DATABASE_URI: Optional[PostgresDsn] = None
 
-    @validator("SQLALCHEMY_DATABASE_URI", pre=True)
-    def assemble_db_connection(cls, v: Optional[str], values: Dict[str, Any],) -> Any:
+    @field_validator("SQLALCHEMY_DATABASE_URI", mode="before")
+    def assemble_db_connection(cls, v: Optional[str], values: ValidationInfo,) -> Any:
         if isinstance(v, str):
             return v
         if (
@@ -50,10 +51,10 @@ class Settings(BaseSettings):
         ):
             return PostgresDsn.build(
                 scheme="postgresql",
-                user=values.get("SDS_SCAN_DB_USER_NAME"),
-                password=values.get("SDS_SCAN_DB_PASSWORD"),
-                host=values.get("SDS_SCAN_DB_HOST"),
-                path=f"/{values.get('SDS_SCAN_DB_DATABASE') or ''}",
+                username=values.data.get("SDS_SCAN_DB_USER_NAME"),
+                password=values.data.get("SDS_SCAN_DB_PASSWORD"),
+                host=values.data.get("SDS_SCAN_DB_HOST"),
+                path=f"{values.data.get('SDS_SCAN_DB_DATABASE') or ''}",
             )
         elif (
             os.getenv("ENV", "development") == "stg"
@@ -79,16 +80,16 @@ class Settings(BaseSettings):
         else:
             return PostgresDsn.build(
                 scheme="postgresql",
-                user=values.get("SDS_SCAN_DB_USER_NAME"),
-                password=values.get("SDS_SCAN_DB_PASSWORD"),
-                host=values.get("SDS_SCAN_DB_HOST"),
-                path=f"/{values.get('SDS_SCAN_DB_DATABASE') or ''}",
+                usenamer=values.data.get("SDS_SCAN_DB_USER_NAME"),
+                password=values.data.get("SDS_SCAN_DB_PASSWORD"),
+                host=values.data.get("SDS_SCAN_DB_HOST"),
+                path=f"{values.data.get('SDS_SCAN_DB_DATABASE') or ''}",
             )
 
     EMAILS_FROM_EMAIL: Optional[EmailStr] = None
     EMAILS_FROM_NAME: Optional[str] = None
 
-    @validator("EMAILS_FROM_NAME")
+    @field_validator("EMAILS_FROM_NAME")
     def get_project_name(cls, v: Optional[str], values: Dict[str, Any]) -> str:
         if not v:
             return values["PROJECT_NAME"]
@@ -137,7 +138,7 @@ class Settings(BaseSettings):
     OKTA_GROUP_ID_SUPERVISOR: List[str] = []
     OKTA_GROUP_ID_MANAGER: List[str] = []
 
-    @validator("OKTA_GROUP_ID_ADMIN", pre=True)
+    @field_validator("OKTA_GROUP_ID_ADMIN", mode="before")
     def assemble_okta_group_id_admin(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
@@ -145,7 +146,7 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
-    @validator("OKTA_GROUP_ID_ASSISTANT", pre=True)
+    @field_validator("OKTA_GROUP_ID_ASSISTANT", mode="before")
     def assemble_okta_group_id_assistant(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
@@ -153,7 +154,7 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
-    @validator("OKTA_GROUP_ID_SUPERVISOR", pre=True)
+    @field_validator("OKTA_GROUP_ID_SUPERVISOR", mode="before")
     def assemble_okta_group_id_supervisor(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
@@ -161,7 +162,7 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
-    @validator("OKTA_GROUP_ID_MANAGER", pre=True)
+    @field_validator("OKTA_GROUP_ID_MANAGER", mode="before")
     def assemble_okta_group_id_manager(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]

@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 from typing import Optional, List
 
-from pydantic import EmailStr, validator
+from pydantic import EmailStr, field_validator
 
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
@@ -21,17 +21,16 @@ class UserBase(BaseSchema):
     deleted_at: Optional[datetime] = None
     locale: Optional[str] = None
 
-    @validator("locale")
+    @field_validator("locale")
     def validate_language_code(cls, value):
         return is_valid_language_code(value)
 
-    @validator("email")
+    @field_validator("email")
     def validate_email(cls, value):
         # カスタムのメールアドレス検証ロジックを追加
         if not is_valid_email(value):
             raise ValueError("Invalid email address")
         return value
-
 
 def is_valid_email(email):
     # ここにカスタムのメールアドレス検証ロジックを実装
@@ -47,7 +46,6 @@ def is_valid_language_code(value):
     if value not in allowed_values:
         raise ValueError(f"Invalid locale. Allowed values: {allowed_values}")
     return value
-
 
 # Shared properties
 class UserResponse(UserBase):

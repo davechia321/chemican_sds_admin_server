@@ -112,7 +112,7 @@ class SdsFile(BaseSchema):
     note: Optional[str] = None
 
 class SdsFileWithTag(SdsFile):
-    tags: Optional[List[TagWithSds]]
+    tags: Optional[List[TagWithSds]] = None
 
 class SdsReanalysis(BaseSchema):
     comment: str
@@ -155,7 +155,7 @@ class SdsForUser(BaseSchema):
     departments: List[DepartmentResponse]
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
-    updated_by: Optional[str]
+    updated_by: Optional[str] = None
     note: str
     status_id: int
     sds_products: List[SdsProductForUser]

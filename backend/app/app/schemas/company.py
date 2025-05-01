@@ -75,9 +75,9 @@ class CompanyCreate(CompanyBase):
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
-    next_paid_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    renewed_at: Optional[datetime]
+    next_paid_at: Optional[datetime] = None
+    subscribed_at: Optional[datetime] = None
+    renewed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
     users: Optional[List[UserCreate]] = None
 
@@ -91,10 +91,10 @@ class CompanyUpdate(CompanyBase):
     subscription_id: str
     plan_id: int
     attachment_limit_id: int
-    next_paid_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    renewed_at: Optional[datetime]
-    deleted_at: Optional[datetime]
+    next_paid_at: Optional[datetime] = None
+    subscribed_at: Optional[datetime] = None
+    renewed_at: Optional[datetime] = None
+    deleted_at: Optional[datetime] = None
     users: Optional[List[UserUpdate]] = None
     company_plan_schedule: Optional[CompanyPlanScheduleCreate] = None
 

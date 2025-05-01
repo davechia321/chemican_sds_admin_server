@@ -140,13 +140,13 @@ from sqlalchemy.orm import sessionmaker
 def db_for_api(mocker, worker_id) -> Generator:
     # デバッグの際はecho=TrueにするとSQLがLog出力される
     engine = create_engine(
-        PostgresDsn.build(
+        str(PostgresDsn.build(
             scheme="postgresql",
-            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            username=os.getenv("SDS_SCAN_DB_USER_NAME"),
             password=os.getenv("SDS_SCAN_DB_PASSWORD"),
             host=os.getenv("SDS_SCAN_DB_HOST"),
-            path=f"/app_test_{worker_id}",
-        ),
+            path=f"app_test_{worker_id}",
+        )),
         pool_pre_ping=True,
         pool_size=10,
         max_overflow=-1,
@@ -168,13 +168,13 @@ def db_for_api(mocker, worker_id) -> Generator:
 def db(mocker, worker_id) -> Generator:
     # デバッグの際はecho=TrueにするとSQLがLog出力される
     engine = create_engine(
-        PostgresDsn.build(
+        str(PostgresDsn.build(
             scheme="postgresql",
-            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
+            username=os.getenv("SDS_SCAN_DB_USER_NAME"),
             password=os.getenv("SDS_SCAN_DB_PASSWORD"),
             host=os.getenv("SDS_SCAN_DB_HOST"),
-            path=f"/app_test_{worker_id}",
-        ),
+            path=f"app_test_{worker_id}",
+        )),
         pool_pre_ping=True,
         pool_size=10,
         max_overflow=-1,

@@ -5,14 +5,14 @@ from typing import Any, List, Optional
 from fastapi import APIRouter, Body, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
 from app.constant.enum import RoleId
-from app.constant.regex import PASSWORD_PATTERN
+from app.libs.password import satisfy_password_complexity
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas import DepartmentUserCreate
@@ -65,35 +65,46 @@ def get_admin_users(
         )
 
 
+class CreateAdminUserRequest(BaseModel):
+    first_name: str = Field("")
+    last_name: str = Field("")
+    middle_name: str = Field("")
+    email: EmailStr = Field("")
+    phone: str = Field("")
+    departments: List[str] = Field([])
+    position: str = Field("")
+    company_id: str = Field("")
+    role_id: int = Field(RoleId.USER_VIEWER)
+    password: str = Field("11AAaa!!", min_length=8)
+
+    @field_validator('password')  
+    def valid_password(cls, v):
+        return satisfy_password_complexity(v)
+
+
 @router.post("/admin", response_model=schemas.user.UserResponse)
 def create_admin_user(
     *,
     db: Session = Depends(deps.get_db),
-    first_name: str = Body(""),
-    last_name: str = Body(""),
-    middle_name: str = Body(""),
-    email: EmailStr = Body(""),
-    phone: str = Body(""),
-    departments: List[str] = Body([]),
-    position: str = Body(""),
-    company_id: str = Body(""),
-    role_id: int = Body(RoleId.USER_VIEWER),
-    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
+    body: CreateAdminUserRequest,
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     """
     Args:
-        company_id(str): companyテーブルのuuid。
-        first_name(str): 招待したユーザーの氏名
-        last_name(str): 招待したユーザーの氏名
-        middle_name(str): 招待したユーザーの氏名
-        email(str): 招待したユーザーのemail
-        password(str): 招待したユーザーのpassword
+        body:
+            company_id(str): companyテーブルのuuid。
+            first_name(str): 招待したユーザーの氏名
+            last_name(str): 招待したユーザーの氏名
+            middle_name(str): 招待したユーザーの氏名
+            email(str): 招待したユーザーのemail
+            password(str): 招待したユーザーのpassword
+            position(str): 招待したユーザーの役職
+            role_od(int): 招待したユーザーのRole
     Returns:
         None
     """
     try:
-        user = crud.admin_user.get_by_email(db, email=email)
+        user = crud.admin_user.get_by_email(db, email=body.email)
         if user is not None:
             return JSONResponse(
                 status_code=400,
@@ -102,16 +113,16 @@ def create_admin_user(
         user_id = str(uuid.uuid4())
         user_in = schemas.admin_user.AdminUserCreate(
             uuid=user_id,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            email=email,
-            company_id=company_id,
-            password=password,
+            first_name=body.first_name,
+            last_name=body.last_name,
+            middle_name=body.middle_name,
+            email=body.email,
+            company_id=body.company_id,
+            password=body.password,
             is_active=True,
-            role_id=role_id,
-            position=position,
-            phone=phone,
+            role_id=body.role_id,
+            position=body.position,
+            phone=body.phone,
         )
         user = crud.admin_user.create(db, obj_in=user_in)
 
@@ -273,38 +284,46 @@ def get_client_users(
             content="Bad Request",
         )
 
+class CreateClientUserRequest(BaseModel):
+    first_name: str = Field("")
+    last_name: str = Field("")
+    middle_name: str = Field("")
+    email: EmailStr = Field("")
+    phone: str = Field("")
+    departments: List[str] = Field([])
+    position: str = Field("")
+    company_id: str = Field("")
+    role_id: int = Field(RoleId.USER_VIEWER)
+    password: str = Field("11AAaa!!", min_length=8)
+    locale: str = Field("ja-JP")
+
+    @field_validator('password')  
+    def valid_password(cls, v):
+        return satisfy_password_complexity(v)
+
 
 @router.post("", response_model=schemas.user.UserResponse)
 def create_client_user(
     *,
     db: Session = Depends(deps.get_db),
-    first_name: str = Body(""),
-    last_name: str = Body(""),
-    middle_name: str = Body(""),
-    email: EmailStr = Body(""),
-    phone: str = Body(""),
-    departments: List[str] = Body([]),
-    position: str = Body(""),
-    company_id: str = Body(""),
-    role_id: int = Body(RoleId.USER_VIEWER),
-    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
+    body: CreateClientUserRequest,
     current_user: User = Depends(deps.is_admin),
-    locale: str = Body("ja-JP"),
 ) -> Any:
     """
     Args:
-        company_id(str): companyテーブルのuuid。
-        first_name(str): 招待したユーザーの氏名
-        last_name(str): 招待したユーザーの氏名
-        middle_name(str): 招待したユーザーの氏名
-        email(str): 招待したユーザーのemail
-        password(str): 招待したユーザーのpassword
-        locale(str): 招待したユーザーの言語
+        body:
+            company_id(str): companyテーブルのuuid。
+            first_name(str): 招待したユーザーの氏名
+            last_name(str): 招待したユーザーの氏名
+            middle_name(str): 招待したユーザーの氏名
+            email(str): 招待したユーザーのemail
+            password(str): 招待したユーザーのpassword
+            locale(str): 招待したユーザーの言語
     Returns:
         None
     """
     try:
-        user = crud.user.get_by_email(db, email=email)
+        user = crud.user.get_by_email(db, email=body.email)
         if user is not None:
             return JSONResponse(
                 status_code=400,
@@ -313,23 +332,23 @@ def create_client_user(
         user_id = str(uuid.uuid4())
         user_in = schemas.user.UserCreate(
             uuid=user_id,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            email=email,
-            company_id=company_id,
-            password=password,
+            first_name=body.first_name,
+            last_name=body.last_name,
+            middle_name=body.middle_name,
+            email=body.email,
+            company_id=body.company_id,
+            password=body.password,
             is_active=True,
-            role_id=role_id,
-            position=position,
-            phone=phone,
-            locale=locale,
+            role_id=body.role_id,
+            position=body.position,
+            phone=body.phone,
+            locale=body.locale,
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_departments = crud.department.get_by_company_id(db, company_id=body.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
-        for d_in in departments:
+        for d_in in body.departments:
             if d_in not in company_department_id_set:
                 return JSONResponse(
                     status_code=400,
@@ -339,7 +358,7 @@ def create_client_user(
         department_user_in_list = [DepartmentUserCreate(
             department_id=d,
             user_id=user_id
-        ) for d in departments]
+        ) for d in body.departments]
         if department_user_in_list:
             crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
