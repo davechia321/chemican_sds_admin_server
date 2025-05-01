@@ -1,6 +1,6 @@
 import json
 import os
-from typing import Any, Optional
+from typing import Any, Optional, List
 
 from app import crud, schemas
 from app.api import deps
@@ -12,7 +12,7 @@ from app.schemas.dynamic_list import (
     DynamicListUpdate,
     DynamicListResponse,
 )
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -36,20 +36,24 @@ def read_dynamic_lists(
     limit: Optional[int] = 50,
     page: Optional[int] = 0,
     company_id: Optional[str] = None,
+    keyword: Optional[List[str]] = Query(None),
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
         skip = page * limit
 
-        if company_id is None:
-            dynamic_lists = crud.dynamic_list.get_multi(
-                db=db, limit=limit, skip=skip)
-            total = crud.dynamic_list.count(db=db)
-        else:
-            dynamic_lists = crud.dynamic_list.get_multi_by_company_id(
-                db=db, company_id=company_id, limit=limit, skip=skip
-            )
-            total = crud.dynamic_list.count(db=db, company_id=company_id)
+        dynamic_lists = crud.dynamic_list.get_multi(
+            db=db,
+            company_id=company_id,
+            keywords=keyword,
+            limit=limit,
+            skip=skip
+        )
+        total = crud.dynamic_list.count(
+            db=db,
+            company_id=company_id,
+            keywords=keyword
+        )
 
         return JSONResponse(
             content=jsonable_encoder({
