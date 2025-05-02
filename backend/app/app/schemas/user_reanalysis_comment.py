@@ -29,7 +29,7 @@ class UserReanalysisCommentInDB(UserReanalysisCommentBase):
     id: int
     created_at: datetime
     updated_at: datetime
-    deleted_at: Optional[datetime]
+    deleted_at: Optional[datetime] = None
     user: UserInDB
 
     class Config:

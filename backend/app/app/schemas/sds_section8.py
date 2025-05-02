@@ -28,7 +28,7 @@ class SdsSection8Create(SdsSection8Base):
 
 # Properties to receive via API on update
 class SdsSection8Update(SdsSection8Base):
-    id: Optional[int]
+    id: Optional[int] = None
     sds_id: str
     pass
 
@@ -106,10 +106,10 @@ class SdsSection8ACGIHMaterialUpdate(SdsSection8ACGIHMaterialBase):
 # Shared properties
 class SdsSection8ACGIHBase(BaseSchema):
     category_id: int
-    concentration: Optional[float]
+    concentration: Optional[float] = None
     concentration_note: str
     concentration_unit: str
-    amount: Optional[float]
+    amount: Optional[float] = None
     amount_note: str
     amount_unit: str
     other: str
@@ -217,10 +217,10 @@ class SdsSection8JSOHBase(BaseSchema):
     category_concentration_id: int
     category_dust_id: int
     category_dust_respirable_id: int
-    concentration: Optional[float]
+    concentration: Optional[float] = None
     concentration_note: str
     concentration_unit: str
-    amount: Optional[float]
+    amount: Optional[float] = None
     amount_note: str
     amount_unit: str
     other: str
@@ -330,10 +330,10 @@ class SdsSection8DNELDMELBase(BaseSchema):
     category_term_id: int
     category_dust_route_id: int
     category_measurement_id: int
-    concentration: Optional[float]
+    concentration: Optional[float] = None
     concentration_note: str
     concentration_unit: str
-    amount: Optional[float]
+    amount: Optional[float] = None
     amount_note: str
     amount_unit: str
     other: str

@@ -8,6 +8,8 @@ from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
 from .company_feature_switch_schedule import CompanyFeatureSwitchSchedule  # noqa
+from .company_periodic_export_log import CompanyPeriodicExportLog # noqa
+from .company_periodic_export_setting import CompanyPeriodicExportSetting  # noqa
 from .department import Department  # noqa
 from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa

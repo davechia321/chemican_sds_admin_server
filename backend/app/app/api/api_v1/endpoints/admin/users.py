@@ -505,6 +505,11 @@ def admin_update_user(
         if department_user_in_list:
             crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
+        if (role_id not in RoleId.get_user_admin()):
+            crud.company_periodic_export_setting.disable_all_related_user_id(
+                db=db, user_id=user_id
+            )
+
         db.refresh(user)
         db.commit()
 
@@ -541,6 +546,9 @@ def admin_delete_user(
             )
 
         crud.user.delete(db, email=user.email)
+        crud.company_periodic_export_setting.disable_all_related_user_id(
+            db=db, user_id=user_id
+        )
 
         db.refresh(user)
         db.commit()
