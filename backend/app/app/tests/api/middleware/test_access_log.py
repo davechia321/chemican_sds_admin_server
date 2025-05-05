@@ -3,7 +3,6 @@ import asyncio
 import io
 import fastavro
 import datetime
-
 from fastapi import FastAPI
 from jose import jwt
 from starlette.testclient import TestClient
@@ -17,9 +16,9 @@ from app.api.middleware.access_log import (
 
 from app.api.middleware.access_log_schema import schema
 
-def make_jwt_token(user_id: str) -> str:
+def make_jwt_token(user_email: str) -> str:
     now = int(datetime.datetime.now().timestamp())
-    return jwt.encode({"sub": user_id, "iss": "iss", "iat":now, "exp": now + 200, "nbf": now}, "test-key")
+    return jwt.encode({"sub": user_email, "iss": "iss", "iat":now, "exp": now + 200, "nbf": now}, "test-key")
 
 @pytest.fixture
 def test_app():
@@ -34,23 +33,29 @@ def test_client(test_app):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ["method", "path", "status_code", "content_type", "body", "authorization"],
+    ["method", "path", "status_code", "content_type", "body", "authorization", "user_email"],
     [
-        ("POST", "/example", 404, "application/json", {"message": "test"}, f"Bearer {make_jwt_token('user')}"),
-        ("POST", "/example", 404, "application/json", {"message": "test"}, ""),
-        ("POST", "/example", 404, "application/json", {"message": "test"}, "Bearer")
+        ("POST", "/example", 404, "application/json", {"message": "test"}, f"Bearer {make_jwt_token('valid@example.com')}", "valid@example.com"),
+        ("POST", "/example", 404, "application/json", {"message": "test"}, f"Bearer {make_jwt_token('invalid@example.com')}", "invalid@example.com"),
+        ("POST", "/example", 404, "application/json", {"message": "test"}, "", ""),
+        ("POST", "/example", 404, "application/json", {"message": "test"}, "Bearer", "")
     ],
     ids=[
-        "GET request with authorization header",
+        "GET request with authorization header and user exists",
+        "GET request with authorization header and user does not exist",
         "GET request without authorization",
         "GET request invalid authorization",
     ])
-async def test_access_log_middleware(test_app, method, path, status_code, content_type, body, authorization):
+async def test_access_log_middleware(test_app, mocker, method, path, status_code, content_type, body, authorization, user_email):
+    
+    mocker.patch("app.api.middleware.access_log.get_user_id", side_effect=lambda email: "user_id" if email == "valid@example.com" else None)
+    
     with TestClient(test_app) as client:
         headers = {"content-type": content_type}
         if authorization:
             headers["authorization"] = authorization
         response = client.request(method=method, url=path, json=body, headers=headers)
+
 
     log_entry_binary = await queue.get()
     f = io.BytesIO(log_entry_binary)
@@ -62,8 +67,8 @@ async def test_access_log_middleware(test_app, method, path, status_code, conten
     assert log_entry["path"] == path
     assert "body" in log_entry
     assert "duration" in log_entry
-    if authorization and authorization.startswith("Bearer e"):
-        assert log_entry["userId"] == "user"
+    if user_email == "valid@example.com":
+        assert log_entry["userId"] == "user_id"
         assert log_entry.get("companyId") is None
     else:
         assert log_entry.get("userId") is None

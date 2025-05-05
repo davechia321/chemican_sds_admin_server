@@ -1,8 +1,7 @@
 import io
-import os
 import time
 import logging
-
+from typing import Optional
 import asyncio
 import aiohttp
 import fastavro
@@ -14,6 +13,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastavro.validation import validate
 from gcloud.aio.pubsub import PubsubMessage, PublisherClient
 
+from app import crud, models
+from app.db.session import SessionLocal
 from app.api.middleware.access_log_schema import schema
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
@@ -65,7 +66,8 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
                     payload = jwt.decode(
                         token, "no-verify", options={"verify_signature": False, "verify_aud": False, "verify_jti": False}
                     )
-                    user_id = payload.get("sub")
+                    user_email = payload.get("sub")
+                    user_id = get_user_id(user_email)
                 except jwt.ExpiredSignatureError as e:
                     print(e)
                 except (jwt.JWTError, ValidationError) as e:
@@ -107,6 +109,14 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
 
         return response
 
+def get_user_id(user_email: str)-> Optional[str]:
+    with SessionLocal() as db:
+        user = crud.user.get_by_email(db, email=user_email)
+        if user:
+            return user.uuid
+        else:
+            return None
+    
 
 async def start_log_processing():
     cloud_logger.log(
