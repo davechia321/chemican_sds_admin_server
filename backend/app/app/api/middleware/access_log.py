@@ -111,7 +111,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
 
 def get_user_id(user_email: str)-> Optional[str]:
     with SessionLocal() as db:
-        user = crud.user.get_by_email(db, email=user_email)
+        user = crud.admin_user.get_by_email(db, email=user_email)
         if user:
             return user.uuid
         else:

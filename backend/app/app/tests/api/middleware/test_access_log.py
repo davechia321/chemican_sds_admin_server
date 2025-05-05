@@ -48,6 +48,7 @@ def test_client(test_app):
     ])
 async def test_access_log_middleware(test_app, mocker, method, path, status_code, content_type, body, authorization, user_email):
     
+    # NOTE, middleware 内部のDBアクセスはdependency injectionができず、worker_idによるDB接続先の切り替えができないためモックにする。
     mocker.patch("app.api.middleware.access_log.get_user_id", side_effect=lambda email: "user_id" if email == "valid@example.com" else None)
     
     with TestClient(test_app) as client:
