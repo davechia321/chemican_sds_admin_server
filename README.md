@@ -98,6 +98,22 @@ cd backend/app/scripts
 ./serve.dev.sh
 ```
 
+### 分散トレーシング
+
+分散トレーシングを手元で確認したい場合、以下のようにします。
+
++ jeargerを起動する `docker compose -f compose-dev.yaml up jaeger`
++ 環境変数 `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` を設定します
+  + 必要に応じて、以下の環境変数を追加する
+    + OTEL_SERVICE_NAME=sds-admin-local
+    + OTEL_RESOURCE_ATTRIBUTES=gcp.project_id=sds-scan,deployment.environment.name=local
+    + OTEL_TRACES_SAMPLER=parentbased_traceidratio
+    + OTEL_TRACES_SAMPLER_ARG=1
++ main.py から、 setup_tracingを呼び出す箇所で if文を一時的に削除します
++ appを起動します
+
+http://localhost:16686/ で確認できます。
+
 ## ブランチ戦略
 
 ### ブランチ命名規則
