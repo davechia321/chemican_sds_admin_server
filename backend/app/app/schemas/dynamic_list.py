@@ -11,6 +11,10 @@ class DynamicList(BaseSchema):
     created_by: str
     query: str
     highlight: List[int] = []
+    law_ids: Optional[List[int]] = None
+    regulation_ids: Optional[List[int]] = None
+    dbt_types: Optional[List[str]] = None
+    link: Optional[str] = None
     company_id: str
     last_count: int = 0
     is_query_ready: bool
