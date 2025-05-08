@@ -36,9 +36,9 @@ class DynamicList(BaseModel):
     suspended_at = Column(DateTime, nullable=True)
     highlight = Column(JSONB, nullable=True)
     last_count = Column(Integer, default=0)
-    law_id = Column(ARRAY(Integer), nullable=True)
-    regulation_id = Column(ARRAY(Integer), nullable=True)
-    dbt_id = Column(String, nullable=True)
+    law_ids = Column(ARRAY(Integer), nullable=True)
+    regulation_ids = Column(ARRAY(Integer), nullable=True)
+    dbt_types = Column(ARRAY(String), nullable=True)
     link = Column(String, nullable=True)
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
