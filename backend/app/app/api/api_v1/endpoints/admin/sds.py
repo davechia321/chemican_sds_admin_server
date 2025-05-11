@@ -549,6 +549,9 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     composition_id=product.sds_section3.composition_id,
+                    aliases=product.sds_section3.aliases,
+                    synonyms=product.sds_section3.synonyms,
+                    chemical_properties=product.sds_section3.chemical_properties,
                     deleted_at=product.sds_section3.deleted_at,
                     material_list=[
                         schemas.SdsSection3MaterialUpdate(

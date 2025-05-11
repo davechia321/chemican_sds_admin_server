@@ -425,6 +425,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=stmt.excluded.sds_id,
                 sds_product_id=stmt.excluded.sds_product_id,
                 composition_id=stmt.excluded.composition_id,
+                aliases=stmt.excluded.aliases,
+                synonyms=stmt.excluded.synonyms,
+                chemical_properties=stmt.excluded.chemical_properties,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -474,6 +477,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_id=sds_id,
                     sds_product_id=section3.sds_product_id,
                     composition_id=section3.composition_id,
+                    aliases=section3.aliases,
+                    synonyms=section3.synonyms,
+                    chemical_properties=section3.chemical_properties,
                     deleted_at=section3.deleted_at,
                 )
             )
@@ -536,6 +542,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=section3.sds_id,
                 sds_product_id=section3.sds_product_id,
                 composition_id=section3.composition_id,
+                aliases=section3.aliases,
+                synonyms=section3.synonyms,
+                chemical_properties=section3.chemical_properties,
                 deleted_at=section3.deleted_at,
                 material_list=[
                     SdsSection3Material(

@@ -1,6 +1,7 @@
 from app.models.base_model import BaseModel
 from sqlalchemy import (Column, DateTime, Float, ForeignKey, Integer, Sequence,
                         String, Boolean, text)
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -96,6 +97,9 @@ class SdsSection3(BaseModel):
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     composition_id = Column(Integer, ForeignKey(
         "m_composition.id"), server_default="0", nullable=False)
+    synonyms = Column(ARRAY(String), server_default="{}", nullable=False)
+    aliases = Column(ARRAY(String), server_default="{}", nullable=False)
+    chemical_properties = Column(ARRAY(String), server_default="{}", nullable=False)
     created_at = Column(
         DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
