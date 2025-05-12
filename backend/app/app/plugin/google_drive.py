@@ -1,7 +1,6 @@
 import pprint
 from typing import List, TypedDict
 from googleapiclient.discovery import build
-from app.core.config import settings
 from googleapiclient.errors import HttpError
 from returns.result import Result, Failure, Success
 

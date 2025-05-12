@@ -118,8 +118,6 @@ class Settings(BaseSettings):
     AWS_SES_SECRET_KEY: str
 
     GOOGLE_STORAGE_BUCKET: str
-    GOOGLE_APPLICATION_CREDENTIALS: Optional[str] = None
-    GOOGLE_BULK_UPLOAD_CREDENTIALS: Optional[str] = None
 
     BOT_USER_UUID: str
 
