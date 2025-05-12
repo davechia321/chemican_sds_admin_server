@@ -28,9 +28,6 @@ export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret=
 
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
 
-if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
-  export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/stg.json"
-fi
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET")
 
 export SENDGRID_API_KEY=$(gcloud secrets versions access latest --secret="TEST_SENDGRID_API_KEY")
@@ -73,8 +70,6 @@ export OKTA_GROUP_ID_ASSISTANT=$(gcloud secrets versions access latest --secret=
 export OKTA_GROUP_ID_SUPERVISOR=$(gcloud secrets versions access latest --secret="STG_OKTA_GROUP_ID_SUPERVISOR")
 export OKTA_GROUP_ID_MANAGER=$(gcloud secrets versions access latest --secret="STG_OKTA_GROUP_ID_MANAGER")
 
-# 2024-12-10 added
-export GOOGLE_BULK_UPLOAD_CREDENTIALS=$(gcloud secrets versions access latest --secret="STG_SERVICE_ACCOUNT_BULK_UPLOAD")
 
 # 2025-01-17 added
 export PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID=$(gcloud secrets versions access latest --secret="STG_PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID")
