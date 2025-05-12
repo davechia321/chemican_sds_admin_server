@@ -181,5 +181,8 @@ class Settings(BaseSettings):
     class Config:
         case_sensitive = True
 
+    # Clerk
+    CLERK_SECRET_KEY: str
+
 
 settings = Settings()

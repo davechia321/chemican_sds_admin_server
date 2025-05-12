@@ -2,10 +2,13 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.core import auth
 from app.core.config import settings
 from app.constant.enum import PlanId
 from app.plugin.slack import sendError
 from google.cloud import storage
+
+from fastapi import BackgroundTasks
 
 
 def get_plan_max_upload_amount(plan_id: int) -> str:
@@ -23,12 +26,13 @@ def merge_company(
     migrate_user: bool,
     from_company_id: str,
     to_company_id: str,
+    background_tasks: BackgroundTasks,
 ):
-    storage_client = storage.Client()
-    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
-
     # 企業に存在するSDSを取得し、移行＆削除
     if migrate_sds:
+        storage_client = storage.Client()
+        bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+
         from_sdses = crud.sds.get_all_by_company_id(db, from_company_id)
         if len(from_sdses) > 0:
             for from_sds in from_sdses:
@@ -70,6 +74,14 @@ def merge_company(
         from_users = crud.user.get_all_by_company_id(db, from_company_id)
         for from_user in from_users:
             crud.user.update_company_id(db, from_user.uuid, to_company_id)
+
+            # Update company ID within the Clerk user as background task
+            background_tasks.add_task(
+                auth.update_clerk_user_company_id,
+                user_uuid=from_user.uuid,
+                company_uuid=to_company_id,
+            )
+
 
     # 移行済み企業を削除
     if migrate_sds or migrate_user:
