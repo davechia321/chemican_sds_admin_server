@@ -19,9 +19,12 @@ from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.admin import tool as admin_tool
+from app.api.middleware.access_log import lifespan
 from fastapi import APIRouter
 
 api_router = APIRouter()
+# start access log middeware async process
+api_router.lifespan_context = lifespan
 
 # admin用API
 api_router.include_router(

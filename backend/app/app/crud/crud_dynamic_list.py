@@ -1,10 +1,11 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 from app.crud.base import CRUDBase
 from app.models.dynamic_list import DynamicList
 from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import or_
 
 
 class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate]):  # noqa E501
@@ -33,8 +34,28 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         )
         return data
 
-    def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[DynamicList]:  # noqa E501
+    def get_multi(
+        self,
+        db: Session,
+        *,
+        company_id: Optional[str] = None,
+        keywords: Optional[List[str]] = None,
+        limit: Optional[int] = None,
+        skip: Optional[int] = None,
+    ) -> list[DynamicList]:  # noqa E501
         query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).options(joinedload(DynamicList.company))  # noqa
+
+        if company_id:
+            query = query.filter(DynamicList.company_id == company_id)
+
+        if keywords:
+            search_conditions = []
+            for keyword in keywords:
+                if keyword:
+                    search_conditions.append(DynamicList.name.ilike(f"%{keyword}%"))
+                    search_conditions.append(DynamicList.description.ilike(f"%{keyword}%"))
+            if search_conditions:
+                query = query.filter(or_(*search_conditions))
 
         if skip is not None:
             query = query.offset(skip)
@@ -65,16 +86,28 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         db_obj = db.commit()
         return db_obj
 
-    def count(self, db: Session, *, company_id: Optional[str] = None) -> int:
-        if company_id is None:
-            return db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).count()  # noqa E501
-        else:
-            return (
-                db.query(DynamicList)
-                .filter(DynamicList.company_id == company_id)
-                .filter(DynamicList.deleted_at.is_(None))
-                .count()
-            )
+    def count(
+        self,
+        db: Session,
+        *,
+        company_id: Optional[str] = None,
+        keywords: Optional[List[str]] = None,
+    ) -> int:
+        query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None))
+
+        if company_id:
+            query = query.filter(DynamicList.company_id == company_id)
+
+        if keywords:
+            search_conditions = []
+            for keyword in keywords:
+                if keyword:
+                    search_conditions.append(DynamicList.name.ilike(f"%{keyword}%"))
+                    search_conditions.append(DynamicList.description.ilike(f"%{keyword}%"))
+            if search_conditions:
+                query = query.filter(or_(*search_conditions))
+
+        return query.count()
 
     def suspend_by_disabling_feature(self, db: Session, *, company_id: str):
         (db.query(DynamicList)

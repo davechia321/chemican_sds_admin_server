@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 from typing import Optional, List
 
-from pydantic import EmailStr, validator
+from pydantic import EmailStr, field_validator
 
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
@@ -19,7 +19,7 @@ class AdminUserBase(BaseSchema):
     phone: str
     deleted_at: Optional[datetime] = None
 
-    @validator("email")
+    @field_validator("email")
     def validate_email(cls, value):
         # カスタムのメールアドレス検証ロジックを追加
         if not is_valid_email(value):
