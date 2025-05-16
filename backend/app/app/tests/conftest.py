@@ -35,7 +35,7 @@ from app.models.sds_section1 import (SdsSection1Importer,
 from app.models.sds_section2 import SdsSection2, SdsSection2Hazard
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import (SdsSection3, SdsSection3Cas,
-                                     SdsSection3Material)
+                                     SdsSection3Material, SdsSection3ImpurityMaterial, SdsSection3ImpurityCas)
 from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
                                      SdsSection8ACGIHCas,
                                      SdsSection8ACGIHMaterial,
@@ -1046,6 +1046,28 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
                             ],
                         )
                     ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -1282,6 +1304,29 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
                                     sds_id=customer_company_sds_uuid,
                                     cas_number="123-111-4444",
                                     deleted_at=None,
@@ -1532,6 +1577,29 @@ def create_sdses_assort_done(db: Session, worker_id):
                                 ],
                             )
                         ],
+                        impurities_list=[
+                            schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                                encs_number="1234",
+                                ishl_number="9876",
+                                is_stated=True,
+                                id=0,
+                                sds_id=str(i),
+                                sds_section3_id=0,
+                                material_name="水",
+                                concentration="10% <",
+                                concentration_inequality_sign=8,
+                                concentration_unit="%",
+                                concentration_min=0,
+                                concentration_max=10,
+                                cas_list=[
+                                    schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                        sds_id=customer_company_sds_uuid,
+                                        cas_number="123-111-4444",
+                                        deleted_at=None,
+                                    ),
+                                ],
+                            )
+                        ],
                     ),
                     sds_section1_importers=[
                         schemas.sds_section1.SdsSection1ImporterCreate(
@@ -1771,6 +1839,29 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
                                     sds_id=customer_company_sds_uuid,
                                     cas_number="123-111-4444",
                                     deleted_at=None,
@@ -2173,6 +2264,29 @@ def create_sds_first_check_processing(db: Session, worker_id):
                             ],
                         )
                     ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
                 ),
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
@@ -2443,6 +2557,7 @@ def create_sds_product_from_ai(db: Session, worker_id):
                     sds_product_id=0,
                     composition_id=0,
                     material_list=[],
+                    impurities_list=[],
                 ),
                 sds_section1_importers=[],
                 sds_section1_manufacturers=[],
@@ -2552,6 +2667,7 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
                 sds_product_id=0,
                 composition_id=0,
                 material_list=[],
+                impurities_list=[],
             ),
             sds_section8_jsoh_list=[],
             sds_section8_dnel_dmel_list=[],
@@ -2673,6 +2789,29 @@ def create_sds_first_check_done(db: Session, worker_id):
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
                                     sds_id=customer_company_sds_uuid,
                                     cas_number="123-111-4444",
                                     deleted_at=None,
@@ -2939,6 +3078,29 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
                                     sds_id=customer_company_sds_uuid,
                                     cas_number="123-111-4444",
                                     deleted_at=None,
@@ -3241,6 +3403,29 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     sds_id=customer_company_sds_uuid,
                                     cas_number="50-00-0",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
                                     deleted_at=None,
                                 ),
                             ],
@@ -3578,6 +3763,29 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            id=0,
+                            sds_id=other_customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="水",
+                            concentration="10% <",
+                            concentration_inequality_sign=8,
+                            concentration_unit="%",
+                            concentration_min=0,
+                            concentration_max=10,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
                                     sds_id=customer_company_sds_uuid,
                                     cas_number="123-111-4444",
                                     deleted_at=None,
@@ -3986,6 +4194,10 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(SdsSection3Material).delete()
 
+    db.query(SdsSection3ImpurityCas).delete()
+
+    db.query(SdsSection3ImpurityMaterial).delete()
+
     db.query(SdsSection3).delete()
 
     db.query(SdsSection2Hazard).delete()
@@ -4093,6 +4305,10 @@ def teardown(db: Session, worker_id):
     db.query(SdsSection3Cas).delete()
 
     db.query(SdsSection3Material).delete()
+
+    db.query(SdsSection3ImpurityCas).delete()
+
+    db.query(SdsSection3ImpurityMaterial).delete()
 
     db.query(SdsSection3).delete()
 
