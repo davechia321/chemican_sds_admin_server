@@ -129,7 +129,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsSection3.material_list).options(
                         subqueryload(SdsSection3Material.cas_list)
                     ),
-                    subqueryload(SdsSection3.impurities_list).options(
+                    subqueryload(SdsSection3.impurity_list).options(
                         subqueryload(SdsSection3ImpurityMaterial.cas_list)
                     )
                 )
@@ -450,7 +450,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsSection3.material_list).options(
                         subqueryload(SdsSection3Material.cas_list)
                     ),
-                    subqueryload(SdsSection3.impurities_list).options(
+                    subqueryload(SdsSection3.impurity_list).options(
                         subqueryload(SdsSection3ImpurityMaterial.cas_list)
                     )
                 )
@@ -783,7 +783,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             )
                             for ss3 in p.sds_section3.material_list
                         ],
-                        impurities_list=[
+                        impurity_list=[
                             SdsSection3ImpurityMaterial(
                                 sds_id=obj_in.uuid,
                                 sds_section3_id=ss3.sds_section3_id,
@@ -805,7 +805,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                     for c in getattr(ss3, 'cas_list', []) or []
                                 ],
                             )
-                            for ss3 in getattr(p.sds_section3, 'impurities_list', []) or []
+                            for ss3 in getattr(p.sds_section3, 'impurity_list', []) or []
                         ],
                     ),
                     sds_section1_importers=[
@@ -1107,7 +1107,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 )
                                 for ss3 in p.sds_section3.material_list
                             ],
-                            impurities_list=[
+                            impurity_list=[
                                 SdsSection3ImpurityMaterial(
                                     sds_id=obj_in.uuid,
                                     sds_section3_id=ss3.sds_section3_id,
@@ -1128,7 +1128,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                         for c in getattr(ss3, 'cas_list', []) or []
                                     ],
                                 )
-                                for ss3 in getattr(p.sds_section3, 'impurities_list', []) or []
+                                for ss3 in getattr(p.sds_section3, 'impurity_list', []) or []
                             ],
                         ),
                         sds_section15_list=[
@@ -1390,7 +1390,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.cas_list)
                         ),
-                        subqueryload(SdsSection3.impurities_list).options(
+                        subqueryload(SdsSection3.impurity_list).options(
                             subqueryload(SdsSection3ImpurityMaterial.cas_list)
                         )
                     )
@@ -1512,7 +1512,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.cas_list)
                         ),
-                        subqueryload(SdsSection3.impurities_list).options(
+                        subqueryload(SdsSection3.impurity_list).options(
                             subqueryload(SdsSection3ImpurityMaterial.cas_list)
                         )
                     )

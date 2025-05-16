@@ -141,7 +141,7 @@ class SdsSection3ImpurityMaterialUpdate(SdsSection3ImpurityMaterialBase):
 class SdsSection3Base(BaseSchema):
     composition_id: int
     material_list: List[SdsSection3MaterialBase]
-    impurities_list: List[SdsSection3ImpurityMaterialBase]
+    impurity_list: List[SdsSection3ImpurityMaterialBase]
     deleted_at: Optional[datetime] = None
 
 
@@ -152,7 +152,7 @@ class SdsSection3Response(SdsSection3Base):
     sds_product_id: int
     composition_id: int
     material_list: List[SdsSection3MaterialResponse]
-    impurities_list: List[SdsSection3ImpurityMaterialResponse]
+    impurity_list: List[SdsSection3ImpurityMaterialResponse]
     created_at: datetime
     updated_at: datetime
 
@@ -163,7 +163,7 @@ class SdsSection3Create(SdsSection3Base):
     sds_id: str
     sds_product_id: Optional[int] = None
     material_list: List[SdsSection3MaterialCreate]
-    impurities_list: List[SdsSection3ImpurityMaterialCreate]
+    impurity_list: List[SdsSection3ImpurityMaterialCreate]
     pass
 
 
@@ -173,5 +173,5 @@ class SdsSection3Update(SdsSection3Base):
     sds_id: str
     sds_product_id: Optional[int] = None
     material_list: List[SdsSection3MaterialUpdate]
-    impurities_list: List[SdsSection3ImpurityMaterialUpdate]
+    impurity_list: List[SdsSection3ImpurityMaterialUpdate]
     pass

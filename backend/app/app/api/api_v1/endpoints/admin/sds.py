@@ -438,7 +438,7 @@ async def update_sds(
                         sds_product_id=product.id,
                         composition_id=product.sds_section3.composition_id,
                         material_list=[],
-                        impurities_list=[],
+                        impurity_list=[],
                         deleted_at=product.sds_section3.deleted_at,
                     ),
                     sds_section8_jsoh_list=[],
@@ -577,7 +577,7 @@ async def update_sds(
                         )
                         for material in product.sds_section3.material_list
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.SdsSection3ImpurityMaterialUpdate(
                             id=impurity.id,
                             sds_id=sds_id,
@@ -600,7 +600,7 @@ async def update_sds(
                                 for cas in getattr(impurity, 'cas_list', []) or []
                             ],
                         )
-                        for impurity in getattr(product, 'sds_section3_impurities_list', []) or []
+                        for impurity in getattr(product, 'sds_section3_impurity_list', []) or []
                     ],
                 )
                 for i, product in enumerate(products)

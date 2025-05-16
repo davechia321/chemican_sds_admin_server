@@ -1046,7 +1046,7 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -1311,7 +1311,7 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -1577,7 +1577,7 @@ def create_sdses_assort_done(db: Session, worker_id):
                                 ],
                             )
                         ],
-                        impurities_list=[
+                        impurity_list=[
                             schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                                 encs_number="1234",
                                 ishl_number="9876",
@@ -1846,7 +1846,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -2264,7 +2264,7 @@ def create_sds_first_check_processing(db: Session, worker_id):
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -2557,7 +2557,7 @@ def create_sds_product_from_ai(db: Session, worker_id):
                     sds_product_id=0,
                     composition_id=0,
                     material_list=[],
-                    impurities_list=[],
+                    impurity_list=[],
                 ),
                 sds_section1_importers=[],
                 sds_section1_manufacturers=[],
@@ -2667,7 +2667,7 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
                 sds_product_id=0,
                 composition_id=0,
                 material_list=[],
-                impurities_list=[],
+                impurity_list=[],
             ),
             sds_section8_jsoh_list=[],
             sds_section8_dnel_dmel_list=[],
@@ -2796,7 +2796,7 @@ def create_sds_first_check_done(db: Session, worker_id):
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -3085,7 +3085,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -3408,7 +3408,7 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",
@@ -3770,7 +3770,7 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             encs_number="1234",
                             ishl_number="9876",

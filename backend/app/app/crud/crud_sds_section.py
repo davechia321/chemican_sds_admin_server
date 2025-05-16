@@ -545,7 +545,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
 
-            for impurity in getattr(section3, 'impurities_list', []):
+            for impurity in getattr(section3, 'impurity_list', []):
                 impurity_id = impurity.id
                 if impurity_id == 0:
                     seq_impurity_material = Sequence(
@@ -638,7 +638,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for material in section3.material_list
                 ],
-                impurities_list=[
+                impurity_list=[
                     SdsSection3ImpurityMaterial(
                         id=impurity.id,
                         sds_id=sds_id,
@@ -664,7 +664,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             for ic in getattr(impurity, 'cas_list', []) or []
                         ],
                     )
-                    for impurity in getattr(section3, 'impurities_list', []) or []
+                    for impurity in getattr(section3, 'impurity_list', []) or []
                 ]
             )
             for section3 in obj_in

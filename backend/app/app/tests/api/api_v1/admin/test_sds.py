@@ -221,7 +221,7 @@ def test_update_sds(
                         }
                         for j in range(3)
                     ],
-                    "impurities_list": [
+                    "impurity_list": [
                         {
                             "id": 0,
                             "sds_id": create_sds_first_check_processing_nodata.uuid,
@@ -865,7 +865,7 @@ def test_update_sds_by_status_id(
                         }
                         for j in range(3)
                     ],
-                    "impurities_list": [
+                    "impurity_list": [
                         {
                             "id": 0,
                             "sds_id": create_sds_first_check_processing_nodata.uuid,

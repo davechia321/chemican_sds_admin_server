@@ -114,7 +114,7 @@ class SdsSection3ImpurityMaterial(BaseModel):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds_section3 = relationship(
-        "SdsSection3", back_populates="impurities_list", uselist=False, lazy="noload"
+        "SdsSection3", back_populates="impurity_list", uselist=False, lazy="noload"
     )
     cas_list = relationship(
         "SdsSection3ImpurityCas", back_populates="sds_section3_impurity_material", uselist=True, lazy="joined",
@@ -187,7 +187,7 @@ class SdsSection3(BaseModel):
         primaryjoin="and_(SdsSection3.id==SdsSection3Material.sds_section3_id, SdsSection3Material.deleted_at.is_(None))",  # noqa: E501
         order_by='SdsSection3Material.id.asc()'
     )
-    impurities_list = relationship(
+    impurity_list = relationship(
         "SdsSection3ImpurityMaterial", back_populates="sds_section3", uselist=True, lazy="joined",
         primaryjoin="and_(SdsSection3.id==SdsSection3ImpurityMaterial.sds_section3_id, SdsSection3ImpurityMaterial.deleted_at.is_(None))",
         order_by='SdsSection3ImpurityMaterial.id.asc()',

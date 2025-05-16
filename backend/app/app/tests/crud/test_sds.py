@@ -129,8 +129,8 @@ def test_get_sds(
         for k, material in enumerate(product.sds_section3.material_list):
             assert len(material.cas_list) == 1
 
-        assert len(product.sds_section3.impurities_list) == 1
-        for k, impurity in enumerate(product.sds_section3.impurities_list):
+        assert len(product.sds_section3.impurity_list) == 1
+        for k, impurity in enumerate(product.sds_section3.impurity_list):
             assert len(impurity.cas_list) == 1
 
         assert len(product.sds_section8_acgih_list) == 1
@@ -184,7 +184,7 @@ def test_delete_company_sds(
             subqueryload(SdsSection3.material_list).options(
                 subqueryload(SdsSection3Material.cas_list)
             ),
-            subqueryload(SdsSection3.impurities_list).options(
+            subqueryload(SdsSection3.impurity_list).options(
                 subqueryload(SdsSection3ImpurityMaterial.cas_list)
             )
         )
@@ -256,7 +256,7 @@ def test_delete_company_sds(
                 assert material.deleted_at is not None
                 for cas in material.cas_list:
                     assert cas.deleted_at is not None
-            for material in product.sds_section3.impurities_list:
+            for material in product.sds_section3.impurity_list:
                 assert material.deleted_at is not None
                 for cas in material.cas_list:
                     assert cas.deleted_at is not None
