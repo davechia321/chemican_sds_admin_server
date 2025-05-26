@@ -98,6 +98,12 @@ from .sds_section3 import (
     SdsSection3MaterialCreate,
     SdsSection3MaterialUpdate,
     SdsSection3Update,
+    SdsSection3ImpurityMaterialBase,
+    SdsSection3ImpurityMaterialCreate,
+    SdsSection3ImpurityMaterialUpdate,
+    SdsSection3ImpurityCasBase,
+    SdsSection3ImpurityCasCreate,
+    SdsSection3ImpurityCasUpdate,
 )
 from .sds_section8 import SdsSection8ACGIHBase
 from .sds_section8 import SdsSection8ACGIHCasBase

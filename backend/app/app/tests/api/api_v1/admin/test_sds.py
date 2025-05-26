@@ -226,6 +226,34 @@ def test_update_sds(
                         }
                         for j in range(3)
                     ],
+                    "impurity_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_first_check_processing_nodata.uuid,
+                            "sds_section3_id": 0,
+                            "material_name": f"{i}{j}",
+                            "concentration": f"{i}{j}",
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "is_stated": True,
+                            "encs_number": f"{i}{j}",
+                            "ishl_number": f"{i}{j}",
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": 0,
+                                    "sds_id": create_sds_first_check_processing_nodata.uuid,
+                                    "sds_section3_impurity_material_id": 0,
+                                    "cas_number": f"{i}{j}{k}",
+                                    "deleted_at": None,
+                                }
+                                for k in range(3)
+                            ],
+                        }
+                        for j in range(3)
+                    ],
                 },
                 "sds_section8_acgih_list": [
                     {
@@ -839,6 +867,34 @@ def test_update_sds_by_status_id(
                                     "id": 0,
                                     "sds_id": create_sds_first_check_processing_nodata.uuid,
                                     "sds_section3_material_id": 0,
+                                    "cas_number": f"{i}{j}{k}",
+                                    "deleted_at": None,
+                                }
+                                for k in range(3)
+                            ],
+                        }
+                        for j in range(3)
+                    ],
+                    "impurity_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_first_check_processing_nodata.uuid,
+                            "sds_section3_id": 0,
+                            "material_name": f"{i}{j}",
+                            "concentration": f"{i}{j}",
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "encs_number": f"{i}{j}",
+                            "ishl_number": f"{i}{j}",
+                            "is_stated": True,
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": 0,
+                                    "sds_id": create_sds_first_check_processing_nodata.uuid,
+                                    "sds_section3_impurity_material_id": 0,
                                     "cas_number": f"{i}{j}{k}",
                                     "deleted_at": None,
                                 }
