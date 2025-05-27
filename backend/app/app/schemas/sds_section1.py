@@ -8,6 +8,7 @@ from app.schemas.base import BaseSchema
 class SdsSection1ManufacturerBase(BaseSchema):
     name: str
     address: str
+    department: str
     phone: str
     email: str
     deleted_at: Optional[datetime] = None
@@ -49,6 +50,7 @@ class SdsSection1ManufacturerUpdate(SdsSection1ManufacturerBase):
 class SdsSection1ImporterBase(BaseSchema):
     name: str
     address: str
+    department: str
     phone: str
     email: str
     deleted_at: Optional[datetime] = None

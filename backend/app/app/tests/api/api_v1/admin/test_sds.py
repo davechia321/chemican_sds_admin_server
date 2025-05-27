@@ -134,6 +134,7 @@ def test_update_sds(
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
                         "address": f"{i}{j}",
+                        "department": f"{i}{j}",
                         "email": f"{i}{j}",
                         "deleted_at": None,
                     }
@@ -147,6 +148,7 @@ def test_update_sds(
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
                         "address": f"{i}{j}",
+                        "department": f"{i}{j}",
                         "email": f"{i}{j}",
                         "deleted_at": None,
                     }
@@ -193,6 +195,9 @@ def test_update_sds(
                     "sds_id": create_sds_first_check_processing_nodata.uuid,
                     "sds_product_id": 0,
                     "composition_id": 100,
+                    "aliases": ["a", "b"],
+                    "synonyms": ["a", "b"],
+                    "chemical_properties": ["a", "b"],
                     "material_list": [
                         {
                             "id": 0,
@@ -213,6 +218,34 @@ def test_update_sds(
                                     "id": 0,
                                     "sds_id": create_sds_first_check_processing_nodata.uuid,
                                     "sds_section3_material_id": 0,
+                                    "cas_number": f"{i}{j}{k}",
+                                    "deleted_at": None,
+                                }
+                                for k in range(3)
+                            ],
+                        }
+                        for j in range(3)
+                    ],
+                    "impurity_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_first_check_processing_nodata.uuid,
+                            "sds_section3_id": 0,
+                            "material_name": f"{i}{j}",
+                            "concentration": f"{i}{j}",
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "is_stated": True,
+                            "encs_number": f"{i}{j}",
+                            "ishl_number": f"{i}{j}",
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": 0,
+                                    "sds_id": create_sds_first_check_processing_nodata.uuid,
+                                    "sds_section3_impurity_material_id": 0,
                                     "cas_number": f"{i}{j}{k}",
                                     "deleted_at": None,
                                 }
@@ -750,6 +783,7 @@ def test_update_sds_by_status_id(
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
                         "address": f"{i}{j}",
+                        "department": f"{i}{j}",
                         "email": f"{i}{j}",
                         "deleted_at": None,
                     }
@@ -763,6 +797,7 @@ def test_update_sds_by_status_id(
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
                         "address": f"{i}{j}",
+                        "department": f"{i}{j}",
                         "email": f"{i}{j}",
                         "deleted_at": None,
                     }
@@ -809,6 +844,9 @@ def test_update_sds_by_status_id(
                     "sds_id": create_sds_first_check_processing_nodata.uuid,
                     "sds_product_id": 0,
                     "composition_id": 100,
+                    "aliases": ["a", "b"],
+                    "synonyms": ["a", "b"],
+                    "chemical_properties": ["a", "b"],
                     "material_list": [
                         {
                             "id": 0,
@@ -829,6 +867,34 @@ def test_update_sds_by_status_id(
                                     "id": 0,
                                     "sds_id": create_sds_first_check_processing_nodata.uuid,
                                     "sds_section3_material_id": 0,
+                                    "cas_number": f"{i}{j}{k}",
+                                    "deleted_at": None,
+                                }
+                                for k in range(3)
+                            ],
+                        }
+                        for j in range(3)
+                    ],
+                    "impurity_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_first_check_processing_nodata.uuid,
+                            "sds_section3_id": 0,
+                            "material_name": f"{i}{j}",
+                            "concentration": f"{i}{j}",
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "encs_number": f"{i}{j}",
+                            "ishl_number": f"{i}{j}",
+                            "is_stated": True,
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": 0,
+                                    "sds_id": create_sds_first_check_processing_nodata.uuid,
+                                    "sds_section3_impurity_material_id": 0,
                                     "cas_number": f"{i}{j}{k}",
                                     "deleted_at": None,
                                 }
@@ -1101,6 +1167,7 @@ def test_update_sds_by_status_id(
         for j, importer in enumerate(product.sds_section1_importers):
             assert importer.name == f"{i}{j}"
             assert importer.address == f"{i}{j}"
+            assert importer.department == f"{i}{j}"
             assert importer.phone == f"{i}{j}"
             assert importer.email == f"{i}{j}"
 
@@ -1109,6 +1176,7 @@ def test_update_sds_by_status_id(
         for j, manufacturer in enumerate(product.sds_section1_manufacturers):
             assert manufacturer.name == f"{i}{j}"
             assert manufacturer.address == f"{i}{j}"
+            assert manufacturer.department == f"{i}{j}"
             assert manufacturer.phone == f"{i}{j}"
             assert manufacturer.email == f"{i}{j}"
 
@@ -1123,6 +1191,13 @@ def test_update_sds_by_status_id(
                     assert hazard.hazard_id == 2000000 + section2.item_id + k
             else:
                 assert len(section2.sds_section2_hazard_list) == 0
+
+        assert product.sds_section3.synonyms[0] == "a"
+        assert product.sds_section3.synonyms[1] == "b"
+        assert product.sds_section3.aliases[0] == "a"
+        assert product.sds_section3.aliases[1] == "b"
+        assert product.sds_section3.chemical_properties[0] == "a"
+        assert product.sds_section3.chemical_properties[1] == "b"
 
         assert len(product.sds_section3.material_list) == 3
         product.sds_section3.material_list.sort(key=lambda x: x.material_name)

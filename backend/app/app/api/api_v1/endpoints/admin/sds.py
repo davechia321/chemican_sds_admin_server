@@ -437,7 +437,11 @@ async def update_sds(
                         sds_id=sds_id,
                         sds_product_id=product.id,
                         composition_id=product.sds_section3.composition_id,
+                        synonyms=product.sds_section3.synonyms,
+                        aliases=product.sds_section3.aliases,
+                        chemical_properties=product.sds_section3.chemical_properties,
                         material_list=[],
+                        impurity_list=[],
                         deleted_at=product.sds_section3.deleted_at,
                     ),
                     sds_section8_jsoh_list=[],
@@ -459,6 +463,7 @@ async def update_sds(
                     sds_product_id=orm_products[i].id,
                     name=importer.name,
                     address=importer.address,
+                    department=importer.department,
                     phone=importer.phone,
                     email=importer.email,
                     deleted_at=importer.deleted_at,
@@ -478,6 +483,7 @@ async def update_sds(
                     sds_product_id=orm_products[i].id,
                     name=manufacturer.name,
                     address=manufacturer.address,
+                    department=manufacturer.department,
                     phone=manufacturer.phone,
                     email=manufacturer.email,
                     deleted_at=manufacturer.deleted_at,
@@ -547,6 +553,9 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     composition_id=product.sds_section3.composition_id,
+                    aliases=product.sds_section3.aliases,
+                    synonyms=product.sds_section3.synonyms,
+                    chemical_properties=product.sds_section3.chemical_properties,
                     deleted_at=product.sds_section3.deleted_at,
                     material_list=[
                         schemas.SdsSection3MaterialUpdate(
@@ -575,6 +584,34 @@ async def update_sds(
                             ],
                         )
                         for material in product.sds_section3.material_list
+                    ],
+                    impurity_list=[
+                        schemas.SdsSection3ImpurityMaterialUpdate(
+                            id=impurity.id,
+                            sds_id=sds_id,
+                            sds_section3_id=impurity.sds_section3_id,
+                            material_name=impurity.material_name,
+                            concentration=impurity.concentration,
+                            concentration_inequality_sign=impurity.concentration_inequality_sign,  # noqa E501
+                            concentration_unit=impurity.concentration_unit,
+                            concentration_min=impurity.concentration_min,
+                            concentration_max=impurity.concentration_max,
+                            deleted_at=impurity.deleted_at,
+                            encs_number=impurity.encs_number,
+                            ishl_number=impurity.ishl_number,
+                            is_stated=impurity.is_stated,
+                            cas_list=[
+                                schemas.SdsSection3ImpurityCasUpdate(
+                                    id=None,
+                                    sds_id=sds_id,
+                                    sds_section3_impurity_material_id=cas.sds_section3_impurity_material_id,  # noqa E501
+                                    cas_number=cas.cas_number,
+                                    deleted_at=cas.deleted_at,
+                                )
+                                for cas in getattr(impurity, 'cas_list', []) or []
+                            ],
+                        )
+                        for impurity in getattr(product.sds_section3, 'impurity_list', []) or []
                     ],
                 )
                 for i, product in enumerate(products)
