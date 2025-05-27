@@ -24,6 +24,7 @@ class SdsSection1Manufacturer(BaseModel):
     address = Column(String, server_default="", nullable=False)
     phone = Column(String, server_default="", nullable=False)
     email = Column(String, server_default="", nullable=False)
+    department = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -56,6 +57,7 @@ class SdsSection1Importer(BaseModel):
     address = Column(String, server_default="", nullable=False)
     phone = Column(String, server_default="", nullable=False)
     email = Column(String, server_default="", nullable=False)
+    department = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,

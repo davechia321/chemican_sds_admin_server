@@ -162,6 +162,9 @@ class SdsSection3Create(SdsSection3Base):
     id: Optional[int] = None
     sds_id: str
     sds_product_id: Optional[int] = None
+    aliases: Optional[List[str]] = None
+    synonyms: Optional[List[str]] = None
+    chemical_properties: Optional[List[str]] = None
     material_list: List[SdsSection3MaterialCreate]
     impurity_list: List[SdsSection3ImpurityMaterialCreate]
     pass
@@ -172,6 +175,9 @@ class SdsSection3Update(SdsSection3Base):
     id: Optional[int] = None
     sds_id: str
     sds_product_id: Optional[int] = None
+    aliases: List[str]
+    synonyms: List[str]
+    chemical_properties: List[str]
     material_list: List[SdsSection3MaterialUpdate]
     impurity_list: List[SdsSection3ImpurityMaterialUpdate]
     pass
