@@ -117,9 +117,7 @@ class Settings(BaseSettings):
     AWS_SES_ACCESS_KEY: str
     AWS_SES_SECRET_KEY: str
 
-    GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
-    GOOGLE_BULK_UPLOAD_CREDENTIALS: str
 
     BOT_USER_UUID: str
 

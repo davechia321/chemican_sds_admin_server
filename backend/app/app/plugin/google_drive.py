@@ -1,18 +1,10 @@
-import json
 import pprint
 from typing import List, TypedDict
-from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from app.core.config import settings
 from googleapiclient.errors import HttpError
 from returns.result import Result, Failure, Success
 
 MIME_TYPE_FOLDER = "application/vnd.google-apps.folder"
-
-
-bulkupload_credentials = service_account.Credentials.from_service_account_info(
-    json.loads(settings.GOOGLE_BULK_UPLOAD_CREDENTIALS)
-)
 
 
 DriveFileResult = TypedDict(
@@ -21,21 +13,17 @@ DriveFileResult = TypedDict(
 )
 
 
-def drive_api_client(credentials: service_account.Credentials):
+def drive_api_client():
     return build(
         "drive",
         "v3",
-        credentials=credentials,
         cache_discovery=False,  # file_cache is only supported with oauth2client<4.0.0 の回避
     )
 
 
 class GoogleDrive:
-    def __init__(
-        self, credentials: service_account.Credentials = bulkupload_credentials
-    ) -> None:
-        self.credentials = credentials
-        self.drive_service = drive_api_client(credentials)
+    def __init__(self) -> None:
+        self.drive_service = drive_api_client()
 
     def get_file(self, file_id: str) -> Result[DriveFileResult, str]:
         try:

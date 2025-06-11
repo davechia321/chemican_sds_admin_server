@@ -17,7 +17,6 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from google.cloud import tasks_v2
-from google.oauth2 import service_account
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -1020,10 +1019,7 @@ def update_sds_by_ai(
         if sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        credentials = service_account.Credentials.from_service_account_file(
-            filename=settings.GOOGLE_APPLICATION_CREDENTIALS
-        )
-        client = tasks_v2.CloudTasksClient(credentials=credentials)
+        client = tasks_v2.CloudTasksClient()
 
         project = settings.PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID
         location = settings.PDF_ANALYSIS_CLOUD_TASKS_LOCATION
