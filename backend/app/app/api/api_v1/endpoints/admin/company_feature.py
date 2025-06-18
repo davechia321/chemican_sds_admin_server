@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 import os
 from typing import List
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, BackgroundTasks
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
@@ -43,6 +43,7 @@ def execute_scheduled_company_features_change(
     *,
     authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     db: Session = Depends(deps.get_db),
+    background_tasks: BackgroundTasks,
 ):
     try:
         access_payload = {
@@ -61,7 +62,8 @@ def execute_scheduled_company_features_change(
         # 対象のスケジュール一覧を取得
         # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
         checkdate = datetime.utcnow() + timedelta(hours=9)
-        planed_schedules = crud.company_feature_switch_schedule.get_all_before_scheduled_at(db, scheduled_at=checkdate)
+        planed_schedules = crud.company_feature_switch_schedule.get_all_before_scheduled_at(
+            db, scheduled_at=checkdate)
 
         if len(planed_schedules) == 0:
             return Response()
@@ -75,8 +77,10 @@ def execute_scheduled_company_features_change(
                 id=schedule.id,
                 company_id=schedule.company_id,
                 company_name=schedule.company.name,
-                current_features=[feature.id for feature in schedule.company.company_active_features],
-                next_features=schedule.next_active_feature_ids.split(",") if schedule.next_active_feature_ids != "" else [],
+                current_features=[
+                    feature.id for feature in schedule.company.company_active_features],
+                next_features=schedule.next_active_feature_ids.split(
+                    ",") if schedule.next_active_feature_ids != "" else [],
             ))
 
         sendSlackNotification(
@@ -95,6 +99,7 @@ def execute_scheduled_company_features_change(
                 db=db,
                 company_id=schedule.company_id,
                 company_features=schedule.next_features,
+                background_tasks=background_tasks,
             )
 
             crud.company_feature_switch_schedule.update_completed_at(
