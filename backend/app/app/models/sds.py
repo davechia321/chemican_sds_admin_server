@@ -97,4 +97,14 @@ class Sds(BaseModel):
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
     tags = relationship('Tag', secondary='sds_tag', back_populates='sds')
-
+    sds_assignees = relationship(
+        "SdsAssignee",
+        back_populates="sds",
+        lazy="noload",
+        primaryjoin="Sds.uuid==foreign(SdsAssignee.sds_id)"
+    )
+    product_codes = relationship(
+        "SdsProductCode",
+        lazy='noload',
+        primaryjoin="and_(Sds.uuid==SdsProductCode.sds_id)",
+    )
