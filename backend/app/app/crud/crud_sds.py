@@ -1884,7 +1884,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 db,
                 model=SdsProductCode,
                 model_key="product_code",
-                source_items=latest_revision.product_codes,  # [ProductCodes]
+                source_items=latest_revision.product_codes,  # [SdsProductCodes]
                 item_key="product_code",
                 create_item_fn=lambda source_product_code: SdsProductCode(
                     sds_id=target_sds.uuid,
