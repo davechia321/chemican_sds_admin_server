@@ -1832,19 +1832,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         copy_fields = company.sds_revision_copy_fields or {}
 
-        if copy_fields.get("note"):
-            # TODO: WARNING there will be dupplicates when triggered twice
-            notes = []
-            if target_sds.note and target_sds.note.strip():
-                notes.append(target_sds.note)
-
-            for sds in latest_revisions:
-                if sds.note.strip():
-                    notes.append(f"{sds.name} の備考欄からコピー\n{sds.note.strip()}")
-
-            target_sds.note = "\n\n".join(notes)
-
         for latest_revision in latest_revisions:
+            if copy_fields.get("note"):
+                # TODO: WARNING there will be dupplicates when triggered twice
+                if latest_revision.note:
+                    target_sds.note = (
+                        f"{target_sds.note}\n\n" if target_sds.note else ""
+                    ) + (
+                        f"{latest_revision.name} の備考欄からコピー\n{latest_revision.note}"
+                    )
+
             if copy_fields.get("departments"):
                 self._copy_related_items(
                     db,
