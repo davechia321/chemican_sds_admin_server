@@ -7,6 +7,7 @@ from typing import Any, List, Optional
 from app import crud, libs, schemas
 from app.api import deps
 from app.constant.enum import BlockType, CompanyFeatureId, PlanId, RoleId
+from app.core import auth
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
@@ -24,7 +25,7 @@ from app.schemas.company_plan_schedule import (
     CompanyPlanScheduleCreate,
 )
 from app.schemas.user import UserCreate
-from fastapi import APIRouter, Body, Depends, Query, status
+from fastapi import APIRouter, Body, Depends, Query, status, BackgroundTasks
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -268,6 +269,7 @@ def create_company(
         cloud_logger.log_exception(e)
         return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)
 
+
 class CreateCompnayWithUserRequest(BaseModel):
     first_name: str
     last_name: str
@@ -281,10 +283,11 @@ class CreateCompnayWithUserRequest(BaseModel):
     phone: str
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
-    
+
     @field_validator("password")
     def validate_password(cls, v: str) -> str:
         return satisfy_password_complexity(v)
+
 
 @router.post("/users", response_model=AdminCreateCompanyWithUser)
 def create_company_with_user(
@@ -356,6 +359,18 @@ def create_company_with_user(
             text=f"新規ユーザーが登録されました\n企業名: {body.company_name}\n氏名: {body.first_name + body.last_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}",  # noqa
         )
 
+        user = crud.user.get(
+            db,
+            uuid=user_id,
+        )
+
+        auth.create_clerk_user(
+            user_uuid=user_id,
+            company_uuid=company_id,
+            email=body.email,
+            hashed_password=user.hashed_password,
+        )
+
         db.commit()
         db.refresh(company)
 
@@ -381,6 +396,7 @@ def update_company(
     migrate_sds: Optional[bool] = Body(default=False),
     migrate_user: Optional[bool] = Body(default=False),
     convert_company_uuids: Optional[str] = Body(default=None),
+    background_tasks: BackgroundTasks,
     _: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -451,6 +467,7 @@ def update_company(
                     migrate_user,
                     from_company_id=from_uuid,
                     to_company_id=company_id,
+                    background_tasks=background_tasks,
                 )
 
         company = crud.company.update(
@@ -534,7 +551,8 @@ def execute_scheduled_plan_changes(
         # 対象のスケジュール一覧を取得
         # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
         checkdate = datetime.utcnow() + timedelta(hours=9)
-        companies = crud.company.get_all_before_scheduled_at(db, scheduled_at=checkdate)
+        companies = crud.company.get_all_before_scheduled_at(
+            db, scheduled_at=checkdate)
 
         if len(companies) == 0:
             return Response()
@@ -599,7 +617,8 @@ def execute_scheduled_plan_changes(
                     for from_uuid in from_uuids:
                         migrate_text += f"\n・{from_uuid}"
             prev_plan_amount = libs.get_plan_max_upload_amount(prev_plan_id)
-            next_plan_amount = libs.get_plan_max_upload_amount(updated_company.plan_id)
+            next_plan_amount = libs.get_plan_max_upload_amount(
+                updated_company.plan_id)
             common_text = (
                 f"\n企業名: {updated_company.name}\nUUID: {updated_company.uuid}"
                 + f"\n変更前プラン: {PlanId(prev_plan_id).to_string()}({prev_plan_amount}),添付ファイル{prev_attachment_number}個"
@@ -628,6 +647,7 @@ def delete_company(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     current_user: User = Depends(deps.is_admin),
+    background_tasks: BackgroundTasks,
 ) -> Any:
     try:
         prev_company = crud.company.get(
@@ -661,7 +681,13 @@ def delete_company(
         )
 
         crud.department.delete_company_departments(db, company_id=company_id)
-        crud.company_periodic_export_setting.delete_all_by_company_id(db, company_id=company_id)
+        crud.company_periodic_export_setting.delete_all_by_company_id(
+            db, company_id=company_id)
+
+        background_tasks.add_task(
+            auth.delete_clerk_users,
+            user_uuids=[user.uuid for user in prev_company.users],
+        )
 
         db.commit()
         db.refresh(company)
@@ -685,7 +711,8 @@ def get_company_departments(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        departments = crud.department.get_by_company_id(db=db, company_id=company_id)
+        departments = crud.department.get_by_company_id(
+            db=db, company_id=company_id)
         return departments
 
     except Exception as e:
@@ -708,11 +735,13 @@ def get_company_feature_switch_schedule(
     current_user: User = Depends(deps.is_admin),
 ):
     try:
-        scheduled_data = crud.company_feature_switch_schedule.get_scheduled_by_company_id(db, company_id)
+        scheduled_data = crud.company_feature_switch_schedule.get_scheduled_by_company_id(
+            db, company_id)
         response = [CompanyFeatureSwitchScheduleResponse(
             id=data.id,
             company_id=data.company_id,
-            next_active_feature_ids=data.next_active_feature_ids.split(",") if data.next_active_feature_ids else [],
+            next_active_feature_ids=data.next_active_feature_ids.split(
+                ",") if data.next_active_feature_ids else [],
             scheduled_at=data.scheduled_at,
             completed_at=data.completed_at,
             deleted_at=data.deleted_at,
@@ -738,7 +767,8 @@ def delete_company_feature_switch_schedule(
     current_user: User = Depends(deps.is_admin),
 ):
     try:
-        crud.company_feature_switch_schedule.delete(db, schedule_id=schedule_id, company_id=company_id)
+        crud.company_feature_switch_schedule.delete(
+            db, schedule_id=schedule_id, company_id=company_id)
         db.commit()
         return JSONResponse(content={"detail": "Success"})
     except Exception as e:
@@ -749,20 +779,24 @@ def delete_company_feature_switch_schedule(
             content="Bad Request",
         )
 
+
 def update_company_features(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str,
-    company_features: List[str]
+    company_features: List[str],
+    background_tasks: BackgroundTasks,
 ):
-    crud.company_active_feature.delete_all_by_company_id(db, company_id=company_id)
+    crud.company_active_feature.delete_all_by_company_id(
+        db, company_id=company_id)
     crud.company_active_feature.create_bulk(
         db, company_id=company_id, company_features=company_features
     )
 
     # IPアドレス管理は未設定に戻る
     if CompanyFeatureId.MANAGE_IP_ADDRESS.value not in company_features:
-        crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=company_id)
+        crud.whitelist_ip.delete_company_whitelist_ips(
+            db, company_id=company_id)
     # ユーザー権限管理は管理者に戻る
     if CompanyFeatureId.MANAGE_USER_PERMISSION.value not in company_features:
         crud.user.bulk_update_role_by_company_id(
@@ -785,10 +819,17 @@ def update_company_features(
         )
     # マイフィルターを削除する
     if CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value not in company_features:
-        crud.user_search_criteria.delete_by_company_id(db=db, company_id=company_id)
+        crud.user_search_criteria.delete_by_company_id(
+            db=db, company_id=company_id)
 
-    # 企業のユーザーのログイン情報を破棄する
-    crud.used_user_token.delete_access_token_by_company_id(db, company_id=company_id)
+    # Delete all Clerk sessions related to this company
+    user_ids = crud.company.get_company_users(db=db, company_id=company_id)
+    user_ids = [user.uuid for user in user_ids]
+    background_tasks.add_task(
+        auth.logout_clerk_users,
+        user_uuids=user_ids,
+    )
+
     db.flush()
 
 
@@ -811,12 +852,14 @@ def update_active_company_feature(
     company_id: str,
     body: UpdateActiveCompanyFeatureBody = Body(...),
     current_user: User = Depends(deps.is_admin),
+    background_tasks: BackgroundTasks,
 ):
     try:
         # 予約の場合はスケジュールのみを登録する
         if body.scheduled_at is not None:
-            #同日ですでに予約がある場合はエラー
-            schedules = crud.company_feature_switch_schedule.get_scheduled_by_company_id(db, company_id)
+            # 同日ですでに予約がある場合はエラー
+            schedules = crud.company_feature_switch_schedule.get_scheduled_by_company_id(
+                db, company_id)
             for schedule in schedules:
                 if schedule.scheduled_at.date() == body.scheduled_at.date():
                     return JSONResponse(
@@ -828,14 +871,17 @@ def update_active_company_feature(
                 db,
                 obj_in=CompanyFeatureSwitchScheduleCreate(
                     company_id=company_id,
-                    next_active_feature_ids=",".join(sorted(body.company_features)),
+                    next_active_feature_ids=",".join(
+                        sorted(body.company_features)),
                     scheduled_at=body.scheduled_at,
                 )
             )
             db.commit()
             return JSONResponse(content={"detail": "Success"})
 
-        update_company_features(db=db, company_id=company_id, company_features=body.company_features)
+        update_company_features(
+            db=db, company_id=company_id, company_features=body.company_features, background_tasks=background_tasks
+        )
         db.commit()
 
         return JSONResponse(content={"detail": "Success"})
