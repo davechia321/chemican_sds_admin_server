@@ -1834,7 +1834,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         for latest_revision in latest_revisions:
             if copy_fields.get("note"):
-                # TODO: WARNING there will be dupplicates when triggered twice
+                # WARNING there will be dupplicates when triggered twice
                 if latest_revision.note:
                     target_sds.note = (
                         f"{target_sds.note}\n\n" if target_sds.note else ""
