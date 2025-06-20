@@ -18,6 +18,7 @@ from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+from app.schemas.sds_section15 import ApplicableStatus
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -420,7 +421,7 @@ def test_update_sds(
                         "regulation3_id": 200000000,
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
-                        "applicable": True,
+                        "applicable": ApplicableStatus.APPLICABLE,
                         "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
@@ -652,7 +653,7 @@ def test_update_sds(
             assert section15.regulation3_id == 200000000
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
-            assert section15.applicable is True
+            assert section15.applicable == ApplicableStatus.APPLICABLE
             assert section15.text == "AI入力"
             section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):
@@ -1072,7 +1073,7 @@ def test_update_sds_by_status_id(
                         "regulation3_id": 200000000,
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
-                        "applicable": True,
+                        "applicable": ApplicableStatus.APPLICABLE,
                         "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
@@ -1313,7 +1314,7 @@ def test_update_sds_by_status_id(
             assert section15.regulation3_id == 200000000
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
-            assert section15.applicable is True
+            assert section15.applicable == ApplicableStatus.APPLICABLE
             assert section15.text == "AI入力"
             section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):

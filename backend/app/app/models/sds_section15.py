@@ -1,9 +1,17 @@
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String, Enum
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
+import enum
 
 from app.models.base_model import BaseModel
+
+
+class ApplicableStatus(enum.Enum):
+    APPLICABLE = "APPLICABLE"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+    UNCLEAR = "UNCLEAR"
+    NOT_STATED = "NOT_STATED"
 
 
 class SdsSection15Cas(BaseModel):
@@ -122,7 +130,9 @@ class SdsSection15(BaseModel):
         server_default="0",
         nullable=False,
     )
-    applicable = Column(Boolean, server_default="False", nullable=False)
+    applicable = Column(Enum(ApplicableStatus, name="applicable_status_enum"), 
+                        server_default="NOT_APPLICABLE", 
+                        nullable=False)
     text = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
