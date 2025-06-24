@@ -1811,8 +1811,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.revised_at.isnot(None))
             .scalar()
         )
-        if not latest_revised_at:
-            return None
 
         latest_revisions = (
             db.query(Sds)
@@ -1820,13 +1818,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid != target_sds.uuid)
             .filter(Sds.revised_at == latest_revised_at)
             .options(
-                joinedload(Sds.sds_assignees),
-                joinedload(Sds.tags),
-                joinedload(Sds.departments),
-                joinedload(Sds.product_codes)
+                subqueryload(Sds.sds_assignees),
+                subqueryload(Sds.tags),
+                subqueryload(Sds.departments),
+                subqueryload(Sds.product_codes),
             )
+            .populate_existing()
             .all()
         )
+
         if not latest_revisions or len(latest_revisions) == 0:
             return None
 
