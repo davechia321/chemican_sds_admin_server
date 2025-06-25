@@ -13,7 +13,6 @@ from app.constant.constant import (
 from app.constant.enum import (LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
-from app.schemas.sds_section15 import ApplicableStatus
 from app.core.config import settings
 from app.main import app
 from app.models import BlockedUser, CompanyActiveFeature, CompanyFeatureSwitchSchedule, SdsAssignee
@@ -2023,7 +2022,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                         regulation3_id=200000000,
                         regulation4_id=200000000,
                         regulation5_id=200000000,
-                        applicable=ApplicableStatus.APPLICABLE,
+                        applicable_id=1,
                         text="AI入力",
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
@@ -3305,7 +3304,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                         regulation3_id=200000000,
                         regulation4_id=200000000,
                         regulation5_id=200000000,
-                        applicable=ApplicableStatus.APPLICABLE,
+                        applicable_id=1,
                         text="AI入力",
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
@@ -3631,7 +3630,7 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                         regulation3_id=200000000,
                         regulation4_id=200000000,
                         regulation5_id=200000000,
-                        applicable=ApplicableStatus.APPLICABLE,
+                        applicable_id=1,
                         text="AI入力",
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
