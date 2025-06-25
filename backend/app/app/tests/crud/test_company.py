@@ -57,8 +57,7 @@ def test_update_company(
     crud.company.update(db, db_obj=prev_company, obj_in=company_in)
     db.commit()
 
-    next_company = db.query(Company).filter(
-        Company.uuid == create_company.uuid).first()
+    next_company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
     if next_company is None:
         raise Exception
 
@@ -260,14 +259,11 @@ def test_get_companies_with_limit(
 
 
 def test_delete_company(
-    db: Session, teardown_before_test, create_companies, teardown, mocker
+    db: Session, teardown_before_test, create_companies, teardown
 ) -> None:
-    mocker.patch('app.core.auth.delete_clerk_user',
-                 return_value={'object': 'user', 'id': 'test', 'deleted': True})
-    crud.company.delete(
-        db, uuid=create_companies[0].uuid, deleted_at=datetime.now())
+    crud.company.delete(db, uuid=create_companies[0].uuid, deleted_at=datetime.now())
     db.commit()
-
+    
     companies = crud.company.get_all(db, skip=0, limit=100)
     db.commit()
 
@@ -275,16 +271,14 @@ def test_delete_company(
 
 
 def test_delete_company_fail(
-    db: Session, teardown_before_test, create_companies, teardown, mocker
+    db: Session, teardown_before_test, create_companies, teardown
 ) -> None:
-    mocker.patch('app.core.auth.delete_clerk_user',
-                 return_value={'object': 'user', 'id': 'test', 'deleted': True})
     try:
         crud.company.delete(db, uuid="invalid_uuid", deleted_at=datetime.now())
         db.commit()
     except Exception as e:
         assert e is not None
-
+    
     companies = crud.company.get_all(db, skip=0, limit=100)
     db.commit()
 
@@ -293,7 +287,7 @@ def test_delete_company_fail(
 
 def test_count_company(
     db: Session, teardown_before_test, create_companies, teardown
-) -> None:
+) -> None:    
     total = crud.company.count(db)
     db.commit()
 
@@ -302,9 +296,8 @@ def test_count_company(
 
 def test_count_company_without_delete_company(
     db: Session, teardown_before_test, create_companies, teardown
-) -> None:
-    crud.company.delete(
-        db, uuid=create_companies[0].uuid, deleted_at=datetime.now())
+) -> None:    
+    crud.company.delete(db, uuid=create_companies[0].uuid, deleted_at=datetime.now())
     db.commit()
 
     total = crud.company.count(db)

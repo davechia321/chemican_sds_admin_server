@@ -24,15 +24,11 @@ from sqlalchemy.orm import Session
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-        pytest.param(OktaGroupId.ADMIN.id_list,
-                     status.HTTP_200_OK, id="success"),
-        pytest.param(OktaGroupId.SUPERVISOR.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.MANAGER.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.ASSISTANT.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
+      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_users_by_role_id(
@@ -107,15 +103,11 @@ def test_get_users_by_role_id(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-        pytest.param(OktaGroupId.ADMIN.id_list,
-                     status.HTTP_200_OK, id="success"),
-        pytest.param(OktaGroupId.SUPERVISOR.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.MANAGER.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.ASSISTANT.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
+      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_user_by_role_id(
@@ -193,8 +185,6 @@ def test_create_user_by_role_id(
             None,
         ),
     )
-    mocker.patch('app.core.auth.create_clerk_user',
-                 return_value={'status': 'success'})
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
@@ -215,26 +205,23 @@ def test_create_user_by_role_id(
     )
     assert r.status_code == expected_status
     if r.status_code == status.HTTP_200_OK:  # Only check user details on success
-        user = crud.user.get_by_email(
-            db, email="f-oda+fromassistant@good-mgr.com")
+        user = crud.user.get_by_email(db, email="f-oda+fromassistant@good-mgr.com")
         # specifically testing locale since this field was added later
         assert user is not None
         assert user.locale == "en-US"
+
+
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-        pytest.param(OktaGroupId.ADMIN.id_list,
-                     status.HTTP_200_OK, id="success"),
-        pytest.param(OktaGroupId.SUPERVISOR.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.MANAGER.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.ASSISTANT.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
+      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_user_by_role_id(
@@ -300,8 +287,6 @@ def test_update_user_by_role_id(
             None,
         ),
     )
-    mocker.patch('app.core.auth.update_clerk_user_password',
-                 return_value={})
 
     data = {
         "email": "f-oda+update@good-mgr.com",
@@ -346,19 +331,16 @@ def test_update_user_by_role_id(
         assert user.locale == "en-US"
 
 
+
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-        pytest.param(OktaGroupId.ADMIN.id_list,
-                     status.HTTP_200_OK, id="success"),
-        pytest.param(OktaGroupId.SUPERVISOR.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.MANAGER.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param(OktaGroupId.ASSISTANT.id_list,
-                     status.HTTP_403_FORBIDDEN, id="success"),
-        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
+      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_user_by_role_id(
@@ -425,8 +407,6 @@ def test_delete_user_by_role_id(
             None,
         ),
     )
-    mocker.patch('app.core.auth.delete_clerk_user',
-                 return_value={'object': 'user', 'id': create_user.uuid, 'deleted': True})
 
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_user.uuid}",  # noqa
