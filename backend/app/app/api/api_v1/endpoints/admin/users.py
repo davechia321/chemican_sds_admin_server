@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
-from app.core import auth
 from app.constant.enum import RoleId
 from app.libs.password import satisfy_password_complexity
 from app.models import User
@@ -48,10 +47,8 @@ def get_admin_users(
     skip = page * limit
     try:
         keyword_escaped = re.escape(keyword.lower())
-        users = crud.admin_user.get_users_by_email_name_company(
-            db=db, keyword=keyword_escaped, company_id=companyId, limit=limit, skip=skip)
-        total = crud.admin_user.count(
-            db=db, keyword=keyword_escaped, company_id=companyId)
+        users = crud.admin_user.get_users_by_email_name_company(db=db, keyword=keyword_escaped, company_id=companyId, limit=limit, skip=skip)
+        total = crud.admin_user.count(db=db, keyword=keyword_escaped, company_id=companyId)
 
         res = jsonable_encoder({
             "total": total,
@@ -80,7 +77,7 @@ class CreateAdminUserRequest(BaseModel):
     role_id: int = Field(RoleId.USER_VIEWER)
     password: str = Field("11AAaa!!", min_length=8)
 
-    @field_validator('password')
+    @field_validator('password')  
     def valid_password(cls, v):
         return satisfy_password_complexity(v)
 
@@ -270,10 +267,8 @@ def get_client_users(
     skip = page * limit
     try:
         keyword_escaped = re.escape(keyword.lower())
-        users = crud.user.get_users_by_email_name_company(
-            db=db, keyword=keyword_escaped, company_id=companyId, limit=limit, skip=skip)
-        total = crud.user.count(
-            db=db, keyword=keyword_escaped, company_id=companyId)
+        users = crud.user.get_users_by_email_name_company(db=db, keyword=keyword_escaped, company_id=companyId, limit=limit, skip=skip)
+        total = crud.user.count(db=db, keyword=keyword_escaped, company_id=companyId)
 
         res = jsonable_encoder({
             "total": total,
@@ -289,7 +284,6 @@ def get_client_users(
             content="Bad Request",
         )
 
-
 class CreateClientUserRequest(BaseModel):
     first_name: str = Field("")
     last_name: str = Field("")
@@ -303,7 +297,7 @@ class CreateClientUserRequest(BaseModel):
     password: str = Field("11AAaa!!", min_length=8)
     locale: str = Field("ja-JP")
 
-    @field_validator('password')
+    @field_validator('password')  
     def valid_password(cls, v):
         return satisfy_password_complexity(v)
 
@@ -352,8 +346,7 @@ def create_client_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        company_departments = crud.department.get_by_company_id(
-            db, company_id=body.company_id)
+        company_departments = crud.department.get_by_company_id(db, company_id=body.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         for d_in in body.departments:
             if d_in not in company_department_id_set:
@@ -367,15 +360,7 @@ def create_client_user(
             user_id=user_id
         ) for d in body.departments]
         if department_user_in_list:
-            crud.department_user.create_bulk(
-                db, list_obj_in=department_user_in_list)
-
-        auth.create_clerk_user(
-            user_uuid=user_id,
-            company_uuid=body.company_id,
-            email=body.email,
-            hashed_password=user.hashed_password,
-        )
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         db.refresh(user)
         db.commit()
@@ -518,8 +503,7 @@ def admin_update_user(
             user_id=user_id
         ) for d in departments]
         if department_user_in_list:
-            crud.department_user.create_bulk(
-                db, list_obj_in=department_user_in_list)
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         if (role_id not in RoleId.get_user_admin()):
             crud.company_periodic_export_setting.disable_all_related_user_id(
@@ -565,8 +549,6 @@ def admin_delete_user(
         crud.company_periodic_export_setting.disable_all_related_user_id(
             db=db, user_id=user_id
         )
-
-        auth.delete_clerk_user(user_uuid=user.uuid)
 
         db.refresh(user)
         db.commit()

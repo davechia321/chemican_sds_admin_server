@@ -70,6 +70,3 @@ export PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID=$(gcloud secrets versions access late
 export PDF_ANALYSIS_CLOUD_TASKS_LOCATION=$(gcloud secrets versions access latest --secret="DEV_PDF_ANALYSIS_CLOUD_TASKS_LOCATION")
 export PENDING_PDFANALYSIS_QUEUE_NAME=$(gcloud secrets versions access latest --secret="DEV_PENDING_PDFANALYSIS_QUEUE_NAME")
 export PDF_ANALYSIS_EXECUTION_URL=$(gcloud secrets versions access latest --secret="DEV_PDF_ANALYSIS_EXECUTION_URL")
-
-# 2025 05-12 added
-export CLERK_SECRET_KEY=mocked
