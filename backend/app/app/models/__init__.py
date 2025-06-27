@@ -28,6 +28,7 @@ from .m_role import MRole  # noqa
 from .m_sds_section2 import (MSdsSection2GHSCategory,  # noqa
                              MSdsSection2GHSHazard, MSdsSection2GHSItem)
 from .m_sds_section8_category import MSdsSection8Category  # noqa
+from .m_section15_applicable import MSection15Applicable  # noqa
 from .m_status import MStatus  # noqa
 from .role_permmision import RolePermission  # noqa
 from .m_temparature_unit import MTemparatureUnit  # noqa
