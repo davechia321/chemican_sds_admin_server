@@ -1811,6 +1811,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.revised_at.isnot(None))
             .scalar()
         )
+        print("latest_revised_at", latest_revised_at)
 
         latest_revisions = (
             db.query(Sds)
@@ -1826,6 +1827,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .populate_existing()
             .all()
         )
+        print("lateset_revisions", len(latest_revisions), latest_revisions)
 
         if not latest_revisions or len(latest_revisions) == 0:
             return None
