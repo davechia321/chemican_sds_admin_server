@@ -441,6 +441,7 @@ def test_create_company(
 def test_update_company(
     client: TestClient,
     teardown_before_test,
+    mock_slack_notification,
     create_company,
     db: Session,
     teardown,

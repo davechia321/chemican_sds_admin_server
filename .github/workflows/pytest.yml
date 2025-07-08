@@ -38,22 +38,21 @@ jobs:
         git submodule sync --recursive
         git submodule update --init --force --recursive
 
+    # Setup python and cache
+    - name: Install poetry
+      run: pipx install poetry
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v5
       with:
         python-version: '3.9.x'
-
-    - name: Install Poetry
-      run: |
-        curl -sSL https://install.python-poetry.org | python3 -
-
-    - name: Configure Poetry
-      run: |
-        echo "$HOME/.local/bin" >> $GITHUB_PATH
+        cache: 'poetry'
+        cache-dependency-path: |
+          backend/app/poetry.lock
+          sds_scan_database/poetry.lock
 
     - name: Install dependencies(sds_scan_admin_server)
+      working-directory: backend/app
       run: |
-        cd backend/app
         poetry install
 
     - name: Install dependencies(sds_scan_database)
@@ -65,9 +64,6 @@ jobs:
       uses: 'google-github-actions/auth@v1'
       with:
         credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
-
-    - name: 'Set up Cloud SDK'
-      uses: 'google-github-actions/setup-gcloud@v1'
 
     - name: Setup databases
       run: |
@@ -103,8 +99,10 @@ jobs:
         # 環境変数の読み込みとテスト実行
         cd backend/app/scripts
         # pytest実行
-        ./test.sh
+        ./test.ci.sh
       env:
+        PYTHONDONTWRITEBYTECODE: "1"
+        CI_PARALLEL: "4"
         SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
         SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
         SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
