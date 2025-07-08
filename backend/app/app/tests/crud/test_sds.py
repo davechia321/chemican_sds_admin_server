@@ -335,11 +335,12 @@ def test_sds_revision_copy_fields(
                 "_sa_instance_state",
                 "uuid",
                 "note",
-                "product_code_list"
+                "product_code_list",
             )
         },
         uuid=str(uuid.uuid4()),
         note=new_note,
+        product_code_list=[7, 7, 7]
     )
     db.add(target_sds)
 
@@ -403,8 +404,12 @@ def test_sds_revision_copy_fields(
     assert len(copied.departments) != 0
     assert {d.uuid for d in source_sds.departments} == {d.uuid for d in copied.departments}
 
-    assert len(copied.product_code_list) == 4
-    assert set(source_sds.product_code_list or []) | set(source2_sds.product_code_list or []) == set(copied.product_code_list or [])
+    assert len(copied.product_code_list) == 5
+    assert (
+        set(source_sds.product_code_list or []) |
+        set(source2_sds.product_code_list or []) |
+        set(target_sds.product_code_list or [])
+    ) == set(copied.product_code_list or [])
 
     # test sds_revision_copy_fields set to False
     company.sds_revision_copy_fields = {
