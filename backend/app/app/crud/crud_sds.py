@@ -1813,6 +1813,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
             .filter(Sds.uuid != target_sds.uuid)
             .filter(Sds.revised_at.isnot(None))
+            .filter(Sds.deleted_at.isnot(None))
             .scalar()
         )
 
@@ -1821,6 +1822,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
             .filter(Sds.uuid != target_sds.uuid)
             .filter(Sds.revised_at == latest_revised_at)
+            .filter(Sds.deleted_at.isnot(None))
             .options(
                 subqueryload(Sds.sds_assignees),
                 subqueryload(Sds.tags),
