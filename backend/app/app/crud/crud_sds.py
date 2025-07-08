@@ -1836,7 +1836,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         copy_fields = company.sds_revision_copy_fields or {}
 
         for latest_revision in latest_revisions:
-            print("latest_revision", latest_revision.tags, latest_revision.departments)
+            print("latest_revision", target_sds.revision_group_uuid, latest_revision.uuid, latest_revision.tags, latest_revision.departments)
             if copy_fields.get("note"):
                 # WARNING there will be dupplicates when triggered twice
                 if latest_revision.note:
