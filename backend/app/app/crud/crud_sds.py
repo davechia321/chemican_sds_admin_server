@@ -1806,6 +1806,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         db.refresh(target_sds)
 
+        print(target_sds.revision_group_uuid)
+
         latest_revised_at = (
             db.query(func.max(Sds.revised_at))
             .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
@@ -1835,6 +1837,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         copy_fields = company.sds_revision_copy_fields or {}
 
         for latest_revision in latest_revisions:
+            print("latest", latest_revision.tags)
             if copy_fields.get("note"):
                 # WARNING there will be dupplicates when triggered twice
                 if latest_revision.note:
