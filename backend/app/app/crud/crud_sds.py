@@ -1833,7 +1833,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             return None
 
         copy_fields = company.sds_revision_copy_fields or {}
-        merged_product_code_list = set(target_sds.product_code_list or [])
 
         for latest_revision in latest_revisions:
             if copy_fields.get("note"):
@@ -1846,8 +1845,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
 
             if copy_fields.get("product_code_list"):
-                merged_product_code_list.update(latest_revision.product_code_list or [])
-                target_sds.product_code_list = list(merged_product_code_list)
+                target_sds.product_code_list = list(
+                    (
+                        set(target_sds.product_code_list or []) |
+                        set(latest_revision.product_code_list or [])
+                    )
+                )
 
             if copy_fields.get("departments"):
                 self._copy_related_items(
