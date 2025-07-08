@@ -308,6 +308,24 @@ def test_sds_revision_copy_fields(
     source_sds.revision_group_uuid = str(uuid.uuid4())
     source_sds.product_code_list = [1, 2, 3]
 
+    source2_note = "source2 note"
+    source2_sds = Sds(
+        **{
+            k: v
+            for k, v in source_sds.__dict__.items()
+            if k not in (
+                "_sa_instance_state",
+                "uuid",
+                "note",
+                "product_code_list"
+            )
+        },
+        uuid=str(uuid.uuid4()),
+        note=source2_note,
+        product_code_list=[4, 2, 1]
+    )
+    db.add(source2_sds)
+
     new_note = "target note"
     target_sds = Sds(
         **{
@@ -374,7 +392,7 @@ def test_sds_revision_copy_fields(
         .first()
     )
 
-    assert copied.note == f"{new_note}\n\n{source_sds.name} の備考欄からコピー\n{source_sds.note}"
+    assert copied.note == f"{new_note}\n\n{source_sds.name} の備考欄からコピー\n{source_sds.note}\n\n{source2_sds.name} の備考欄からコピー\n{source2_sds.note}"
 
     assert len(copied.tags) != 0
     assert {t.id for t in source_sds.tags} == {t.id for t in copied.tags}
@@ -385,8 +403,8 @@ def test_sds_revision_copy_fields(
     assert len(copied.departments) != 0
     assert {d.uuid for d in source_sds.departments} == {d.uuid for d in copied.departments}
 
-    assert len(copied.product_code_list) == 3
-    assert set(source_sds.product_code_list or []) == set(copied.product_code_list or [])
+    assert len(copied.product_code_list) == 4
+    assert set(source_sds.product_code_list or []) | set(source2_sds.product_code_list or []) == set(copied.product_code_list or [])
 
     # test sds_revision_copy_fields set to False
     company.sds_revision_copy_fields = {
