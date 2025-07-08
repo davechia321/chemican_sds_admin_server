@@ -23,7 +23,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
-                        SdsType, SdsAssignee, SdsProductCode, User)
+                        SdsType, SdsAssignee, User)
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import func, or_, text
@@ -1776,7 +1776,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         self,
         db: Session,
         model: Type[Union[
-            SdsProductCode,
             SdsAssignee,
             SdsDepartment,
             SdsTag
@@ -1825,7 +1824,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_assignees),
                 subqueryload(Sds.tags),
                 subqueryload(Sds.departments),
-                subqueryload(Sds.product_codes),
             )
             .populate_existing()
             .all()
@@ -1835,6 +1833,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             return None
 
         copy_fields = company.sds_revision_copy_fields or {}
+        merged_product_code_list = set(target_sds.product_code_list or [])
 
         for latest_revision in latest_revisions:
             if copy_fields.get("note"):
@@ -1845,6 +1844,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     ) + (
                         f"{latest_revision.name} の備考欄からコピー\n{latest_revision.note}"
                     )
+
+            if copy_fields.get("product_code_list"):
+                merged_product_code_list.update(latest_revision.product_code_list or [])
+                target_sds.product_code_list = list(merged_product_code_list)
 
             if copy_fields.get("departments"):
                 self._copy_related_items(
@@ -1889,20 +1892,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     target_sds_id=target_sds.uuid
                 )
 
-            if copy_fields.get("product_codes"):
-                self._copy_related_items(
-                    db,
-                    model=SdsProductCode,
-                    model_key="product_code",
-                    source_items=latest_revision.product_codes,  # [SdsProductCodes]
-                    item_key="product_code",
-                    create_item_fn=lambda source_product_code: SdsProductCode(
-                        sds_id=target_sds.uuid,
-                        product_code=source_product_code.product_code,
-                        uuid=str(uuid.uuid4())
-                    ),
-                    target_sds_id=target_sds.uuid
-                )
             db.flush()
 
         db.flush()

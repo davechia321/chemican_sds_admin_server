@@ -1,7 +1,7 @@
 from app.constant.enum import StatusId
 from app.models.base_model import BaseModel
 from sqlalchemy import (Column, Date, DateTime, ForeignKey, Integer, Sequence,
-                        String, Text)
+                        String, Text, ARRAY)
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 
@@ -49,6 +49,8 @@ class Sds(BaseModel):
     )
     updated_user = relationship("User", back_populates="updated_sdses",
                                 uselist=False, foreign_keys=[updated_by], lazy="noload",)
+    product_code_list = Column(ARRAY(String), nullable=True, default=list)
+
     assistant_logs = relationship(
         "AssistantLog",
         back_populates="sds",
@@ -102,9 +104,4 @@ class Sds(BaseModel):
         back_populates="sds",
         lazy="noload",
         primaryjoin="Sds.uuid==foreign(SdsAssignee.sds_id)"
-    )
-    product_codes = relationship(
-        "SdsProductCode",
-        lazy='noload',
-        primaryjoin="and_(Sds.uuid==SdsProductCode.sds_id)",
     )

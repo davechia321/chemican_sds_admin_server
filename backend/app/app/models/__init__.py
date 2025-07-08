@@ -35,7 +35,6 @@ from .sds import Sds  # noqa
 from .sds_assignee import SdsAssignee  # noqa
 from .sds_department import SdsDepartment  # noqa
 from .sds_product import SdsProduct  # noqa
-from .sds_product_code import SdsProductCode  # noqa
 from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
 from .sds_section2 import SdsSection2, SdsSection2Hazard  # noqa
 from .sds_section2_label import SdsSection2Label  # noqa

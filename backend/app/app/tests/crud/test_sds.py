@@ -12,7 +12,7 @@ from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
                         SdsSection15Material, Company,
-                        SdsTag, SdsDepartment, SdsAssignee, SdsProductCode)
+                        SdsTag, SdsDepartment, SdsAssignee)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -306,6 +306,7 @@ def test_sds_revision_copy_fields(
 ) -> None:
     source_sds = db.query(Sds).filter_by(uuid=create_sds_second_check_done.uuid).first()
     source_sds.revision_group_uuid = str(uuid.uuid4())
+    source_sds.product_code_list = [1, 2, 3]
 
     new_note = "target note"
     target_sds = Sds(
@@ -315,11 +316,12 @@ def test_sds_revision_copy_fields(
             if k not in (
                 "_sa_instance_state",
                 "uuid",
-                "note"
+                "note",
+                "product_code_list"
             )
         },
         uuid=str(uuid.uuid4()),
-        note=new_note
+        note=new_note,
     )
     db.add(target_sds)
 
@@ -329,7 +331,7 @@ def test_sds_revision_copy_fields(
         "departments": True,
         "tags": True,
         "sds_assignees": True,
-        "product_codes": True,
+        "product_code_list": True,
     }
 
     db.add_all([
@@ -344,14 +346,6 @@ def test_sds_revision_copy_fields(
         SdsAssignee(sds_id=source_sds.uuid, user_id=user.uuid)
         for user in [create_user]
     ])
-    db.add_all([
-        SdsProductCode(
-            uuid=str(uuid.uuid4()),
-            product_code=str(code),
-            sds_id=source_sds.uuid
-        )
-        for code in [1, 2, 3]
-    ])
     db.flush()
 
     crud.sds.apply_revision_copy_fields(db=db, company_id=source_sds.company_id, target_sds=target_sds)
@@ -363,7 +357,6 @@ def test_sds_revision_copy_fields(
             subqueryload(Sds.sds_assignees),
             subqueryload(Sds.tags),
             subqueryload(Sds.departments),
-            subqueryload(Sds.product_codes)
         )
         .populate_existing()
         .first()
@@ -376,7 +369,6 @@ def test_sds_revision_copy_fields(
             subqueryload(Sds.sds_assignees),
             subqueryload(Sds.tags),
             subqueryload(Sds.departments),
-            subqueryload(Sds.product_codes)
         )
         .populate_existing()
         .first()
@@ -393,17 +385,16 @@ def test_sds_revision_copy_fields(
     assert len(copied.departments) != 0
     assert {d.uuid for d in source_sds.departments} == {d.uuid for d in copied.departments}
 
-    assert len(copied.product_codes) != 0
-    assert {p.product_code for p in source_sds.product_codes} == {p.product_code for p in copied.product_codes}
+    assert len(copied.product_code_list) == 3
+    assert set(source_sds.product_code_list or []) == set(copied.product_code_list or [])
 
     # test sds_revision_copy_fields set to False
-
     company.sds_revision_copy_fields = {
         "note": False,
         "departments": False,
         "tags": False,
         "sds_assignees": False,
-        "product_codes": False,
+        "product_code_list": False,
     }
 
     no_copy_target_note = "target note"
@@ -416,7 +407,7 @@ def test_sds_revision_copy_fields(
                 "uuid",
                 "note",
                 "sds_assignees",
-                "product_codes",
+                "product_code_list",
                 "tags",
                 "departments"
             )
@@ -434,7 +425,6 @@ def test_sds_revision_copy_fields(
             subqueryload(Sds.sds_assignees),
             subqueryload(Sds.tags),
             subqueryload(Sds.departments),
-            subqueryload(Sds.product_codes)
         )
         .populate_existing()
         .first()
@@ -445,4 +435,4 @@ def test_sds_revision_copy_fields(
     assert no_copy_target_sds.departments == []
     assert no_copy_target_sds.tags == []
     assert no_copy_target_sds.sds_assignees == []
-    assert no_copy_target_sds.product_codes == []
+    assert no_copy_target_sds.product_code_list == []
