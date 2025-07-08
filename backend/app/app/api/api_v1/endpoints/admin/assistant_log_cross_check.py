@@ -122,7 +122,7 @@ def update_cross_checking_log_end(
             crud.sds.update_revision_group_uuid(db=db, sds_uuid=prev_sds.uuid)
 
         if prev_sds.company_id:
-            crud.sds.apply_revision_copy_fields(db=db, company_id=prev_sds.company_id, sds_uuid=prev_sds.uuid)
+            crud.sds.apply_revision_copy_fields(db=db, company_id=prev_sds.company_id, target_sds=prev_sds)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckUpdate(
             id=assistant_log_cross_check_id,

@@ -1799,12 +1799,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             if getattr(item, item_key) not in existing_ids  # filter existing to prevent duplicate error
         ])
 
-    def apply_revision_copy_fields(self, db: Session, company_id: str, sds_uuid: str) -> None:
+    def apply_revision_copy_fields(self, db: Session, company_id: str, target_sds: Sds) -> None:
         company = db.query(Company).filter(Company.uuid == company_id).first()
         if not company:
             return None
 
-        target_sds = db.query(Sds).filter(Sds.uuid == sds_uuid)
+        db.refresh(target_sds)
 
         latest_revised_at = (
             db.query(func.max(Sds.revised_at))
