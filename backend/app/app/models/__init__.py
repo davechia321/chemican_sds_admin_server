@@ -11,6 +11,7 @@ from .company_feature_switch_schedule import CompanyFeatureSwitchSchedule  # noq
 from .company_periodic_export_log import CompanyPeriodicExportLog # noqa
 from .company_periodic_export_setting import CompanyPeriodicExportSetting  # noqa
 from .department import Department  # noqa
+from .tag import Tag  # noqa
 from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list_result import DynamicListResult  # noqa
@@ -31,6 +32,7 @@ from .m_status import MStatus  # noqa
 from .role_permmision import RolePermission  # noqa
 from .m_temparature_unit import MTemparatureUnit  # noqa
 from .sds import Sds  # noqa
+from .sds_assignee import SdsAssignee  # noqa
 from .sds_department import SdsDepartment  # noqa
 from .sds_product import SdsProduct  # noqa
 from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
