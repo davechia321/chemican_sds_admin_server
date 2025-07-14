@@ -501,6 +501,9 @@ def test_update_sds(
     assert sds.admin_note == data["admin_note"]
     assert sds.deleted_at is None
 
+    assert sds.sds_section14.un_number_list == ["1294", "1295"]
+    assert sds.sds_section14.un_number == "1294|1295"
+
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
     assert len(sds.sds_section8_list) == 2
@@ -1151,6 +1154,9 @@ def test_update_sds_by_status_id(
     assert sds.deleted_at is None
 
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
+
+    assert sds.sds_section14.un_number_list == ["1294", "1295"]
+    assert sds.sds_section14.un_number == "1294|1295"
 
     assert len(sds.sds_section8_list) == 2
     sds.sds_section8_list.sort(key=lambda x: x.id)

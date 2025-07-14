@@ -1404,6 +1404,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if section14 is None:
             raise Exception
 
+        section14.un_number = obj_in.un_number
         section14.un_number_list = obj_in.un_number_list
 
         db.flush()
