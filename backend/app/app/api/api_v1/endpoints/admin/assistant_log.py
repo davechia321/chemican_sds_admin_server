@@ -170,10 +170,6 @@ async def update_admin_sds_assistant_log_end(
         if is_supervisor_and_more:
             if sds.revision_group_uuid is None:
                 crud.sds.update_revision_group_uuid(db=db, sds_uuid=sds.uuid)
-
-            if sds.company_id:
-                crud.sds.apply_revision_copy_fields(db=db, company_id=sds.company_id, target_sds=sds)
-
             for prev_assistant_log in prev_assistant_log_list:
                 crud.sds.update_sds_status_id(
                     db=db,
