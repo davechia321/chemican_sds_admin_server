@@ -5,7 +5,6 @@ from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.constant.enum import PlanId, AttachmentLimitId
 from app.models.base_model import BaseModel
-from sqlalchemy.dialects.postgresql import JSONB
 
 
 class Company(BaseModel):
@@ -49,7 +48,7 @@ class Company(BaseModel):
     periodic_export_logs = relationship("CompanyPeriodicExportLog", back_populates="company", lazy="noload")
     periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="company", lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
-    sds_revision_copy_fields = Column(JSONB, nullable=False, default=lambda: {})
+
 
     @hybrid_property
     def oldest_user(self):
