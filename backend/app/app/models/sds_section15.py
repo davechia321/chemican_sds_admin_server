@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -122,6 +122,8 @@ class SdsSection15(BaseModel):
         server_default="0",
         nullable=False,
     )
+    applicable = Column(Boolean, server_default="false", nullable=False)
+    
     applicable_id = Column(
         Integer,
         ForeignKey("m_section15_applicable.id"),
