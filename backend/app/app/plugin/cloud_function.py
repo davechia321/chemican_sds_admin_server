@@ -15,7 +15,7 @@ class CloudFunctionClient:
     
     async def trigger_dbt_execution(
         self, 
-        dynamic_list_id: int, 
+        dynamic_list_id, 
         query: str,
         dbt_types: Optional[list] = None
     ) -> Dict[str, Any]:
@@ -35,6 +35,7 @@ class CloudFunctionClient:
         
         payload = {
             "dynamic_list_id": dynamic_list_id,
+            "session_id": str(dynamic_list_id),  # For temporary previews, this will be the session_id
             "query": query,
             "dbt_types": dbt_types or [],
             "destination_dataset": settings.BIGQUERY_DESTINATION_DATASET_ID,
@@ -69,7 +70,7 @@ class CloudFunctionClient:
     
     def trigger_dbt_execution_sync(
         self, 
-        dynamic_list_id: int, 
+        dynamic_list_id, 
         query: str,
         dbt_types: Optional[list] = None
     ) -> Dict[str, Any]:

@@ -1,9 +1,23 @@
 import json
 import logging
 from typing import List, Dict, Any, Optional
-from google.cloud import bigquery
-from google.oauth2 import service_account
 from app.core.config import settings
+
+# Lazy import to handle missing dependencies gracefully
+bigquery = None
+service_account = None
+
+def _import_dependencies():
+    global bigquery, service_account
+    if bigquery is None:
+        try:
+            from google.cloud import bigquery
+            from google.oauth2 import service_account
+        except ImportError as e:
+            logger.error(f"Missing BigQuery dependencies: {e}")
+            raise ImportError(
+                "google-cloud-bigquery is required. Install with: pip install google-cloud-bigquery"
+            )
 
 logger = logging.getLogger(__name__)
 
@@ -13,19 +27,22 @@ class BigQueryClient:
     
     def __init__(self):
         self.client = None
-        self._init_client()
+        self._initialized = False
     
-    def _init_client(self):
-        """Initialize BigQuery client with service account credentials"""
-        try:
-            # Parse service account JSON from environment variable
-            service_account_info = json.loads(settings.GOOGLE_CLOUD_BIGQUERY_SERVICE_ACCOUNT)
-            credentials = service_account.Credentials.from_service_account_info(service_account_info)
-            self.client = bigquery.Client(credentials=credentials, project=service_account_info["project_id"])
-            logger.info("BigQuery client initialized successfully")
-        except Exception as e:
-            logger.error(f"Failed to initialize BigQuery client: {e}")
-            raise
+    def _ensure_initialized(self):
+        """Ensure BigQuery client is initialized"""
+        if not self._initialized:
+            try:
+                _import_dependencies()
+                # Parse service account JSON from environment variable
+                service_account_info = json.loads(settings.GOOGLE_CLOUD_BIGQUERY_SERVICE_ACCOUNT)
+                credentials = service_account.Credentials.from_service_account_info(service_account_info)
+                self.client = bigquery.Client(credentials=credentials, project=service_account_info["project_id"])
+                self._initialized = True
+                logger.info("BigQuery client initialized successfully")
+            except Exception as e:
+                logger.error(f"Failed to initialize BigQuery client: {e}")
+                raise
     
     def query_table(
         self, 
@@ -47,6 +64,7 @@ class BigQueryClient:
             List of dictionaries representing table rows
         """
         try:
+            self._ensure_initialized()
             project_id = settings.BIGQUERY_NODE
             
             # Build query
@@ -110,6 +128,7 @@ class BigQueryClient:
             True if table exists, False otherwise
         """
         try:
+            self._ensure_initialized()
             project_id = settings.BIGQUERY_NODE
             table_ref = self.client.dataset(dataset_id).table(table_id)
             self.client.get_table(table_ref)

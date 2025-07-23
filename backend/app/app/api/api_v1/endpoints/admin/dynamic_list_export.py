@@ -3,14 +3,22 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app import crud
 from app.core.config import settings
-from app.models.preview_dynamic_list_result import PreviewDynamicListResult
+from app.models.preview_dynamic_list_result import (
+    PreviewDynamicListResult, 
+    DynamicListPreviewRequest, 
+    PreviewSessionResponse
+)
 from app.plugin.cloud_function import cloud_function_client
 from app.plugin.bigquery import bigquery_client
+from app.plugin.preview_session import preview_session_manager
+from app.plugin.preview_executor import execute_temporary_preview_sync
+from app.plugin.csv_export import export_to_csv
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -48,6 +56,15 @@ def run_preview(
                 dynamic_list_id=dynamic_list_id,
                 status="error",
                 message="Dynamic list query is not ready",
+                execution_time=time.time() - start_time
+            )
+        
+        # Check if Cloud Function URL is configured
+        if not settings.DBT_CLOUD_FUNCTION_URL:
+            return PreviewDynamicListResult(
+                dynamic_list_id=dynamic_list_id,
+                status="error",
+                message="DBT_CLOUD_FUNCTION_URL is not configured in environment variables",
                 execution_time=time.time() - start_time
             )
         
@@ -148,3 +165,124 @@ def get_preview_status(
             "is_query_ready": dynamic_list.is_query_ready,
             "error": str(e)
         }
+
+
+@router.post("/preview-temporary")
+def create_temporary_preview(
+    *,
+    request: DynamicListPreviewRequest,
+    background_tasks: BackgroundTasks,
+    current_user: Any = Depends(deps.is_manager_and_more),
+) -> PreviewSessionResponse:
+    """
+    Create a temporary preview session for a dynamic list without saving it.
+    
+    This endpoint creates a preview session and starts background processing
+    to execute dbt transformations and generate preview results.
+    """
+    try:
+        # Convert request to dict for storage
+        request_data = request.dict()
+        
+        # Create preview session
+        session_id = preview_session_manager.create_session(request_data)
+        
+        # Start background task to execute preview
+        background_tasks.add_task(execute_temporary_preview_sync, session_id, request_data)
+        
+        logger.info(f"Created temporary preview session: {session_id}")
+        
+        return PreviewSessionResponse(preview_session_id=session_id)
+        
+    except Exception as e:
+        logger.error(f"Error creating temporary preview: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to create preview session: {str(e)}")
+
+
+@router.get("/preview/{session_id}/results")
+def get_preview_results(
+    *,
+    session_id: str,
+    current_user: Any = Depends(deps.is_manager_and_more),
+) -> dict:
+    """
+    Get preview results for a temporary session.
+    
+    Returns the current status and results of the preview session.
+    """
+    try:
+        session = preview_session_manager.get_session(session_id)
+        if not session:
+            raise HTTPException(status_code=404, detail="Preview session not found or expired")
+        
+        response = {
+            "session_id": session_id,
+            "status": session.status,
+            "message": session.message,
+            "execution_time": session.execution_time,
+            "created_at": session.created_at.isoformat(),
+            "expires_at": session.expires_at.isoformat(),
+        }
+        
+        if session.results:
+            response.update({
+                "total_rows": session.results.get("total_rows", 0),
+                "preview_data": session.results.get("preview_data", []),
+                "dynamic_list_config": session.results.get("dynamic_list_config", {})
+            })
+        
+        return response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting preview results for session {session_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to get preview results: {str(e)}")
+
+
+@router.get("/preview/{session_id}/export-csv")
+def export_preview_csv(
+    *,
+    session_id: str,
+    current_user: Any = Depends(deps.is_manager_and_more),
+) -> Response:
+    """
+    Export preview results as CSV file.
+    
+    Downloads the preview results in CSV format.
+    """
+    try:
+        session = preview_session_manager.get_session(session_id)
+        if not session:
+            raise HTTPException(status_code=404, detail="Preview session not found or expired")
+        
+        if session.status != "completed" or not session.results:
+            raise HTTPException(status_code=400, detail="Preview results not ready for export")
+        
+        preview_data = session.results.get("preview_data", [])
+        if not preview_data:
+            raise HTTPException(status_code=400, detail="No preview data available for export")
+        
+        # Generate CSV content
+        csv_content = export_to_csv(preview_data)
+        
+        # Get dynamic list name for filename
+        config = session.results.get("dynamic_list_config", {})
+        list_name = config.get("name", "preview")
+        # Sanitize filename
+        safe_name = "".join(c for c in list_name if c.isalnum() or c in (' ', '-', '_')).rstrip()
+        filename = f"{safe_name}_preview.csv"
+        
+        logger.info(f"Exporting CSV for session {session_id}: {filename}")
+        
+        return Response(
+            content=csv_content,
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=\"{filename}\""}
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error exporting CSV for session {session_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to export CSV: {str(e)}")
