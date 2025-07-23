@@ -178,6 +178,16 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
+    # BigQuery settings
+    GOOGLE_CLOUD_BIGQUERY_SERVICE_ACCOUNT: str
+    BIGQUERY_DESTINATION_DATASET_ID: str
+    BIGQUERY_DESTINATION_TABLE: str  
+    BIGQUERY_SERVICE_ACCOUNT_NAME: str
+    BIGQUERY_NODE: str
+    
+    # Cloud Function settings for dbt execution
+    DBT_CLOUD_FUNCTION_URL: Optional[str] = None
+
     class Config:
         case_sensitive = True
 
