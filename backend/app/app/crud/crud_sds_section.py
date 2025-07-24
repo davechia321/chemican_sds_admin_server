@@ -1434,7 +1434,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 regulation5_id=stmt.excluded.regulation5_id,
                 text=stmt.excluded.text,
                 applicable_id=stmt.excluded.applicable_id,
-                applicable=True if stmt.excluded.applicable_id == 1 else False,
+                applicable=stmt.excluded.applicable,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )

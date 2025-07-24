@@ -104,6 +104,7 @@ class SdsSection15Create(SdsSection15Base):
 class SdsSection15Update(SdsSection15Base):
     id: Optional[int] = None
     sds_id: str
+    applicable: Optional[bool] = None
     sds_product_id: Optional[int] = None
     material_list: List[SdsSection15MaterialUpdate]
     pass
