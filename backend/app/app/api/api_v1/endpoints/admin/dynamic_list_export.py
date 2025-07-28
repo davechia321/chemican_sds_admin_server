@@ -233,13 +233,33 @@ def get_preview_results(
             preview_data = session.results.get("preview_data", [])
             # Apply limit to preview data
             limited_preview_data = preview_data[:limit] if len(preview_data) > limit else preview_data
+            total_count = session.results.get("total_rows", 0)
             
+            # Update response to match frontend expectations
             response.update({
-                "total_rows": session.results.get("total_rows", 0),
-                "returned_rows": len(limited_preview_data),
-                "preview_data": limited_preview_data,
+                "preview_session_id": session_id,  # Add session ID for frontend
+                "total_count": total_count,  # Frontend expects total_count
+                "limited_count": len(limited_preview_data),  # Frontend expects limited_count
+                "results": limited_preview_data,  # Frontend expects results array
                 "dynamic_list_config": session.results.get("dynamic_list_config", {}),
-                "mock_mode": session.results.get("mock_mode", False),
+                "execution_mode": session.results.get("execution_mode", "production"),
+                "limit_applied": limit,
+                # Keep legacy fields for backward compatibility
+                "total_rows": total_count,
+                "returned_rows": len(limited_preview_data),
+                "preview_data": limited_preview_data
+            })
+            
+            # Handle zero results case
+            if total_count == 0:
+                response["status"] = "NO_DATA" if session.status == "completed" else session.status
+        else:
+            # No results yet - still processing or error
+            response.update({
+                "preview_session_id": session_id,
+                "total_count": 0,
+                "limited_count": 0,
+                "results": [],
                 "limit_applied": limit
             })
         
@@ -272,8 +292,23 @@ def export_preview_csv(
             raise HTTPException(status_code=400, detail="Preview results not ready for export")
         
         preview_data = session.results.get("preview_data", [])
-        if not preview_data:
-            raise HTTPException(status_code=400, detail="No preview data available for export")
+        total_rows = session.results.get("total_rows", 0)
+        
+        if not preview_data or total_rows == 0:
+            # Return empty CSV with headers for zero results
+            csv_content = "No data found matching the specified criteria.\n"
+            config = session.results.get("dynamic_list_config", {})
+            list_name = config.get("name", "preview")
+            safe_name = "".join(c for c in list_name if c.isalnum() or c in (' ', '-', '_')).rstrip()
+            filename = f"{safe_name}_preview_empty.csv"
+            
+            logger.info(f"Exporting empty CSV for session {session_id}: {filename}")
+            
+            return Response(
+                content=csv_content,
+                media_type="text/csv",
+                headers={"Content-Disposition": f"attachment; filename=\"{filename}\""}
+            )
         
         # Generate CSV content
         csv_content = export_to_csv(preview_data)

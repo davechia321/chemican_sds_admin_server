@@ -23,7 +23,9 @@ class DbtPreviewFunctionClient:
         query: str,
         company_id: Optional[str] = None,
         user_id: Optional[str] = None,
-        dbt_types: Optional[List[str]] = None
+        dbt_types: Optional[List[str]] = None,
+        law_ids: Optional[List[str]] = None,
+        regulation_ids: Optional[List[str]] = None
     ) -> Dict[str, Any]:
         """プレビューセッションを作成・実行
         
@@ -48,12 +50,18 @@ class DbtPreviewFunctionClient:
         payload = {
             "dynamic_list_id": dynamic_list_id,
             "query": query,
-            "dbt_types": dbt_types or ["int_dynamic_list_result_preview"],
+            "dbt_types": dbt_types or [],
             "destination_dataset": settings.BIGQUERY_DESTINATION_DATASET_ID,
             "destination_table": "int_dynamic_list_result_preview",
             "company_id": company_id,
             "user_id": user_id
         }
+        
+        # Add optional parameters if provided
+        if law_ids:
+            payload["law_ids"] = law_ids
+        if regulation_ids:
+            payload["regulation_ids"] = regulation_ids
         
         logger.info(f"Triggering dbt preview session for dynamic_list_id: {dynamic_list_id}")
         
@@ -206,6 +214,8 @@ class DbtPreviewFunctionClient:
         company_id: Optional[str] = None,
         user_id: Optional[str] = None,
         dbt_types: Optional[List[str]] = None,
+        law_ids: Optional[List[str]] = None,
+        regulation_ids: Optional[List[str]] = None,
         max_wait_time: int = 300
     ) -> Dict[str, Any]:
         """プレビューを実行して完了まで待機
@@ -227,7 +237,9 @@ class DbtPreviewFunctionClient:
             query=query,
             company_id=company_id,
             user_id=user_id,
-            dbt_types=dbt_types
+            dbt_types=dbt_types,
+            law_ids=law_ids,
+            regulation_ids=regulation_ids
         )
         
         session_id = create_result.get('session_id')
