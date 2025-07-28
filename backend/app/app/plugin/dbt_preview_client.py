@@ -207,63 +207,6 @@ class DbtPreviewFunctionClient:
             # 次のポーリングまで待機
             await asyncio.sleep(poll_interval)
     
-    async def execute_and_wait(
-        self,
-        dynamic_list_id: str,
-        query: str,
-        company_id: Optional[str] = None,
-        user_id: Optional[str] = None,
-        dbt_types: Optional[List[str]] = None,
-        law_ids: Optional[List[str]] = None,
-        regulation_ids: Optional[List[str]] = None,
-        max_wait_time: int = 300
-    ) -> Dict[str, Any]:
-        """プレビューを実行して完了まで待機
-        
-        Args:
-            dynamic_list_id: Dynamic List ID
-            query: 実行するクエリ
-            company_id: 会社ID
-            user_id: ユーザーID
-            dbt_types: dbtモデルタイプのリスト
-            max_wait_time: 最大待機時間（秒）
-            
-        Returns:
-            Dict[str, Any]: 実行結果
-        """
-        # セッションを作成
-        create_result = await self.trigger_preview_session(
-            dynamic_list_id=dynamic_list_id,
-            query=query,
-            company_id=company_id,
-            user_id=user_id,
-            dbt_types=dbt_types,
-            law_ids=law_ids,
-            regulation_ids=regulation_ids
-        )
-        
-        session_id = create_result.get('session_id')
-        if not session_id:
-            raise Exception("Failed to get session_id from creation response")
-        
-        # 完了まで待機
-        final_status = await self.wait_for_completion(
-            session_id=session_id,
-            max_wait_time=max_wait_time
-        )
-        
-        if final_status.get('status') == 'completed':
-            # 結果を取得
-            results = await self.get_session_results(session_id)
-            return {
-                "session_id": session_id,
-                "status": "completed",
-                "results": results
-            }
-        else:
-            # 失敗
-            error_msg = final_status.get('error_message', 'Unknown error')
-            raise Exception(f"Session failed: {error_msg}")
 
 
 # シングルトンインスタンス

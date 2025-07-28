@@ -29,7 +29,7 @@ class Settings(BaseSettings):
         raise ValueError(v)
 
     PROJECT_NAME: str
-    
+
     SDS_SCAN_DB_HOST: str
     SDS_SCAN_DB_USER_NAME: str
     SDS_SCAN_DB_PASSWORD: str
