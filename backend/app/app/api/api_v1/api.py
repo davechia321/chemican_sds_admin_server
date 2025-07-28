@@ -16,7 +16,6 @@ from app.api.api_v1.endpoints.admin import \
     dynamic_list_result as admin_dynamic_list_result
 from app.api.api_v1.endpoints.admin import \
     dynamic_list_export as admin_dynamic_list_export
-from app.api.api_v1.endpoints.admin import dbt_preview as admin_dbt_preview
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
@@ -50,9 +49,6 @@ api_router.include_router(
 )
 api_router.include_router(
     admin_dynamic_list_export.router, prefix="/admin/dynamic_list_export", tags=["dynamic_list_export"]
-)
-api_router.include_router(
-    admin_dbt_preview.router, prefix="/admin/dbt-preview", tags=["dbt_preview"]
 )
 api_router.include_router(
     admin_assistant_log.router,

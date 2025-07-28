@@ -14,8 +14,6 @@ from app.models.preview_dynamic_list_result import (
     DynamicListPreviewRequest, 
     PreviewSessionResponse
 )
-from app.plugin.cloud_function import cloud_function_client
-from app.plugin.bigquery import bigquery_client
 from app.plugin.preview_session import preview_session_manager
 from app.plugin.preview_executor import execute_temporary_preview_sync
 from app.plugin.csv_export import export_to_csv
@@ -29,6 +27,7 @@ def run_preview(
     *,
     db: Session = Depends(deps.get_db),
     dynamic_list_id: int,
+    background_tasks: BackgroundTasks,
     current_user: Any = Depends(deps.is_manager_and_more),
 ) -> PreviewDynamicListResult:
     """
@@ -60,53 +59,46 @@ def run_preview(
             )
         
         # Check if Cloud Function URL is configured
-        if not settings.DBT_CLOUD_FUNCTION_URL:
+        if not settings.DBT_PREVIEW_CLOUD_FUNCTION_URL:
             return PreviewDynamicListResult(
                 dynamic_list_id=dynamic_list_id,
                 status="error",
-                message="DBT_CLOUD_FUNCTION_URL is not configured in environment variables",
+                message="DBT_PREVIEW_CLOUD_FUNCTION_URL is not configured in environment variables",
                 execution_time=time.time() - start_time
             )
         
-        # Trigger Cloud Function for dbt execution
+        # Legacy endpoint compatibility: Create a temporary preview session
         try:
-            cloud_result = cloud_function_client.trigger_dbt_execution_sync(
-                dynamic_list_id=dynamic_list_id,
+            # Convert dynamic list to request format
+            request_data = DynamicListPreviewRequest(
+                name=dynamic_list.name or f"Dynamic List {dynamic_list_id}",
+                description=dynamic_list.description or "",
                 query=dynamic_list.query,
-                dbt_types=dynamic_list.dbt_types
+                law_ids=dynamic_list.law_ids or [],
+                regulation_ids=dynamic_list.regulation_ids or [],
+                dbt_types=dynamic_list.dbt_types or [],
+                company_id=str(dynamic_list.company_id)  # Convert to string
             )
-            logger.info(f"Cloud Function execution completed: {cloud_result}")
-        except Exception as e:
-            logger.error(f"Cloud Function execution failed: {e}")
+            
+            # Create preview session (this will execute in background)
+            session_id = preview_session_manager.create_session(request_data.dict())
+            background_tasks.add_task(execute_temporary_preview_sync, session_id, request_data.dict())
+            
+            # Return session ID for frontend to poll
             return PreviewDynamicListResult(
                 dynamic_list_id=dynamic_list_id,
-                status="error",
-                message=f"dbt execution failed: {str(e)}",
-                execution_time=time.time() - start_time
-            )
-        
-        # Read results from BigQuery
-        try:
-            preview_data = bigquery_client.get_preview_results(dynamic_list_id)
-            total_rows = len(preview_data)
-            
-            logger.info(f"Retrieved {total_rows} preview rows from BigQuery")
-            
-            return PreviewDynamicListResult(
-                dynamic_list_id=dynamic_list_id,
-                status="success",
-                message=f"Preview generated successfully with {total_rows} rows",
-                total_rows=total_rows,
-                preview_data=preview_data,
+                status="processing",
+                message=f"Preview session created with ID: {session_id}. Use /preview/{session_id}/results to get results.",
+                preview_session_id=session_id,
                 execution_time=time.time() - start_time
             )
             
         except Exception as e:
-            logger.error(f"BigQuery read failed: {e}")
+            logger.error(f"Failed to create preview session for dynamic list {dynamic_list_id}: {e}")
             return PreviewDynamicListResult(
                 dynamic_list_id=dynamic_list_id,
                 status="error",
-                message=f"Failed to read preview results: {str(e)}",
+                message=f"Failed to create preview session: {str(e)}",
                 execution_time=time.time() - start_time
             )
     
@@ -136,35 +128,14 @@ def get_preview_status(
     if not dynamic_list:
         raise HTTPException(status_code=404, detail="Dynamic list not found")
     
-    # Check if results exist in BigQuery
-    try:
-        has_results = bigquery_client.check_table_exists(
-            dataset_id=settings.BIGQUERY_DESTINATION_DATASET_ID,
-            table_id=settings.BIGQUERY_DESTINATION_TABLE
-        )
-        
-        if has_results:
-            # Try to get a count of rows for this dynamic list
-            preview_data = bigquery_client.get_preview_results(dynamic_list_id)
-            row_count = len(preview_data)
-        else:
-            row_count = 0
-        
-        return {
-            "dynamic_list_id": dynamic_list_id,
-            "has_preview_results": has_results,
-            "preview_row_count": row_count,
-            "is_query_ready": dynamic_list.is_query_ready
-        }
-    except Exception as e:
-        logger.error(f"Error checking preview status: {e}")
-        return {
-            "dynamic_list_id": dynamic_list_id,
-            "has_preview_results": False,
-            "preview_row_count": 0,
-            "is_query_ready": dynamic_list.is_query_ready,
-            "error": str(e)
-        }
+    # This endpoint is deprecated, use /preview-temporary and /preview/{session_id}/results instead
+    return {
+        "dynamic_list_id": dynamic_list_id,
+        "has_preview_results": False,
+        "preview_row_count": 0,
+        "is_query_ready": dynamic_list.is_query_ready,
+        "message": "This endpoint is deprecated. Use /preview-temporary and /preview/{session_id}/results instead."
+    }
 
 
 @router.post("/preview-temporary")

@@ -3,8 +3,6 @@ import time
 import logging
 from typing import Dict, Any
 
-from app.plugin.cloud_function import cloud_function_client
-from app.plugin.bigquery import bigquery_client
 from app.plugin.preview_session import preview_session_manager
 from app.core.config import settings
 
@@ -69,21 +67,11 @@ async def execute_temporary_preview(session_id: str, request_data: Dict[str, Any
             
         except Exception as e:
             logger.error(f"dbt preview execution failed for session {session_id}: {e}")
-            # Fallback to old cloud function client
-            try:
-                cloud_result = await cloud_function_client.trigger_dbt_execution(
-                    dynamic_list_id=session_id,
-                    query=request_data["query"],
-                    dbt_types=request_data.get("dbt_types", [])
-                )
-                logger.info(f"Fallback Cloud Function execution completed for session {session_id}: {cloud_result}")
-            except Exception as fallback_error:
-                logger.error(f"Both new and fallback execution failed for session {session_id}: {fallback_error}")
-                preview_session_manager.update_session_results(
-                    session_id, {}, "error", f"dbt execution failed: {str(e)}", 
-                    time.time() - start_time
-                )
-                return
+            preview_session_manager.update_session_results(
+                session_id, {}, "error", f"dbt execution failed: {str(e)}", 
+                time.time() - start_time
+            )
+            return
         
         # Update session status
         preview_session_manager.update_session_results(
@@ -153,64 +141,9 @@ async def execute_temporary_preview(session_id: str, request_data: Dict[str, Any
                 raise Exception(f"Cloud Function session failed: {error_msg}")
             
         except Exception as cf_error:
-            logger.warning(f"Cloud Function result retrieval failed for session {session_id}: {cf_error}")
-            logger.info("Falling back to BigQuery direct read")
-            
-            # Fallback: Query using preview_session_id for temporary previews from BigQuery
-            preview_data = bigquery_client.query_table(
-                dataset_id=settings.BIGQUERY_DESTINATION_DATASET_ID,
-                table_id="int_dynamic_list_result_preview",  # 新しいプレビューテーブル
-                limit=100,
-                where_conditions=f"preview_session_id = '{cf_session_id if 'cf_session_id' in locals() else session_id}'"
-            )
-            
-            # If no results with preview_session_id, try legacy table
-            if not preview_data:
-                preview_data = bigquery_client.query_table(
-                    dataset_id=settings.BIGQUERY_DESTINATION_DATASET_ID,
-                    table_id=settings.BIGQUERY_DESTINATION_TABLE,
-                    limit=100,
-                    where_conditions=f"session_id = '{session_id}' OR dynamic_list_id = '{session_id}'"
-                )
-            
-            total_rows = len(preview_data)
-            logger.info(f"Retrieved {total_rows} preview rows from BigQuery fallback for session {session_id}")
-            
-            # Update session with results
-            is_local_dev = not settings.DBT_CLOUD_FUNCTION_URL
-            results = {
-                "total_rows": total_rows,
-                "preview_data": preview_data,
-                "dynamic_list_config": {
-                    "name": request_data["name"],
-                    "description": request_data.get("description", ""),
-                    "query": request_data["query"],
-                    "law_ids": request_data.get("law_ids", []),
-                    "regulation_ids": request_data.get("regulation_ids", []),
-                    "dbt_types": request_data.get("dbt_types", [])
-                },
-                "execution_mode": "local_development" if is_local_dev else "production",
-                "cloud_function_used": not is_local_dev,
-                "bigquery_used": not is_local_dev,
-                "mock_data": is_local_dev
-            }
-            
-            # Set appropriate message and status based on result count
-            if total_rows == 0:
-                message = "プレビューが完了しましたが、条件に一致するデータが見つかりませんでした。"
-                status = "completed"  # Keep as completed, frontend will handle NO_DATA display
-            else:
-                message = f"プレビューが正常に完了しました。{total_rows}件のデータが見つかりました。"
-                status = "completed"
-            
+            logger.error(f"Cloud Function result retrieval failed for session {session_id}: {cf_error}")
             preview_session_manager.update_session_results(
-                session_id, results, status, message, time.time() - start_time
-            )
-            
-        except Exception as e:
-            logger.error(f"BigQuery read failed for session {session_id}: {e}")
-            preview_session_manager.update_session_results(
-                session_id, {}, "error", f"Failed to read preview results: {str(e)}",
+                session_id, {}, "error", f"Failed to retrieve preview results: {str(cf_error)}", 
                 time.time() - start_time
             )
     

@@ -30,9 +30,6 @@ class Settings(BaseSettings):
 
     PROJECT_NAME: str
     
-    # dbt Preview Cloud Function settings
-    DBT_PREVIEW_CLOUD_FUNCTION_URL: Optional[str] = None
-
     SDS_SCAN_DB_HOST: str
     SDS_SCAN_DB_USER_NAME: str
     SDS_SCAN_DB_PASSWORD: str
@@ -181,15 +178,8 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
-    # BigQuery settings
-    GOOGLE_CLOUD_BIGQUERY_SERVICE_ACCOUNT: str
-    BIGQUERY_DESTINATION_DATASET_ID: str
-    BIGQUERY_DESTINATION_TABLE: str  
-    BIGQUERY_SERVICE_ACCOUNT_NAME: str
-    BIGQUERY_NODE: str
-    
     # Cloud Function settings for dbt execution
-    DBT_CLOUD_FUNCTION_URL: Optional[str] = None
+    DBT_PREVIEW_CLOUD_FUNCTION_URL: Optional[str] = None
 
     class Config:
         case_sensitive = True
