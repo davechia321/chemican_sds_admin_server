@@ -30,33 +30,40 @@ async def execute_temporary_preview(session_id: str, request_data: Dict[str, Any
         )
         
         # Check if Cloud Function URL is configured
-        if not settings.DBT_CLOUD_FUNCTION_URL:
-            logger.info("DBT_CLOUD_FUNCTION_URL not configured, using local mock for development")
-            # Simulate Cloud Function call delay
-            await asyncio.sleep(2)
+        if not settings.DBT_PREVIEW_CLOUD_FUNCTION_URL:
+            preview_session_manager.update_session_results(
+                session_id, {}, "error", 
+                "DBT_PREVIEW_CLOUD_FUNCTION_URL is not configured in environment variables",
+                time.time() - start_time
+            )
+            return
+        
+        # Trigger Cloud Function for dbt execution using new dbt_preview_client
+        try:
+            from app.plugin.dbt_preview_client import dbt_preview_client
             
-            # Mock Cloud Function response
-            cloud_result = {
-                "status": "success",
-                "message": "Mock dbt execution completed",
-                "session_id": session_id,
-                "processing_time": 2.1,
-                "rows_processed": 150
-            }
-            logger.info(f"Mock Cloud Function execution completed for session {session_id}")
-        else:
-            # Real Cloud Function call for production
+            # Use the new dbt preview client
+            cloud_result = await dbt_preview_client.trigger_preview_session(
+                dynamic_list_id=session_id,  # Use session_id directly
+                query=request_data["query"],
+                company_id=request_data.get("company_id"),
+                user_id=request_data.get("user_id", "system"),
+                dbt_types=request_data.get("dbt_types", ["int_dynamic_list_result_preview"])
+            )
+            logger.info(f"New dbt preview execution completed for session {session_id}: {cloud_result}")
+            
+        except Exception as e:
+            logger.error(f"dbt preview execution failed for session {session_id}: {e}")
+            # Fallback to old cloud function client
             try:
-                # Use session_id directly as the identifier for BigQuery
                 cloud_result = await cloud_function_client.trigger_dbt_execution(
-                    dynamic_list_id=session_id,  # Use session_id directly
+                    dynamic_list_id=session_id,
                     query=request_data["query"],
                     dbt_types=request_data.get("dbt_types", [])
                 )
-                logger.info(f"Cloud Function execution completed for session {session_id}: {cloud_result}")
-                
-            except Exception as e:
-                logger.error(f"Cloud Function execution failed for session {session_id}: {e}")
+                logger.info(f"Fallback Cloud Function execution completed for session {session_id}: {cloud_result}")
+            except Exception as fallback_error:
+                logger.error(f"Both new and fallback execution failed for session {session_id}: {fallback_error}")
                 preview_session_manager.update_session_results(
                     session_id, {}, "error", f"dbt execution failed: {str(e)}", 
                     time.time() - start_time
@@ -68,68 +75,27 @@ async def execute_temporary_preview(session_id: str, request_data: Dict[str, Any
             session_id, {}, "processing", "Reading results from BigQuery..."
         )
         
-        # Read results from BigQuery (or use mock data for local development)
+        # Read results from BigQuery
         try:
-            if not settings.DBT_CLOUD_FUNCTION_URL:
-                # Use hardcoded mock data for local development
-                logger.info("Using hardcoded mock data for local development")
-                
-                # Generate realistic chemical data for local development
-                companies = ["東京化学株式会社", "大阪ケミカル工業", "名古屋サイエンス", "福岡バイオテック", "仙台マテリアル"]
-                chemicals = ["トルエン", "ベンゼン", "アセトン", "エタノール", "メタノール", "キシレン", "フェノール", "エチレン"]
-                regulations = ["PRTR法", "化審法", "安衛法", "毒劇法", "化管法"]
-                
-                preview_data = [
-                    {
-                        "id": i + 1,
-                        "session_id": session_id,
-                        "company_name": companies[i % len(companies)],
-                        "chemical_name": f"{chemicals[i % len(chemicals)]}_{i+1}",
-                        "cas_number": f"{100+i:03d}-{10+i:02d}-{i%10}",
-                        "regulation_type": regulations[i % len(regulations)],
-                        "law_category": f"分類{(i % 5) + 1}",
-                        "risk_level": ["低", "中", "高"][i % 3],
-                        "amount_kg": (i + 1) * 100,
-                        "last_updated": f"2024-{((i % 12) + 1):02d}-{((i % 28) + 1):02d}",
-                        "molecular_formula": f"C{(i % 10) + 1}H{((i % 10) + 1) * 2}O{(i % 3) + 1}",
-                        "melting_point_celsius": 100 + (i * 5),
-                        "boiling_point_celsius": 200 + (i * 10),
-                        "density_g_ml": round(0.8 + (i * 0.01), 2),
-                        "ph_value": round(7.0 + ((i % 6) - 3) * 0.5, 1),
-                        "solubility": "可溶" if i % 2 == 0 else "難溶",
-                        "storage_condition": "冷暗所保存" if i % 3 == 0 else "常温保存",
-                        "supplier": f"サプライヤー{(i % 10) + 1}",
-                        "batch_number": f"BATCH-{2024}-{(i + 1):04d}",
-                        "query_matched": True,
-                        "processing_timestamp": f"2024-07-24T{((i % 24)):02d}:00:00Z"
-                    }
-                    for i in range(25)  # Generate 25 mock records
-                ]
-                
-                total_rows = len(preview_data)
-                logger.info(f"Generated {total_rows} mock preview rows for session {session_id}")
-                
-            else:
-                # Real BigQuery query for production
-                # Query using session_id for temporary previews
+            # Query using preview_session_id for temporary previews from new Cloud Function
+            preview_data = bigquery_client.query_table(
+                dataset_id=settings.BIGQUERY_DESTINATION_DATASET_ID,
+                table_id="int_dynamic_list_result_preview",  # 新しいプレビューテーブル
+                limit=100,
+                where_conditions=f"preview_session_id = '{session_id}'"
+            )
+            
+            # If no results with preview_session_id, try legacy table
+            if not preview_data:
                 preview_data = bigquery_client.query_table(
                     dataset_id=settings.BIGQUERY_DESTINATION_DATASET_ID,
                     table_id=settings.BIGQUERY_DESTINATION_TABLE,
                     limit=100,
-                    where_conditions=f"session_id = '{session_id}'"
+                    where_conditions=f"session_id = '{session_id}' OR dynamic_list_id = '{session_id}'"
                 )
-                
-                # If no results with session_id, try using dynamic_list_id column
-                if not preview_data:
-                    preview_data = bigquery_client.query_table(
-                        dataset_id=settings.BIGQUERY_DESTINATION_DATASET_ID,
-                        table_id=settings.BIGQUERY_DESTINATION_TABLE,
-                        limit=100,
-                        where_conditions=f"dynamic_list_id = '{session_id}'"
-                    )
-                
-                total_rows = len(preview_data)
-                logger.info(f"Retrieved {total_rows} preview rows from BigQuery for session {session_id}")
+            
+            total_rows = len(preview_data)
+            logger.info(f"Retrieved {total_rows} preview rows from BigQuery for session {session_id}")
             
             # Update session with results
             is_local_dev = not settings.DBT_CLOUD_FUNCTION_URL
