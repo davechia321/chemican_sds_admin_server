@@ -29,6 +29,9 @@ class Settings(BaseSettings):
         raise ValueError(v)
 
     PROJECT_NAME: str
+    
+    # dbt Preview Cloud Function settings
+    DBT_PREVIEW_CLOUD_FUNCTION_URL: Optional[str] = None
 
     SDS_SCAN_DB_HOST: str
     SDS_SCAN_DB_USER_NAME: str

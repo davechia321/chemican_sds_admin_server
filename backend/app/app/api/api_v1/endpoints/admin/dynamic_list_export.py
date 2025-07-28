@@ -203,10 +203,15 @@ def create_temporary_preview(
 def get_preview_results(
     *,
     session_id: str,
+    limit: int = 100,
     current_user: Any = Depends(deps.is_manager_and_more),
 ) -> dict:
     """
     Get preview results for a temporary session.
+    
+    Args:
+        session_id: Preview session ID
+        limit: Maximum number of preview rows to return (default: 100)
     
     Returns the current status and results of the preview session.
     """
@@ -225,10 +230,17 @@ def get_preview_results(
         }
         
         if session.results:
+            preview_data = session.results.get("preview_data", [])
+            # Apply limit to preview data
+            limited_preview_data = preview_data[:limit] if len(preview_data) > limit else preview_data
+            
             response.update({
                 "total_rows": session.results.get("total_rows", 0),
-                "preview_data": session.results.get("preview_data", []),
-                "dynamic_list_config": session.results.get("dynamic_list_config", {})
+                "returned_rows": len(limited_preview_data),
+                "preview_data": limited_preview_data,
+                "dynamic_list_config": session.results.get("dynamic_list_config", {}),
+                "mock_mode": session.results.get("mock_mode", False),
+                "limit_applied": limit
             })
         
         return response
