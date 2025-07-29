@@ -994,7 +994,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ],
             sds_section14=SdsSection14(
                 sds_id=obj_in.uuid,
-                un_number=obj_in.sds_section14.un_number,
+                un_number="|".join(obj_in.sds_section14.un_number_list),
+                un_number_list=obj_in.sds_section14.un_number_list,
                 deleted_at=None,
             ),
             sds_type=SdsType(
@@ -1323,7 +1324,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ],
                 sds_section14=SdsSection14(
                     sds_id=obj_in.uuid,
-                    un_number=obj_in.sds_section14.un_number,
+                    un_number="|".join(obj_in.sds_section14.un_number_list),
+                    un_number_list=obj_in.sds_section14.un_number_list,
                     deleted_at=None,
                 ),
                 sds_type=SdsType(
