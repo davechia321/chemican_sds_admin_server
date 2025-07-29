@@ -1,4 +1,4 @@
-FROM python:3.9.7-buster
+FROM python:3.9.16-slim
 # 作業ディレクトリの作成
 WORKDIR /app
 
