@@ -396,7 +396,10 @@ async def update_sds(
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
                     sds_id=sds_id,
-                    un_number=sds_section14.un_number,
+                    # Temporary fix for un_number_list
+                    # This should be updated to handle the list properly in the future
+                    un_number='|'.join(sds_section14.un_number_list),
+                    un_number_list=sds_section14.un_number_list,
                     deleted_at=prev_sds.sds_section14.deleted_at,
                 ),
                 sds_products=[],
@@ -830,7 +833,10 @@ async def update_sds(
                 id=sds_section14.id,
                 sds_id=sds_id,
                 deleted_at=None,
-                un_number=sds_section14.un_number,
+                # Temporary fix for un_number_list
+                # This should be updated to handle the list properly in the future
+                un_number='|'.join(sds_section14.un_number_list),
+                un_number_list=sds_section14.un_number_list,
             ),
         )
 

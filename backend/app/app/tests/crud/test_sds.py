@@ -141,8 +141,8 @@ def test_get_sds(
         assert len(product.sds_section9_boiling_point_list) == 3
 
     assert (
-        sds.sds_section14.un_number
-        == create_sds_second_check_done.sds_section14.un_number
+        sds.sds_section14.un_number_list
+        == create_sds_second_check_done.sds_section14.un_number_list
     )
 
 
