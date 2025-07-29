@@ -3,7 +3,7 @@ import re
 import datetime
 import uuid
 
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Callable, Union, Type
 
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
@@ -23,12 +23,12 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
-                        SdsType, User)
+                        SdsType, SdsAssignee, User)
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import and_, case
+from sqlalchemy.sql.expression import and_, case, nullslast
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -1771,6 +1771,133 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for_update_revision_group_uuid = not_none_revision_group_uuids[0]
 
         return to_update_sds_uuids, for_update_revision_group_uuid
+
+    def _copy_related_items(
+        self,
+        db: Session,
+        model: Type[Union[
+            SdsAssignee,
+            SdsDepartment,
+            SdsTag
+        ]],
+        model_key: str,
+        source_items: List,
+        item_key: str,
+        create_item_fn: Callable,
+        target_sds_id: str,
+    ) -> None:
+        existing_ids = {
+            value for (value,) in db.query(getattr(model, model_key))
+            .filter(getattr(model, "sds_id") == target_sds_id)
+            .all()
+        }
+
+        db.add_all([
+            create_item_fn(item)
+            for item in source_items
+            if getattr(item, item_key) not in existing_ids  # filter existing to prevent duplicate error
+        ])
+
+    def apply_revision_copy_fields(self, db: Session, company_id: str, target_sds: Sds) -> None:
+        company = db.query(Company).filter(Company.uuid == company_id).first()
+        if not company:
+            return None
+
+        db.refresh(target_sds)
+
+        latest_revised_at = (
+            db.query(func.max(Sds.revised_at))
+            .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
+            .filter(Sds.uuid != target_sds.uuid)
+            .filter(Sds.revised_at.isnot(None))
+            .filter(Sds.deleted_at.is_(None))
+            .scalar()
+        )
+
+        latest_revisions = (
+            db.query(Sds)
+            .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
+            .filter(Sds.uuid != target_sds.uuid)
+            .filter(Sds.revised_at == latest_revised_at)
+            .filter(Sds.deleted_at.is_(None))
+            .options(
+                subqueryload(Sds.sds_assignees),
+                subqueryload(Sds.tags),
+                subqueryload(Sds.departments),
+            )
+            .populate_existing()
+            .all()
+        )
+
+        if not latest_revisions or len(latest_revisions) == 0:
+            return None
+
+        copy_fields = company.sds_revision_copy_fields or {}
+
+        for latest_revision in latest_revisions:
+            if copy_fields.get("note"):
+                # WARNING there will be dupplicates when triggered twice
+                if latest_revision.note:
+                    target_sds.note = (
+                        f"{target_sds.note}\n\n" if target_sds.note else ""
+                    ) + (
+                        f"{latest_revision.name} の備考欄からコピー\n{latest_revision.note}"
+                    )
+
+            if copy_fields.get("product_code_list"):
+                target_sds.product_code_list = list(
+                    (
+                        set(target_sds.product_code_list or []) |
+                        set(latest_revision.product_code_list or [])
+                    )
+                )
+
+            if copy_fields.get("departments"):
+                self._copy_related_items(
+                    db,
+                    model=SdsDepartment,
+                    model_key="department_id",
+                    source_items=latest_revision.departments,  # [Departments] not [SdsDepartments]
+                    item_key="uuid",
+                    create_item_fn=lambda source_department: SdsDepartment(
+                        sds_id=target_sds.uuid,
+                        department_id=source_department.uuid
+                    ),
+                    target_sds_id=target_sds.uuid
+                )
+
+            if copy_fields.get("tags"):
+                self._copy_related_items(
+                    db,
+                    model=SdsTag,
+                    model_key="tag_id",
+                    source_items=latest_revision.tags,  # [Tags] not [SdsTags]
+                    item_key="id",  # Tag.id not SdsTag.tag_id
+                    create_item_fn=lambda source_tag: SdsTag(
+                        sds_id=target_sds.uuid,
+                        tag_id=source_tag.id,
+                        company_id=latest_revision.company_id
+                    ),
+                    target_sds_id=target_sds.uuid
+                )
+
+            if copy_fields.get("sds_assignees"):
+                self._copy_related_items(
+                    db,
+                    model=SdsAssignee,
+                    model_key="user_id",
+                    source_items=latest_revision.sds_assignees,  # [SdsAssignees]
+                    item_key="user_id",
+                    create_item_fn=lambda source_sds_assignee: SdsAssignee(
+                        sds_id=target_sds.uuid,
+                        user_id=source_sds_assignee.user_id
+                    ),
+                    target_sds_id=target_sds.uuid
+                )
+
+            db.flush()
+
+        db.flush()
 
     # to be called when new SDS is updated and extracted to define revision_group_uuid
     def update_revision_group_uuid(self, db: Session, sds_uuid: str) -> Optional[None]:
