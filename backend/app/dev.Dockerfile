@@ -2,6 +2,11 @@ FROM python:3.9.16-slim
 # 作業ディレクトリの作成
 WORKDIR /app
 
+# ツールをインストールする
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl python3-pip \
+  && rm -rf /var/lib/apt/lists/*
+
 # Poetryをインストール
 RUN curl -sSL https://install.python-poetry.org | python3 - --version 1.8.4
 
