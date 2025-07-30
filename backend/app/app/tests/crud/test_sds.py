@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import pytest
+import uuid
 from app import crud
 from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
 from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
@@ -10,7 +11,8 @@ from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
-                        SdsSection15Material)
+                        SdsSection15Material, Company,
+                        SdsTag, SdsDepartment, SdsAssignee)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -290,3 +292,170 @@ def test_delete_company_sds(
                     assert material.deleted_at is not None
                     for cas in material.cas_list:
                         assert cas.deleted_at is not None
+
+
+def test_sds_revision_copy_fields(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_second_check_done,
+    create_company_tags,
+    create_departments,
+    teardown,
+) -> None:
+    source_sds = db.query(Sds).filter_by(uuid=create_sds_second_check_done.uuid).first()
+    source_sds.revision_group_uuid = str(uuid.uuid4())
+    source_sds.product_code_list = [1, 2, 3]
+
+    source2_note = "source2 note"
+    source2_sds = Sds(
+        **{
+            k: v
+            for k, v in source_sds.__dict__.items()
+            if k not in (
+                "_sa_instance_state",
+                "uuid",
+                "note",
+                "product_code_list"
+            )
+        },
+        uuid=str(uuid.uuid4()),
+        note=source2_note,
+        product_code_list=[4, 2, 1]
+    )
+    db.add(source2_sds)
+
+    new_note = "target note"
+    target_sds = Sds(
+        **{
+            k: v
+            for k, v in source_sds.__dict__.items()
+            if k not in (
+                "_sa_instance_state",
+                "uuid",
+                "note",
+                "product_code_list",
+            )
+        },
+        uuid=str(uuid.uuid4()),
+        note=new_note,
+        product_code_list=[7, 7, 7]
+    )
+    db.add(target_sds)
+
+    company = db.query(Company).filter_by(uuid=source_sds.company_id).first()
+    company.sds_revision_copy_fields = {
+        "note": True,
+        "departments": True,
+        "tags": True,
+        "sds_assignees": True,
+        "product_code_list": True,
+    }
+
+    db.add_all([
+        SdsTag(sds_id=source_sds.uuid, tag_id=tag.id, company_id=source_sds.company_id)
+        for tag in create_company_tags
+    ])
+    db.add_all([
+        SdsDepartment(sds_id=source_sds.uuid, department_id=department.uuid)
+        for department in create_departments
+    ])
+    db.add_all([
+        SdsAssignee(sds_id=source_sds.uuid, user_id=user.uuid)
+        for user in [create_user]
+    ])
+    db.flush()
+
+    crud.sds.apply_revision_copy_fields(db=db, company_id=source_sds.company_id, target_sds=target_sds)
+
+    source_sds = (
+        db.query(Sds)
+        .filter_by(uuid=source_sds.uuid)
+        .options(
+            subqueryload(Sds.sds_assignees),
+            subqueryload(Sds.tags),
+            subqueryload(Sds.departments),
+        )
+        .populate_existing()
+        .first()
+    )
+
+    copied = (
+        db.query(Sds)
+        .filter_by(uuid=target_sds.uuid)
+        .options(
+            subqueryload(Sds.sds_assignees),
+            subqueryload(Sds.tags),
+            subqueryload(Sds.departments),
+        )
+        .populate_existing()
+        .first()
+    )
+
+    assert copied.note == f"{new_note}\n\n{source_sds.name} の備考欄からコピー\n{source_sds.note}\n\n{source2_sds.name} の備考欄からコピー\n{source2_sds.note}"
+
+    assert len(copied.tags) != 0
+    assert {t.id for t in source_sds.tags} == {t.id for t in copied.tags}
+
+    assert len(copied.sds_assignees) != 0
+    assert {a.user_id for a in source_sds.sds_assignees} == {a.user_id for a in copied.sds_assignees}
+
+    assert len(copied.departments) != 0
+    assert {d.uuid for d in source_sds.departments} == {d.uuid for d in copied.departments}
+
+    assert len(copied.product_code_list) == 5
+    assert (
+        set(source_sds.product_code_list or []) |
+        set(source2_sds.product_code_list or []) |
+        set(target_sds.product_code_list or [])
+    ) == set(copied.product_code_list or [])
+
+    # test sds_revision_copy_fields set to False
+    company.sds_revision_copy_fields = {
+        "note": False,
+        "departments": False,
+        "tags": False,
+        "sds_assignees": False,
+        "product_code_list": False,
+    }
+
+    no_copy_target_note = "target note"
+    no_copy_target_sds = Sds(
+        **{
+            k: v
+            for k, v in source_sds.__dict__.items()
+            if k not in (
+                "_sa_instance_state",
+                "uuid",
+                "note",
+                "sds_assignees",
+                "product_code_list",
+                "tags",
+                "departments"
+            )
+        },
+        uuid=str(uuid.uuid4()),
+        note=no_copy_target_note
+    )
+    db.add(no_copy_target_sds)
+    db.flush()
+    crud.sds.apply_revision_copy_fields(db=db, company_id=source_sds.company_id, target_sds=no_copy_target_sds)
+    no_copy_target_sds = (
+        db.query(Sds)
+        .filter_by(uuid=no_copy_target_sds.uuid)
+        .options(
+            subqueryload(Sds.sds_assignees),
+            subqueryload(Sds.tags),
+            subqueryload(Sds.departments),
+        )
+        .populate_existing()
+        .first()
+    )
+
+    # should be untouched
+    assert no_copy_target_sds.note == no_copy_target_note
+    assert no_copy_target_sds.departments == []
+    assert no_copy_target_sds.tags == []
+    assert no_copy_target_sds.sds_assignees == []
+    assert no_copy_target_sds.product_code_list == []

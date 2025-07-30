@@ -34,7 +34,6 @@ def create_random_user(db: Session) -> User:
         middle_name=email,
         email=email,
         password=password,
-        uuid="",
         phone="",
         position="",
     )
