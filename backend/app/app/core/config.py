@@ -181,6 +181,9 @@ class Settings(BaseSettings):
     # Cloud Function settings for dbt execution
     DBT_PREVIEW_CLOUD_FUNCTION_URL: Optional[str] = None
 
+    # BigQuery settings
+    BIGQUERY_DESTINATION_DATASET_ID: Optional[str] = None
+
     class Config:
         case_sensitive = True
 
