@@ -24,11 +24,15 @@ from sqlalchemy.orm import Session
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_users_by_role_id(
@@ -101,11 +105,15 @@ def test_get_users_by_role_id(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_user_by_role_id(
@@ -205,11 +213,15 @@ def test_create_user_by_role_id(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_user_by_role_id(
@@ -328,11 +340,15 @@ def test_update_user_by_role_id(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_user_by_role_id(

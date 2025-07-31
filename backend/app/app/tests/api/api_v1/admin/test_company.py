@@ -46,11 +46,14 @@ def test_create_company_with_user_success(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in settings.OKTA_GROUP_ID_ADMIN],],
             None,
             None,
         ),
     )
+    mocker.patch('app.core.auth.create_clerk_user',
+                 return_value={'status': 'success'})
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -79,11 +82,15 @@ def test_create_company_with_user_success(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_with_user_fail_with_manager(
@@ -162,6 +169,8 @@ def test_create_company_with_user_fail_with_manager(
             None,
         ),
     )
+    mocker.patch('app.core.auth.create_clerk_user',
+                 return_value={'status': 'success'})
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -175,11 +184,15 @@ def test_create_company_with_user_fail_with_manager(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status", "expected_company_length"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, 0, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, 0, id="fail"),
     ],
 )
 def test_get_companies(
@@ -255,11 +268,15 @@ def test_get_companies(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status", "expected_company_length"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_200_OK, 1, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, 0, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_200_OK, 1, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, 0, id="fail"),
     ],
 )
 def test_get_company_sds(
@@ -340,11 +357,15 @@ def test_get_company_sds(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status", "expected_company_length"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, 2, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, 1, id="fail"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, 1, id="fail"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, 1, id="fail"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, 1, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, 2, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, 1, id="fail"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, 1, id="fail"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, 1, id="fail"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, 1, id="fail"),
     ],
 )
 def test_create_company(
@@ -431,11 +452,15 @@ def test_create_company(
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, id="success"),
-      pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ADMIN.id_list,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(OktaGroupId.SUPERVISOR.id_list,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.MANAGER.id_list,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(OktaGroupId.ASSISTANT.id_list,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company(
@@ -535,7 +560,8 @@ def test_update_company(
         "expected_company_sds_length",
     ],
     [
-      pytest.param(OktaGroupId.ADMIN.id_list, status.HTTP_200_OK, 1, 0, 0, id="success"),
+      pytest.param(OktaGroupId.ADMIN.id_list,
+                   status.HTTP_200_OK, 1, 0, 0, id="success"),
       pytest.param(OktaGroupId.SUPERVISOR.id_list, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
       pytest.param(OktaGroupId.MANAGER.id_list, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
       pytest.param(OktaGroupId.ASSISTANT.id_list, status.HTTP_403_FORBIDDEN, 2, 1, 1, id="fail"),  # noqa
@@ -607,6 +633,8 @@ def test_delete_company(
             None,
         ),
     )
+    mocker.patch('app.core.auth.delete_clerk_user',
+                 return_value={'object': 'user', 'id': 'test', 'deleted': True})
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",  # noqa
         headers=dict(Authorization="Bearer thisismocktoken"),
@@ -649,11 +677,14 @@ def test_create_company_with_user_success_without_renewed_at(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.id_list],],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ADMIN.id_list],],
             None,
             None,
         ),
     )
+    mocker.patch('app.core.auth.create_clerk_user',
+                 return_value={'status': 'success'})
 
     email = random_email()
     username = "爆轟克樹"
@@ -716,11 +747,14 @@ def test_create_company_with_user_success_without_subscribed_at(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value],],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ADMIN.value],],
             None,
             None,
         ),
     )
+    mocker.patch('app.core.auth.create_clerk_user',
+                 return_value={'status': 'success'})
     email = random_email()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
@@ -781,7 +815,8 @@ def test_count_companies(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ASSISTANT.id_list],],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ASSISTANT.id_list],],
             None,
             None,
         ),
@@ -808,7 +843,8 @@ def test_get_company_feature_switch_schedule(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ADMIN.value], ],
             None,
             None,
         ),
@@ -819,9 +855,11 @@ def test_get_company_feature_switch_schedule(
         db=db,
         company_id=company.uuid,
         next_active_feature_ids=",".join(
-            [CompanyFeatureId.CREATE_CHECKLIST.value, CompanyFeatureId.MANAGE_USER_PERMISSION.value]
+            [CompanyFeatureId.CREATE_CHECKLIST.value,
+                CompanyFeatureId.MANAGE_USER_PERMISSION.value]
         ),
-        scheduled_at=datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        scheduled_at=datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%S.%f%z"),
     )
 
     r = client.get(
@@ -832,7 +870,8 @@ def test_get_company_feature_switch_schedule(
     response = r.json()[0]
     assert response["company_id"] == schedule.company_id
     assert len(response["next_active_feature_ids"]) == 2
-    assert response["scheduled_at"] == schedule.scheduled_at.strftime("%Y-%m-%dT%H:%M:%S")
+    assert response["scheduled_at"] == schedule.scheduled_at.strftime(
+        "%Y-%m-%dT%H:%M:%S")
     assert response["completed_at"] is None
     assert response["deleted_at"] is None
 
@@ -850,11 +889,14 @@ def test_update_company_active_features(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ADMIN.value], ],
             None,
             None,
         ),
     )
+    mocker.patch('app.core.auth.logout_clerk_users',
+                 return_value=True)
     company = create_company_v2(db=db)
     data = {
         "company_features": [CompanyFeatureId.CREATE_CHECKLIST.value],
@@ -882,7 +924,8 @@ def test_create_company_feature_switch_schedule(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ADMIN.value], ],
             None,
             None,
         ),
@@ -902,6 +945,7 @@ def test_create_company_feature_switch_schedule(
     )
     assert r.status_code == status.HTTP_200_OK
 
+
 def test_delete_company_feature_switch_schedule(
     client: TestClient,
     db: Session,
@@ -915,7 +959,8 @@ def test_delete_company_feature_switch_schedule(
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            [*[SimpleNamespace(**dict(id=id)) for id in OktaGroupId.ADMIN.value], ],
+            [*[SimpleNamespace(**dict(id=id))
+               for id in OktaGroupId.ADMIN.value], ],
             None,
             None,
         ),
@@ -931,8 +976,5 @@ def test_delete_company_feature_switch_schedule(
         headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert r.status_code == status.HTTP_200_OK
-
-
-
 
     # mock_slack_notification,
