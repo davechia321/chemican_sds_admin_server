@@ -3,7 +3,6 @@ from typing import List, Optional
 
 from app.schemas.base import BaseSchema
 
-
 # Shared properties
 class SdsSection15CasBase(BaseSchema):
     cas_number: str
@@ -76,7 +75,7 @@ class SdsSection15Base(BaseSchema):
     regulation3_id: int
     regulation4_id: int
     regulation5_id: int
-    applicable: bool
+    applicable_id: int
     text: str
     material_list: List[SdsSection15MaterialBase]
     deleted_at: Optional[datetime] = None
@@ -105,6 +104,7 @@ class SdsSection15Create(SdsSection15Base):
 class SdsSection15Update(SdsSection15Base):
     id: Optional[int] = None
     sds_id: str
+    applicable: Optional[bool] = None
     sds_product_id: Optional[int] = None
     material_list: List[SdsSection15MaterialUpdate]
     pass

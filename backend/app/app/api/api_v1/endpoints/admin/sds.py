@@ -854,7 +854,8 @@ async def update_sds(
                     regulation3_id=section15.regulation3_id,
                     regulation4_id=section15.regulation4_id,
                     regulation5_id=section15.regulation5_id,
-                    applicable=section15.applicable,
+                    applicable_id=section15.applicable_id,
+                    applicable=True if section15.applicable_id == 1 else False,
                     text=section15.text,
                     deleted_at=section15.deleted_at,
                     material_list=[
