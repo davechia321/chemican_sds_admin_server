@@ -38,19 +38,32 @@ jobs:
         git submodule sync --recursive
         git submodule update --init --force --recursive
 
-    # Setup python and cache
-    - name: Install poetry
-      run: pipx install poetry
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.9.x'
-        cache: 'poetry'
-        cache-dependency-path: |
-          backend/app/poetry.lock
-          sds_scan_database/poetry.lock
 
-    - name: Install dependencies(sds_scan_admin_server)
+    - name: Install poetry
+      run: |
+        pipx install poetry --python $(which python)
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: Cache Poetry virtualenvs
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cache/pypoetry
+          ~/.virtualenvs
+        key: ${{ runner.os }}-poetry-${{ hashFiles('**/poetry.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-poetry-
+
+    - name: Check poetry installation
+      run: |
+        which poetry
+        poetry --version
+
+    - name: Install dependencies (sds_scan_admin_server)
       working-directory: backend/app
       run: |
         poetry install
