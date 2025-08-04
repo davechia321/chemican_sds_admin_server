@@ -388,6 +388,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     .options(joinedload(Sds.company))
                     .options(joinedload(Sds.departments))
                     .options(joinedload(Sds.tags))
+                    .options(joinedload(Sds.sds_section_updated_by_ai))
                     .filter(Sds.uuid.in_(id_list)))
         if has_assistant_log is True:
             getQuery = getQuery.options(
