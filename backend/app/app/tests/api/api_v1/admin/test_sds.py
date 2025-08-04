@@ -19,7 +19,6 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["okta_group_id", "expected_status"],
@@ -103,7 +102,7 @@ def test_update_sds(
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
-            "un_number": "1294|1295",
+            "un_number_list": ["1294", "1295"],
         },
         "updated_by": create_sds_first_check_processing_nodata.updated_by,
         "sds_section8_list": [
@@ -420,7 +419,7 @@ def test_update_sds(
                         "regulation3_id": 200000000,
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
-                        "applicable": True,
+                        "applicable_id": 1,
                         "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
@@ -500,6 +499,9 @@ def test_update_sds(
     assert sds.note == data["note"]
     assert sds.admin_note == data["admin_note"]
     assert sds.deleted_at is None
+
+    assert sds.sds_section14.un_number_list == ["1294", "1295"]
+    assert sds.sds_section14.un_number == "1294|1295"
 
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
@@ -649,7 +651,7 @@ def test_update_sds(
             assert section15.regulation3_id == 200000000
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
-            assert section15.applicable is True
+            assert section15.applicable_id == 1
             assert section15.text == "AI入力"
             section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):
@@ -752,7 +754,7 @@ def test_update_sds_by_status_id(
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
-            "un_number": "1294|1295",
+            "un_number_list": ["1294", "1295"],
         },
         "updated_by": create_sds_first_check_processing_nodata.updated_by,
         "sds_section8_list": [
@@ -1069,7 +1071,7 @@ def test_update_sds_by_status_id(
                         "regulation3_id": 200000000,
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
-                        "applicable": True,
+                        "applicable_id": 1,
                         "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
@@ -1151,6 +1153,9 @@ def test_update_sds_by_status_id(
     assert sds.deleted_at is None
 
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
+
+    assert sds.sds_section14.un_number_list == ["1294", "1295"]
+    assert sds.sds_section14.un_number == "1294|1295"
 
     assert len(sds.sds_section8_list) == 2
     sds.sds_section8_list.sort(key=lambda x: x.id)
@@ -1307,7 +1312,7 @@ def test_update_sds_by_status_id(
             assert section15.regulation3_id == 200000000
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
-            assert section15.applicable is True
+            assert section15.applicable_id == 1
             assert section15.text == "AI入力"
             section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):

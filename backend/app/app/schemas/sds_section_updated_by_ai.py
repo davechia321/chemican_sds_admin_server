@@ -19,6 +19,7 @@ class SdsSectionUpdatedByAiBase(BaseSchema):
     is_updated_section9: bool
     is_updated_section14: bool
     is_updated_section15: bool
+    is_data_copied_via_sds_hash: bool
     deleted_at: Optional[datetime] = None
 
 

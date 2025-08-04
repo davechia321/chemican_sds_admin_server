@@ -122,7 +122,14 @@ class SdsSection15(BaseModel):
         server_default="0",
         nullable=False,
     )
-    applicable = Column(Boolean, server_default="False", nullable=False)
+    applicable = Column(Boolean, server_default="false", nullable=False)
+    
+    applicable_id = Column(
+        Integer,
+        ForeignKey("m_section15_applicable.id"),
+        server_default="2",
+        nullable=False
+    )
     text = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(

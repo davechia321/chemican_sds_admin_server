@@ -40,6 +40,7 @@ class SdsSectionUpdatedByAi(BaseModel):
     is_updated_section9 = Column(Boolean, server_default="False", nullable=False)  # noqa: E501
     is_updated_section14 = Column(Boolean, server_default="False", nullable=False)  # noqa: E501
     is_updated_section15 = Column(Boolean, server_default="False", nullable=False)  # noqa: E501
+    is_data_copied_via_sds_hash = Column(Boolean, server_default="False", nullable=False)  # noqa: E501
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)  # noqa: E501
     updated_at = Column(
         DateTime,
