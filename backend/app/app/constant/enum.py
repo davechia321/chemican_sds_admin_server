@@ -666,7 +666,7 @@ class Section2GHSItemId(IntEnum):
         if self is self.GASES_UNDER_PRESSURE:
             return "高圧ガス"
         if self is self.FLAMMABLE_LIQUIDS:
-            return "引火性液体"
+            return "可燃性・引火性液体"
         if self is self.FLAMMABLE_SOLIDS:
             return "可燃性固体"
         if self is self.SELF_REACTIVE_SUBSTANCES_AND_MIXTURES:
