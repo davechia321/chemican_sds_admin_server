@@ -201,6 +201,7 @@ class CompanyFeatureId(Enum):
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
     CREATE_CHECKLIST = "CREATE_CHECKLIST"
     MANAGE_SMS_AUTHENTICATION = "MANAGE_SMS_AUTHENTICATION"
+    MANAGE_SAML_AUTHENTICATION = "MANAGE_SAML_AUTHENTICATION"
     MANAGE_PERIODIC_EXPORT = "MANAGE_PERIODIC_EXPORT"
     MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
     MANAGE_SDS_EDIT_HISTORY = "MANAGE_SDS_EDIT_HISTORY"
@@ -212,6 +213,7 @@ class CompanyFeatureId(Enum):
             self.MANAGE_USER_PERMISSION.value,
             self.CREATE_CHECKLIST.value,
             self.MANAGE_SMS_AUTHENTICATION.value,
+            self.MANAGE_SAML_AUTHENTICATION.value,
             self.MANAGE_PERIODIC_EXPORT.value,
             self.MANAGE_SEARCH_CRITERIA.value,
             self.MANAGE_SDS_EDIT_HISTORY.value
@@ -666,7 +668,7 @@ class Section2GHSItemId(IntEnum):
         if self is self.GASES_UNDER_PRESSURE:
             return "高圧ガス"
         if self is self.FLAMMABLE_LIQUIDS:
-            return "引火性液体"
+            return "可燃性・引火性液体"
         if self is self.FLAMMABLE_SOLIDS:
             return "可燃性固体"
         if self is self.SELF_REACTIVE_SUBSTANCES_AND_MIXTURES:
