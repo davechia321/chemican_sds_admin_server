@@ -26,11 +26,7 @@ if [ "$1" = "prod" ]; then
 elif [ "$1" = "stg" ]; then
   gcloud builds submit --tag us-central1-docker.pkg.dev/sds-scan/cloud-run-source-deploy/stg-sds-ocr
   echo "backendをステージング環境にデプロイしています"
-  gcloud run deploy stg-sds-ocr \
-    --image=us-central1-docker.pkg.dev/sds-scan/cloud-run-source-deploy/stg-sds-ocr \
-    --region us-central1 \
-    --platform managed \
-    --set-env-vars DBT_PREVIEW_CLOUD_FUNCTION_URL="https://stg-dbt-session-api-hvgre3okqq-an.a.run.app"
+  gcloud run deploy stg-sds-ocr --image=us-central1-docker.pkg.dev/sds-scan/cloud-run-source-deploy/stg-sds-ocr --region us-central1 --platform managed
   echo "backendがステージング環境にデプロイされました"
   LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=stg-sds-ocr")
   gcloud run services update-traffic stg-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
