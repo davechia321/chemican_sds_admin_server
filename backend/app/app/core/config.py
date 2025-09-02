@@ -67,7 +67,7 @@ class Settings(BaseSettings):
                 password=os.getenv("SDS_SCAN_DB_PASSWORD", ""),
                 database=os.getenv("SDS_SCAN_DB_DATABASE", ""),
                 host=os.getenv("SDS_SCAN_DB_HOST", ""),
-                port=os.getenv("SDS_SCAN_DB_PORT", ""),
+                port=int(os.getenv("SDS_SCAN_DB_PORT", "5432")),
                 query={
                     "unix_sock": f"""{
                             os.getenv("SDS_SCAN_DB_SOCKET_DIR", "")
