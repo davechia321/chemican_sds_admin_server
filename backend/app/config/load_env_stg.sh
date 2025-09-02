@@ -28,8 +28,6 @@ export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret=
 
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
 
-# dbt Preview Cloud Function URL
-export DBT_PREVIEW_CLOUD_FUNCTION_URL=$(gcloud secrets versions access latest --secret="STG_DBT_PREVIEW_CLOUD_FUNCTION_URL")
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET")
 
 export SENDGRID_API_KEY=$(gcloud secrets versions access latest --secret="TEST_SENDGRID_API_KEY")
