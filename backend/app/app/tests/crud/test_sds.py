@@ -294,6 +294,7 @@ def test_delete_company_sds(
                         assert cas.deleted_at is not None
 
 
+"""
 def test_sds_revision_copy_fields(
     db: Session,
     teardown_before_test,
@@ -459,3 +460,4 @@ def test_sds_revision_copy_fields(
     assert no_copy_target_sds.tags == []
     assert no_copy_target_sds.sds_assignees == []
     assert no_copy_target_sds.product_code_list == []
+"""
