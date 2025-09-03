@@ -67,7 +67,7 @@ class Settings(BaseSettings):
                 password=os.getenv("SDS_SCAN_DB_PASSWORD", ""),
                 database=os.getenv("SDS_SCAN_DB_DATABASE", ""),
                 host=os.getenv("SDS_SCAN_DB_HOST", ""),
-                port=os.getenv("SDS_SCAN_DB_PORT", ""),
+                port=int(os.getenv("SDS_SCAN_DB_PORT", "5432")),
                 query={
                     "unix_sock": f"""{
                             os.getenv("SDS_SCAN_DB_SOCKET_DIR", "")
@@ -90,9 +90,9 @@ class Settings(BaseSettings):
     EMAILS_FROM_NAME: Optional[str] = None
 
     @field_validator("EMAILS_FROM_NAME")
-    def get_project_name(cls, v: Optional[str], values: Dict[str, Any]) -> str:
+    def get_project_name(cls, v: Optional[str], info: ValidationInfo) -> str:
         if not v:
-            return values["PROJECT_NAME"]
+            return info.data.get("PROJECT_NAME", "")
         return v
 
     EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 48
