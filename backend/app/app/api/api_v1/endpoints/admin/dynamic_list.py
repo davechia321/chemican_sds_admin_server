@@ -13,7 +13,7 @@ from app.schemas.dynamic_list import (
     DynamicListResponse,
 )
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.cloud import tasks_v2
@@ -141,6 +141,66 @@ def delete_dynamic_list(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.get("/{dynamic_list_id}/export-csv")
+def export_dynamic_list_csv(
+    *,
+    dynamic_list_id: int,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_manager_and_more),
+) -> Response:
+    """
+    Export dynamic list results as CSV for frontend download.
+    
+    This endpoint fetches dynamic list results from the database
+    and returns them in a format suitable for frontend CSV conversion.
+    """
+    try:
+        # Get dynamic list to verify it exists and get company_id
+        dynamic_list = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
+        if dynamic_list is None:
+            return JSONResponse(content={"detail": "Dynamic list not found"}, status_code=404)
+        
+        # Get results from dynamic_list_result table
+        results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(
+            db=db,
+            dynamic_list_id=dynamic_list_id,
+            company_id=dynamic_list.company_id
+        )
+        
+        # Format results for CSV export
+        csv_data = []
+        for result in results:
+            csv_row = {
+                # Dynamic List Result fields
+                "ID": result.id,
+                "Company ID": result.company_id,
+                "User ID": result.user_id or "",
+                "SDS ID": result.sds_id,
+                "Dynamic List ID": result.dynamic_list_id,
+                "Source": result.source,
+                "Cause": result.cause or "",
+                "Note": result.note or "",
+                "Created At": result.created_at.isoformat() if result.created_at else "",
+                "Updated At": result.updated_at.isoformat() if result.updated_at else "",
+                "Deleted At": result.deleted_at.isoformat() if result.deleted_at else ""
+            }
+            
+            csv_data.append(csv_row)
+        
+        # Return data as JSON for frontend to convert to CSV
+        return JSONResponse(
+            content=jsonable_encoder({
+                "data": csv_data,
+                "total": len(csv_data),
+                "dynamic_list_name": dynamic_list.name
+            })
+        )
+        
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=500, content={"detail": "Failed to export CSV"})
 
 
 @router.post("/task_queue")
