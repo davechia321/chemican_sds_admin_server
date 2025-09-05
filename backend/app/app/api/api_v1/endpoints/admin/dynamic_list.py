@@ -1,5 +1,8 @@
 import json
 import os
+import csv
+import io
+import urllib.parse
 from typing import Any, Optional, List
 
 from app import crud, schemas
@@ -13,7 +16,7 @@ from app.schemas.dynamic_list import (
     DynamicListResponse,
 )
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.cloud import tasks_v2
@@ -149,12 +152,12 @@ def export_dynamic_list_csv(
     dynamic_list_id: int,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_manager_and_more),
-) -> Response:
+) -> StreamingResponse:
     """
-    Export dynamic list results as CSV for frontend download.
+    Export dynamic list results as CSV file for download.
     
     This endpoint fetches dynamic list results from the database
-    and returns them in a format suitable for frontend CSV conversion.
+    and returns them as a properly formatted CSV file.
     """
     try:
         # Get dynamic list to verify it exists and get company_id
@@ -169,11 +172,18 @@ def export_dynamic_list_csv(
             company_id=dynamic_list.company_id
         )
         
-        # Format results for CSV export
-        csv_data = []
+        # Create CSV content
+        output = io.StringIO()
+        fieldnames = [
+            "ID", "Company ID", "User ID", "SDS ID", "Dynamic List ID",
+            "Source", "Cause", "Note", "Created At", "Updated At", "Deleted At"
+        ]
+        
+        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer.writeheader()
+        
         for result in results:
             csv_row = {
-                # Dynamic List Result fields
                 "ID": result.id,
                 "Company ID": result.company_id,
                 "User ID": result.user_id or "",
@@ -186,16 +196,24 @@ def export_dynamic_list_csv(
                 "Updated At": result.updated_at.isoformat() if result.updated_at else "",
                 "Deleted At": result.deleted_at.isoformat() if result.deleted_at else ""
             }
-            
-            csv_data.append(csv_row)
+            writer.writerow(csv_row)
         
-        # Return data as JSON for frontend to convert to CSV
-        return JSONResponse(
-            content=jsonable_encoder({
-                "data": csv_data,
-                "total": len(csv_data),
-                "dynamic_list_name": dynamic_list.name
-            })
+        # Prepare CSV for streaming
+        output.seek(0)
+        csv_content = output.getvalue()
+        output.close()
+        
+        # Create filename with dynamic list name
+        filename = f"{dynamic_list.name}_2025-09-05.csv"
+        encoded_filename = urllib.parse.quote(filename, safe='')
+        
+        # Return as streaming response with proper headers
+        return StreamingResponse(
+            io.BytesIO(csv_content.encode('utf-8-sig')),
+            media_type='text/csv',
+            headers={
+                'Content-Disposition': f'attachment; filename*=UTF-8\'\'{encoded_filename}'
+            }
         )
         
     except Exception as e:
