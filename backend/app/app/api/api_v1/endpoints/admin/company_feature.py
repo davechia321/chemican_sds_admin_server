@@ -135,7 +135,7 @@ class CreateCompnaySAMLSettingRequest(BaseModel):
     saml_type: str = Field(..., title="SAMLタイプ", example="azure")
 
 
-@router.post("/{company_id}/saml/setting", response_model=AdminCreateCompanyWithUser)
+@router.post("/{company_id}/saml/setting")
 def create_company_saml_setting(
     *,
     db: Session = Depends(deps.get_db),
