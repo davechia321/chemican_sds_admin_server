@@ -1805,10 +1805,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
     def apply_revision_copy_fields(self, db: Session, company_id: str, target_sds: Sds) -> None:
         company = db.query(Company).filter(Company.uuid == company_id).first()
+        db.refresh(target_sds)
         if not company or target_sds.revision_group_uuid is None:
             return None
-
-        db.refresh(target_sds)
 
         latest_revised_at = (
             db.query(func.max(Sds.revised_at))
