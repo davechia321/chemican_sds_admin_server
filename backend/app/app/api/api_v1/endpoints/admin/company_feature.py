@@ -169,7 +169,6 @@ def create_company_saml_setting(
             clerk_org_id=body.clerk_org_id,
             domains=body.domain_list,
         )
-        
         company_saml_connection = crud.company_saml_connection.create(
             db,
             obj_in=obj_in_saml_connection,
@@ -181,7 +180,6 @@ def create_company_saml_setting(
             )
 
         db.commit()
-        db.refresh(company)
 
         return JSONResponse(content="SAML設定を作成しました", stasus_code=200)
 

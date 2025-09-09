@@ -1,17 +1,10 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from types import SimpleNamespace
-import base64
 import uuid
 
-from app import crud, schemas
-from app.constant.enum import CompanyFeatureId, PlanId, RoleId, OktaGroupId, AttachmentLimitId
+from app.constant.enum import CompanyFeatureId
 from app.core.config import settings
-from app.models.sds import Sds
-from app.models.user import User
-from app.tests.constant.seed import (customer_company_other_user_phone,
-                                     customer_company_other_user_position)
-from app.tests.utils.utils import random_email
-from app.tests.utils.creator import create_company_feature_switch_schedule, create_company_v2
+from app.tests.utils.creator import create_company_v2
 
 import pytest
 from fastapi import status
@@ -19,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["company_id", "clerk_org_id", "domain_list", "saml_type", "active_features", "expected_status"],
     [
