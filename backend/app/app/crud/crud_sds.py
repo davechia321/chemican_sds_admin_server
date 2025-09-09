@@ -1805,6 +1805,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
     def apply_revision_copy_fields(self, db: Session, company_id: str, target_sds: Sds) -> None:
         company = db.query(Company).filter(Company.uuid == company_id).first()
+        print("target", target_sds.revision_group_uuid)
         if not company or target_sds.revision_group_uuid is None:
             return None
 
@@ -1820,6 +1821,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .scalar()
         )
+        print("revised_at", latest_revised_at)
 
         latest_revisions = (
             db.query(Sds)
@@ -1837,6 +1839,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .populate_existing()
             .all()
         )
+        print("revised_at", latest_revisions)
 
         if not latest_revisions or len(latest_revisions) == 0:
             return None
@@ -1844,6 +1847,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         copy_fields = company.sds_revision_copy_fields or {}
 
         for latest_revision in latest_revisions:
+            print("revised_at", latest_revision.product_code_list)
+            print("revised_at", latest_revision.departments)
+            print("revised_at", latest_revision.tags)
             if copy_fields.get("note"):
                 # WARNING there will be dupplicates when triggered twice
                 if latest_revision.note:
