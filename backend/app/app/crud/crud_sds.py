@@ -1805,14 +1805,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
     def apply_revision_copy_fields(self, db: Session, company_id: str, target_sds: Sds) -> None:
         company = db.query(Company).filter(Company.uuid == company_id).first()
-        if not company:
-            return None
-
         db.refresh(target_sds)
+        if not company or target_sds.revision_group_uuid is None:
+            return None
 
         latest_revised_at = (
             db.query(func.max(Sds.revised_at))
             .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
+            .filter(Sds.revision_group_uuid.isnot(None))
+            .filter(Sds.company_id == company.uuid)
             .filter(Sds.uuid != target_sds.uuid)
             .filter(Sds.revised_at.isnot(None))
             .filter(Sds.deleted_at.is_(None))
@@ -1822,6 +1823,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         latest_revisions = (
             db.query(Sds)
             .filter(Sds.revision_group_uuid == target_sds.revision_group_uuid)
+            .filter(Sds.revision_group_uuid.isnot(None))
+            .filter(Sds.company_id == company.uuid)
             .filter(Sds.uuid != target_sds.uuid)
             .filter(Sds.revised_at == latest_revised_at)
             .filter(Sds.deleted_at.is_(None))
