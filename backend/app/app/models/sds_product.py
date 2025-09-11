@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Text
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -19,6 +19,9 @@ class SdsProduct(BaseModel):
         nullable=False,
     )
     name = Column(String, index=True)
+    recommended_use = Column(Text, nullable=True)
+    restrictions = Column(Text, nullable=True)
+    recommended_use_restrictions = Column(Text, nullable=True)
     sds_id = Column(String, ForeignKey("sds.uuid"))
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
