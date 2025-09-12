@@ -6,11 +6,13 @@ from fastapi import APIRouter, Depends, status, BackgroundTasks
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
 from app.api.api_v1.endpoints.admin.company import update_company_features
+from app.constant.enum import CompanyFeatureId
 from app.core.config import settings
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
@@ -125,3 +127,63 @@ def execute_scheduled_company_features_change(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(content={"detail": "機能制限変更の実行中にエラーが発生しました。"}, status_code=400)
+
+
+class CreateCompnaySAMLSettingRequest(BaseModel):
+    clerk_org_id: str = Field(..., title="Clerk組織ID", example="org_1234567890")
+    domain_list: List[str] = Field(..., title="SAML設定を適用するドメインリスト", example=["example.com"])
+    saml_type: str = Field(..., title="SAMLタイプ", example="azure")
+
+
+@router.post("/{company_id}/saml/setting")
+def create_company_saml_setting(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    body: CreateCompnaySAMLSettingRequest,
+    current_user: User = Depends(deps.is_admin),
+):
+    try:
+        company = crud.company.get(
+            db,
+            uuid=company_id,
+        )
+        if company is None:
+            return JSONResponse(
+                content={"detail": "企業が存在しません"},
+                status_code=400,
+            )
+
+        is_saml_activated = False
+        for feature in company.company_active_features:
+            if feature.id == CompanyFeatureId.MANAGE_SAML_AUTHENTICATION:
+                is_saml_activated = True
+        if is_saml_activated is False:
+            return JSONResponse(
+                content={"detail": "SAMLの機能がONになっていません"},
+                status_code=400,
+            )
+
+        obj_in_saml_connection = schemas.company_saml_connection.CompanySAMLConnectionCreate(
+            company_id=company_id,
+            clerk_org_id=body.clerk_org_id,
+            domains=body.domain_list,
+        )
+        company_saml_connection = crud.company_saml_connection.create(
+            db,
+            obj_in=obj_in_saml_connection,
+        )
+        if company_saml_connection is None:
+            return JSONResponse(
+                content={"detail": "SAML設定の作成に失敗しました"},
+                status_code=400,
+            )
+
+        db.commit()
+
+        return JSONResponse(content="SAML設定を作成しました", stasus_code=200)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"detail": "不正なリクエストです"}, status_code=400)

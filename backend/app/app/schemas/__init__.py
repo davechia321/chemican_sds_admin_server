@@ -36,6 +36,11 @@ from .company_plan_schedule import (
     CompanyPlanScheduleDelete,
     CompanyPlanScheduleInDBBase,
 )
+from .company_saml_connection import (
+    CompanySAMLConnectionBase,
+    CompanySAMLConnectionCreate,
+    CompanySAMLConnectionUpdate,
+)
 from .department import DepartmentCreate, DepartmentResponse, DepartmentUpdate
 from .department_user import DepartmentUserCreate
 from .dynamic_list import DynamicList
