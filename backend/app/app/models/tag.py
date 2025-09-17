@@ -16,4 +16,3 @@ class Tag(BaseModel):
     color = Column(String, default=0)
 
     sds = relationship('Sds', secondary='sds_tag', back_populates='tags')
-    deleted_at = Column(DateTime, nullable=True, default=None)
