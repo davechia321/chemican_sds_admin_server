@@ -101,7 +101,6 @@ class Sds(BaseModel):
     tags = relationship(
         'Tag',
         secondary='sds_tag',
-        primaryjoin="Sds.uuid == foreign(SdsTag.sds_id)",
         secondaryjoin="and_(Tag.id == foreign(SdsTag.tag_id), Tag.deleted_at.is_(None))",
         back_populates='sds',
     )
