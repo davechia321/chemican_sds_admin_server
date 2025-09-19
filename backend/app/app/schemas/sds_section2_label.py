@@ -16,6 +16,7 @@ class SdsSection2LabelBase(BaseSchema):
     health: bool
     environment: bool
     signal_words: str
+    signal_word_id: Optional[str]
     deleted_at: Optional[datetime] = None
 
 

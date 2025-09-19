@@ -995,6 +995,7 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
                     health=False,
                     environment=False,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -1268,6 +1269,7 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                     health=False,
                     environment=False,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -1539,6 +1541,7 @@ def create_sdses_assort_done(db: Session, worker_id):
                         health=True,
                         environment=True,
                         signal_words="",
+                        signal_word_id=None,
                     ),
                     sds_section2_list=[
                         schemas.sds_section2.SdsSection2Create(
@@ -1832,6 +1835,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                     environment=False,
                     deleted_at=None,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -2216,6 +2220,7 @@ def create_sds_first_check_processing(db: Session, worker_id):
                     health=False,
                     environment=False,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -2563,6 +2568,7 @@ def create_sds_product_from_ai(db: Session, worker_id):
                     health=True,
                     environment=True,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -2674,6 +2680,7 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
                 health=False,
                 environment=False,
                 signal_words="",
+                signal_word_id=None,
             ),
             sds_section1_importers=[],
             sds_section1_manufacturers=[],
@@ -2779,6 +2786,7 @@ def create_sds_first_check_done(db: Session, worker_id):
                     health=False,
                     environment=False,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -3072,6 +3080,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                     health=False,
                     environment=False,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -3400,6 +3409,7 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                     health=False,
                     environment=False,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -3787,6 +3797,7 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                     health=True,
                     environment=True,
                     signal_words="",
+                    signal_word_id=None,
                 ),
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,

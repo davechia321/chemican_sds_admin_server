@@ -30,6 +30,7 @@ class SdsSection2Label(BaseModel):
     health = Column(Boolean, server_default="False", nullable=False)
     environment = Column(Boolean, server_default="False", nullable=False)
     signal_words = Column(String, server_default="", nullable=False)
+    signal_word_id = Column(String, server_default=None, nullable=True)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,

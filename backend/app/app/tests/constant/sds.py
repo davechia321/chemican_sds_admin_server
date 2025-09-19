@@ -23,6 +23,7 @@ request_sds_product_body_from_ai = {
         "health": False,
         "environment": False,
         "signal_words": '',
+        "signal_word_id": None,
         "deleted_at": None,
     },
     "sds_section2_list": [

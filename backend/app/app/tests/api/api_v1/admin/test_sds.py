@@ -167,6 +167,7 @@ def test_update_sds(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "signal_word_id": "DANGER",
                     "deleted_at": None,
                 },
                 "sds_section2_list": [
@@ -819,6 +820,7 @@ def test_update_sds_by_status_id(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "signal_word_id": "DANGER",
                     "deleted_at": None,
                 },
                 "sds_section2_list": [
