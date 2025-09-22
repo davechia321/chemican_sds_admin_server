@@ -1,8 +1,8 @@
 from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import ARRAY
-
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
+
 from app.models.base_model import BaseModel
 
 
@@ -15,7 +15,5 @@ class CompanySamlConnection(BaseModel):
     company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
     clerk_org_id = Column(String, nullable=False)
     domains = Column(ARRAY(String), nullable=False)
-
-    company = relationship(
-        "Company", back_populates="saml_connections", uselist=False
-    )
+    saml_type = Column(String, nullable=False)
+    company = relationship("Company", back_populates="saml_connections", uselist=False)

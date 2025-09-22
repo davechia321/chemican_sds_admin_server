@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List, Optional
+
 from app.schemas.base import BaseSchema
 
 
@@ -8,6 +9,7 @@ class CompanySAMLConnectionBase(BaseSchema):
     company_id: str
     clerk_org_id: str
     domains: List[str]
+    saml_type: str
     deleted_at: Optional[datetime] = None
 
 
