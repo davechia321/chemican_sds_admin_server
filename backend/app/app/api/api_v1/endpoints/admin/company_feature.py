@@ -64,9 +64,7 @@ def execute_scheduled_company_features_change(
         # MEMO: 本来はUTCで実行するべきだが、日本時間で実行する
         checkdate = datetime.utcnow() + timedelta(hours=9)
         planed_schedules = crud.company_feature_switch_schedule.get_all_before_scheduled_at(
-            db,
-            scheduled_at=checkdate,
-        )
+            db, scheduled_at=checkdate, )
 
         if len(planed_schedules) == 0:
             return Response()
@@ -161,9 +159,7 @@ def get_company_saml_setting(
 
         if saml_connection is None:
             return JSONResponse(content={"detail": "SAML設定が見つかりません"}, status_code=404,)
-        print(
-            f"DEBUG: すべてのアクティブな機能: get_company_saml_setting saml_type {saml_connection.saml_type} "
-        )
+
         return {
             "id": saml_connection.id,
             "company_id": saml_connection.company_id,
@@ -262,47 +258,24 @@ def create_company_saml_setting(
         if company is None:
             return JSONResponse(content={"detail": "企業が存在しません"}, status_code=400,)
 
-        # Debug: 会社情報をログに記録する
-        print(f"DEBUG: Company : {company}")
-        print(
-            f"DEBUG: Company found - ID: {company.uuid}, "
-            f"Name: {getattr(company, 'name', 'N/A')}"
-        )
-        print(
-            f"DEBUG: Company active features count: "
-            f"{len(company.company_active_features)}"
-        )
-
-        # Debug: すべてのアクティブな機能をログに記録する
+        # すべてのアクティブな機能をログに記録する
         active_feature_ids = []
         for feature in company.company_active_features:
             active_feature_ids.append(feature.id)
-            print(f"DEBUG: Active feature: {feature.id}")
-        print(f"DEBUG: =========================================")
-        print(f"DEBUG: company_id: {company_id}")
-        print(f"DEBUG: body.saml_type: {body.saml_type}")
-        print(f"DEBUG: body.clerk_org_id: {body.clerk_org_id}")
-        print(f"DEBUG: body.domain_list: {body.domains}")
-        print(f"DEBUG: =========================================")
+
         is_saml_activated = False
         for feature in company.company_active_features:
-            print(
-            f"DEBUG: feature.id: {feature.id} と "
-            f"CompanyFeatureId.MANAGE_SAML_AUTHENTICATION: "
-            f"{CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value} を比較しています"
-        )
+
             if feature.id == CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value:
                 is_saml_activated = True
                 break
-
-        print(f"DEBUG: 最終的なis_saml_activated値: {is_saml_activated}")
 
         if is_saml_activated is False:
             return JSONResponse(
                 content={"detail": "SAMLの機能がONになっていません"}, status_code=400,
             )
 
-        # Strict validation
+        # 厳格な検証
         try:
             validate_saml_setting_payload(
                 body.clerk_org_id, body.domains, body.saml_type
