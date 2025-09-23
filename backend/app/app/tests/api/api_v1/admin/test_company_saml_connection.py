@@ -16,11 +16,11 @@ from sqlalchemy.orm import Session
 @pytest.mark.parametrize(
     ["company_id", "clerk_org_id", "domain_list", "saml_type", "active_features", "expected_status"],
     [
-        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", ["example.com"], "azure", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION], status.HTTP_200_OK),
+        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", ["example.com"], "azure", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value], status.HTTP_200_OK),
         # test missing parameters
-        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "", ["example.com"], "azure", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION], status.HTTP_422_UNPROCESSABLE_ENTITY),
-        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", [], "azure", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION], status.HTTP_422_UNPROCESSABLE_ENTITY),
-        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", [], "", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION], status.HTTP_422_UNPROCESSABLE_ENTITY),
+        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "", ["example.com"], "azure", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value], status.HTTP_422_UNPROCESSABLE_ENTITY),
+        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", [], "azure", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value], status.HTTP_422_UNPROCESSABLE_ENTITY),
+        ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", [], "", [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value], status.HTTP_422_UNPROCESSABLE_ENTITY),
         # test without feature
         ("7c064b15-1168-9006-cf9f-e3740e90b48f", "org_1234567890", ["example.com"], "azure", [], status.HTTP_400_BAD_REQUEST),
     ],

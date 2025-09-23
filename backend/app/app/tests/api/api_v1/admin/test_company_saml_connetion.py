@@ -18,7 +18,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             ["example.com"],
             "azure",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_200_OK,
         ),
         # 有効な複数ドメイン
@@ -26,7 +26,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             ["example.com", "test.com"],
             "azure",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_200_OK,
         ),
         # 有効な異なるSAMLタイプ
@@ -34,7 +34,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             ["example.com"],
             "okta",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_200_OK,
         ),
         # 無効なSAMLタイプ
@@ -42,7 +42,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             ["example.com"],
             "invalid_type",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 重複したドメイン
@@ -50,7 +50,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             ["example.com", "example.com"],
             "azure",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 無効なドメイン形式
@@ -58,7 +58,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             ["not_a_domain"],
             "azure",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 必須項目がすべて不足
@@ -68,7 +68,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             [],
             "azure",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 空文字列のドメイン
@@ -76,7 +76,7 @@ from app.tests.utils.creator import create_company_v2
             "org_1234567890",
             [""],
             "azure",
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 非アクティブな会社（機能なし）
@@ -134,7 +134,7 @@ def test_create_company_saml_setting(
 @pytest.mark.parametrize(
     "active_features,expected_status",
     [
-        ([CompanyFeatureId.MANAGE_SAML_AUTHENTICATION], status.HTTP_200_OK),
+        ([CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value], status.HTTP_200_OK),
         ([], status.HTTP_404_NOT_FOUND),
     ],
 )
@@ -205,7 +205,7 @@ def test_delete_company_saml_setting(
                 "domains": ["example.com", "test.com"],
                 "saml_type": "azure",
             },
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_200_OK,
         ),
         # 無効な更新: 無効な saml_type を設定しました
@@ -220,7 +220,7 @@ def test_delete_company_saml_setting(
                 "domains": ["example.com"],
                 "saml_type": "invalid_type",
             },
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 無効な更新: 重複したドメイン
@@ -235,7 +235,7 @@ def test_delete_company_saml_setting(
                 "domains": ["example.com", "example.com"],
                 "saml_type": "azure",
             },
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 無効な更新: ドメインが空です
@@ -246,7 +246,7 @@ def test_delete_company_saml_setting(
                 "saml_type": "azure",
             },
             {"clerk_org_id": "org_1234567890", "domains": [], "saml_type": "azure"},
-            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION],
+            [CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
             status.HTTP_422_UNPROCESSABLE_ENTITY,
         ),
         # 無効な更新: 非アクティブな会社
