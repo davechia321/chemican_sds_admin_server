@@ -260,12 +260,13 @@ def create_company_saml_setting(
 
         # すべてのアクティブな機能をログに記録する
         active_feature_ids = []
+        print(company.company_active_features)
         for feature in company.company_active_features:
             active_feature_ids.append(feature.id)
+        print(active_feature_ids)
 
         is_saml_activated = False
-        for feature in company.company_active_features:
-
+        for feature in active_feature_ids:
             if feature.id == CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value:
                 is_saml_activated = True
                 break
