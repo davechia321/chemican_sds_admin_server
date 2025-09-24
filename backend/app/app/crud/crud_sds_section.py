@@ -448,6 +448,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 sds_section3_id=stmt.excluded.sds_section3_id,
+                parent_material_id=stmt.excluded.parent_material_id,
                 material_name=stmt.excluded.material_name,
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
@@ -478,6 +479,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt_impurity_material.excluded.sds_id,
                 sds_section3_id=stmt_impurity_material.excluded.sds_section3_id,
+                parent_impurity_material_id=stmt_impurity_material.excluded.parent_impurity_material_id,
                 material_name=stmt_impurity_material.excluded.material_name,
                 concentration=stmt_impurity_material.excluded.concentration,
                 encs_number=stmt_impurity_material.excluded.encs_number,
@@ -508,6 +510,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds_section3_impurity_material_list = []
         impurity_cas_list = []
 
+        # Maps for parent relationship resolution
+        temp_uuid_to_material_id = {}
+        temp_uuid_to_impurity_material_id = {}
+
         for section3 in obj_in:
             section3_id = section3.id
             if section3_id == 0:
@@ -526,6 +532,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
 
+            # PASS 1: Create materials and build temp UUID mapping
             for material in section3.material_list:
                 material_id = material.id
                 if material_id == 0:
@@ -534,12 +541,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     material_id = db.execute(seq_section3_material)
                 else :
                     existing_material = db.query(SdsSection3Material).filter_by(id=material_id).first()
-                    material.is_stated = existing_material.is_stated    
+                    if existing_material:
+                        material.is_stated = existing_material.is_stated
+                
+                # Map temp UUID to actual ID for parent resolution
+                if hasattr(material, 'temp_material_id') and material.temp_material_id:
+                    temp_uuid_to_material_id[material.temp_material_id] = material_id
+                
+                # Initially set parent_material_id to None, will be resolved in pass 2
                 sds_section3_material_list.append(
                     dict(
                         id=material_id,
                         sds_id=sds_id,
                         sds_section3_id=section3_id,
+                        parent_material_id=material.parent_material_id,  # Direct parent reference
                         material_name=material.material_name,
                         concentration=material.concentration,
                         encs_number=material.encs_number,
@@ -566,6 +581,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
 
+            # PASS 1: Create impurities and build temp UUID mapping
             for impurity in getattr(section3, 'impurity_list', []):
                 impurity_id = impurity.id
                 if impurity_id == 0:
@@ -574,12 +590,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     impurity_id = db.execute(seq_impurity_material)
                 else:
                     existing_impurity = db.query(SdsSection3ImpurityMaterial).filter_by(id=impurity_id).first()
-                    impurity.is_stated = existing_impurity.is_stated
+                    if existing_impurity:
+                        impurity.is_stated = existing_impurity.is_stated
+                
+                # Map temp UUID to actual ID for parent resolution
+                if hasattr(impurity, 'temp_impurity_material_id') and impurity.temp_impurity_material_id:
+                    temp_uuid_to_impurity_material_id[impurity.temp_impurity_material_id] = impurity_id
+                
                 sds_section3_impurity_material_list.append(
                     dict(
                         id=impurity_id,
                         sds_id=sds_id,
                         sds_section3_id=section3_id,
+                        parent_impurity_material_id=impurity.parent_impurity_material_id,  # Direct parent reference
                         material_name=impurity.material_name,
                         concentration=impurity.concentration,
                         encs_number=impurity.encs_number,
@@ -604,6 +627,48 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             deleted_at=cas.deleted_at,
                         )
                     )
+
+        # PASS 2: Resolve parent relationships using temp UUID mappings
+        material_index = 0
+        impurity_index = 0    
+        for section3 in obj_in:
+            for material in section3.material_list:
+                if hasattr(material, 'temp_parent_material_id') and material.temp_parent_material_id:
+                    # Resolve temp parent UUID to actual ID
+                    parent_id = temp_uuid_to_material_id.get(material.temp_parent_material_id)
+                    if parent_id:
+                        sds_section3_material_list[material_index]['parent_material_id'] = parent_id
+                material_index += 1
+            
+            for impurity in getattr(section3, 'impurity_list', []):
+                if hasattr(impurity, 'temp_parent_impurity_material_id') and impurity.temp_parent_impurity_material_id:
+                    # Resolve temp parent UUID to actual ID
+                    parent_id = temp_uuid_to_impurity_material_id.get(impurity.temp_parent_impurity_material_id)
+                    if parent_id:
+                        sds_section3_impurity_material_list[impurity_index]['parent_impurity_material_id'] = parent_id
+                impurity_index += 1
+
+        # PASS 3: Parent cleanup - Clear parent relationships when parent is deleted
+        # Collect IDs of materials being deleted
+        deleted_material_ids = set()
+        deleted_impurity_ids = set()
+        
+        for material_data in sds_section3_material_list:
+            if material_data.get('deleted_at') is not None:
+                deleted_material_ids.add(material_data['id'])
+        
+        for impurity_data in sds_section3_impurity_material_list:
+            if impurity_data.get('deleted_at') is not None:
+                deleted_impurity_ids.add(impurity_data['id'])
+        
+        # Clear parent relationships for children of deleted parents
+        for material_data in sds_section3_material_list:
+            if (material_data.get('parent_material_id') in deleted_material_ids):
+                material_data['parent_material_id'] = None
+        
+        for impurity_data in sds_section3_impurity_material_list:
+            if (impurity_data.get('parent_impurity_material_id') in deleted_impurity_ids):
+                impurity_data['parent_impurity_material_id'] = None
 
         if len(sds_section3_list) > 0:
             db.execute(update_stmt, sds_section3_list)
@@ -640,6 +705,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         id=material.id,
                         sds_id=sds_id,
                         sds_section3_id=material.sds_section3_id,
+                        parent_material_id=material.parent_material_id,
                         material_name=material.material_name,
                         concentration=material.concentration,
                         encs_number=material.encs_number,
@@ -667,6 +733,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         id=impurity.id,
                         sds_id=sds_id,
                         sds_section3_id=impurity.sds_section3_id,
+                        parent_impurity_material_id=impurity.parent_impurity_material_id,
                         material_name=impurity.material_name,
                         concentration=impurity.concentration,
                         encs_number=impurity.encs_number,
