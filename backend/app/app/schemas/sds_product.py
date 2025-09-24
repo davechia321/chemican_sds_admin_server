@@ -59,8 +59,8 @@ from app.schemas.sds_section15 import (  # noqa
 class SdsProductBase(BaseSchema):
     name: str
     recommended_use: Optional[str] = None
-    restrictions: Optional[str] = None
-    recommended_use_restrictions: Optional[str] = None
+    restriction: Optional[str] = None
+    recommended_use_restriction: Optional[str] = None
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
     sds_section1_importers: List[SdsSection1ImporterBase]
     sds_section2_label: SdsSection2LabelBase

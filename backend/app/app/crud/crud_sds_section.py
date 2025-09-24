@@ -70,8 +70,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=stmt.excluded.sds_id,
                 name=stmt.excluded.name,
                 recommended_use=stmt.excluded.recommended_use,
-                restrictions=stmt.excluded.restrictions,
-                recommended_use_restrictions=stmt.excluded.recommended_use_restrictions,
+                restriction=stmt.excluded.restriction,
+                recommended_use_restriction=stmt.excluded.recommended_use_restriction,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -87,8 +87,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_id=product.sds_id,
                     name=product.name,
                     recommended_use=product.recommended_use,
-                    restrictions=product.restrictions,
-                    recommended_use_restrictions=product.recommended_use_restrictions,
+                    restriction=product.restriction,
+                    recommended_use_restriction=product.recommended_use_restriction,
                     deleted_at=product.deleted_at,
                 )
             )
@@ -102,8 +102,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=sds_id,
                 name=product["name"],
                 recommended_use=product["recommended_use"],
-                restrictions=product["restrictions"],
-                recommended_use_restrictions=product["recommended_use_restrictions"],
+                restriction=product["restriction"],
+                recommended_use_restriction=product["recommended_use_restriction"],
                 sds_section2_label=None,
                 sds_section2_list=[],
                 sds_section1_manufacturers=[],
