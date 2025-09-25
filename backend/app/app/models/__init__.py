@@ -10,6 +10,7 @@ from .company_active_feature import CompanyActiveFeature  # noqa
 from .company_feature_switch_schedule import CompanyFeatureSwitchSchedule  # noqa
 from .company_periodic_export_log import CompanyPeriodicExportLog # noqa
 from .company_periodic_export_setting import CompanyPeriodicExportSetting  # noqa
+from .company_saml_connection import CompanySamlConnection  # noqa
 from .department import Department  # noqa
 from .tag import Tag  # noqa
 from .department_user import DepartmentUser  # noqa
