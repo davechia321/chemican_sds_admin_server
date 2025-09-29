@@ -1,7 +1,6 @@
 import time
 
 from clerk_backend_api import Clerk, QueryParamStatus, models
-from clerk_backend_api.jwks_helpers import authenticate_request, verify_token
 
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
@@ -216,10 +215,7 @@ def disable_mfa_for_company_users(user_uuids: list[str]) -> dict[str, any]:
         dict: Summary of operation results including success/failure counts and details
     """
     if not user_uuids:
-        logger.log("info", "No user UUIDs provided for MFA disable")
         return {"success": True, "total_users": 0, "disabled_count": 0, "failed_count": 0, "not_found_count": 0}
-    
-    logger.log("info", f"Starting MFA disable for {len(user_uuids)} users")
     
     # First, get all clerk users by batching UUIDs into chunks of 100
     all_clerk_users = []
@@ -237,7 +233,7 @@ def disable_mfa_for_company_users(user_uuids: list[str]) -> dict[str, any]:
 
             if clerk_users:
                 all_clerk_users.extend(clerk_users)
-                logger.log("debug", f"Found {len(clerk_users)} users in batch {i//max_ids_per_request + 1}")
+                
         except Exception as e:
             logger.log("error", f"Failed to fetch user batch {i//max_ids_per_request + 1}: {uuid_batch}")
             logger.log_exception(e)
@@ -265,7 +261,6 @@ def disable_mfa_for_company_users(user_uuids: list[str]) -> dict[str, any]:
         try:
             with_backoff(lambda: clerk.users.disable_mfa(user_id=clerk_user.id))
             disabled_count += 1
-            logger.log("info", f"Disabled MFA for user {clerk_user.external_id}")
         except Exception as e:
             failed_users.append(clerk_user.external_id)
             logger.log("error", f"Failed to disable MFA for user {clerk_user.external_id}")
