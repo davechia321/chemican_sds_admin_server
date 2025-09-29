@@ -323,3 +323,141 @@ def test_update_company_saml_setting(
         headers=dict(Authorization="Bearer thisismocktoken"),
     )
     assert response.status_code == expected_status
+
+
+def test_create_company_saml_setting_disables_mfa(
+    client: TestClient,
+    db,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    mock_slack_notification,
+    mocker,
+    teardown,
+):
+    """Test that creating SAML setting disables MFA for all company users"""
+    # Mock authentication and groups
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(None, dict(sub=create_admin_user.email), None, None),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+            None,
+            None,
+        ),
+    )
+
+    # Mock the MFA disable function to return success
+    mock_disable_mfa = mocker.patch("app.core.auth.disable_mfa_for_company_users", 
+                                   return_value=True)
+    
+    # Mock getting company users
+    from app.models import User
+    mock_user_1 = User(uuid="user1", email="user1@example.com")
+    mock_user_2 = User(uuid="user2", email="user2@example.com") 
+    mocker.patch("app.crud.user.get_all_by_company_id", return_value=[mock_user_1, mock_user_2])
+
+    company_id = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload = {
+        "clerk_org_id": "org_123456789001",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+    }
+
+    response = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id}/saml/setting",
+        json=payload,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    # Verify that MFA disable was called with the correct user UUIDs
+    mock_disable_mfa.assert_called_once_with(["user1", "user2"])
+
+
+def test_update_company_saml_setting_disables_mfa(
+    client: TestClient,
+    db,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    mock_slack_notification,
+    mocker,
+    teardown,
+):
+    """Test that updating SAML setting disables MFA for all company users"""
+    # Mock authentication and groups
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(None, dict(sub=create_admin_user.email), None, None),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+            None,
+            None,
+        ),
+    )
+
+    # Mock the MFA disable function to return success
+    mock_disable_mfa = mocker.patch("app.core.auth.disable_mfa_for_company_users", 
+                                   return_value=True)
+    
+    # Mock getting company users
+    from app.models import User
+    mock_user_1 = User(uuid="user1", email="user1@example.com")
+    mock_user_2 = User(uuid="user2", email="user2@example.com") 
+    mocker.patch("app.crud.user.get_all_by_company_id", return_value=[mock_user_1, mock_user_2])
+
+    company_id = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    # First create a SAML setting
+    initial_payload = {
+        "clerk_org_id": "org_123456789001",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "company_id": company_id,
+    }
+    client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id}/saml/setting",
+        json=initial_payload,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+
+    # Reset the mock call count
+    mock_disable_mfa.reset_mock()
+
+    # Now update the SAML setting
+    update_payload = {
+        "clerk_org_id": "org_987654321001",
+        "domains": ["newdomain.com"],
+        "saml_type": "okta",
+        "company_id": company_id,
+    }
+
+    response = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id}/saml/setting",
+        json=update_payload,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    # Verify that MFA disable was called with the correct user UUIDs
+    mock_disable_mfa.assert_called_once_with(["user1", "user2"])
