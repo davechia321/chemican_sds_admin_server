@@ -14,6 +14,7 @@ from app import crud, schemas
 from app.api import deps
 from app.api.api_v1.endpoints.admin.company import update_company_features
 from app.constant.enum import CompanyFeatureId
+from app.core import auth
 from app.core.config import settings
 from app.models import User
 from app.plugin.cloud_logger import CloudLogger
@@ -312,6 +313,28 @@ def create_company_saml_setting(
             )
 
         db.commit()
+
+        # この会社のすべてのユーザーに対して MFA を無効にします (SAML は 2FA と競合します)
+        try:
+            company_users = crud.user.get_all_by_company_id(db, company_id=company_id)
+            user_uuids = [user.uuid for user in company_users]
+            if user_uuids:
+                result = auth.disable_mfa_for_company_users(user_uuids)
+                if result["success"]:
+                    cloud_logger.log("info", f"Successfully disabled MFA for {result['disabled_count']} users in company {company_id} after SAML setup")
+                else:
+                    cloud_logger.log("warning", 
+                        f"MFA disable partially failed for company {company_id}: "
+                        f"disabled={result['disabled_count']}, failed={result['failed_count']}, "
+                        f"not_found={result['not_found_count']}"
+                    )
+            else:
+                cloud_logger.log("info", f"No users found in company {company_id} to disable MFA for")
+        except Exception as e:
+            # エラーをログに記録しますが、SAML の作成は失敗しません。
+            cloud_logger.log("error", f"Failed to disable MFA for company {company_id} users after SAML creation: {str(e)}")
+            cloud_logger.log_exception(e)
+
         return JSONResponse(
             content={
                 "data": {
@@ -376,6 +399,28 @@ def update_company_saml_setting(
             db, db_obj=saml_connection, obj_in=body
         )
         db.commit()
+
+        # この会社のすべてのユーザーに対して MFA を無効にします (SAML は 2FA と競合します)
+        try:
+            company_users = crud.user.get_all_by_company_id(db, company_id=company_id)
+            user_uuids = [user.uuid for user in company_users]
+            if user_uuids:
+                result = auth.disable_mfa_for_company_users(user_uuids)
+                if result["success"]:
+                    cloud_logger.log("info", f"Successfully disabled MFA for {result['disabled_count']} users in company {company_id} after SAML update")
+                else:
+                    cloud_logger.log("warning", 
+                        f"MFA disable partially failed for company {company_id}: "
+                        f"disabled={result['disabled_count']}, failed={result['failed_count']}, "
+                        f"not_found={result['not_found_count']}"
+                    )
+            else:
+                cloud_logger.log("info", f"No users found in company {company_id} to disable MFA for")
+        except Exception as e:
+            # エラーをログに記録しますが、SAML 更新は失敗しません
+            cloud_logger.log("error", f"Failed to disable MFA for company {company_id} users after SAML update: {str(e)}")
+            cloud_logger.log_exception(e)
+
         return JSONResponse(
             content={
                 "data": {
