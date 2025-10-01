@@ -19,9 +19,9 @@ class SdsProduct(BaseModel):
         nullable=False,
     )
     name = Column(String, index=True)
-    recommended_use = Column(Text, nullable=True)
-    restriction = Column(Text, nullable=True)
-    recommended_use_restriction = Column(Text, nullable=True)
+    recommended_use = Column(Text, nullable=False, server_default="")
+    restriction = Column(Text, nullable=False, server_default="")
+    recommended_use_restriction = Column(Text, nullable=False, server_default="")
     sds_id = Column(String, ForeignKey("sds.uuid"))
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
