@@ -1,4 +1,4 @@
-from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
+from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId, SignalWordId
 
 request_sds_section0_from_ai = {
     "published_at": "2021-01-01",
@@ -22,8 +22,8 @@ request_sds_product_body_from_ai = {
         "exclamation": False,
         "health": False,
         "environment": False,
-        "signal_words": '',
-        "signal_word_id": None,
+        "signal_words": 'なし',
+        "signal_word_id": SignalWordId.NONE.value,
         "deleted_at": None,
     },
     "sds_section2_list": [

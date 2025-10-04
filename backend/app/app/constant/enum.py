@@ -3573,3 +3573,8 @@ class UsedTokenType(IntEnum):
     PASSWORD_RESET = 1
     ACTIVATION = 2
     TFA_TOKEN = 3
+
+class SignalWordId(str, Enum):
+    NONE = "NONE"
+    WARNING = "WARNING"
+    DANGER = "DANGER"

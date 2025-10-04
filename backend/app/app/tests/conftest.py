@@ -11,7 +11,7 @@ from app.constant.constant import (
     LIMITED_LOGIN_WEEKS,
 )
 from app.constant.enum import (LanguageId, PlanId, RoleId,
-                               Section2GHSCategoryId, Section2GHSItemId,
+                               Section2GHSCategoryId, Section2GHSItemId, SignalWordId,
                                StatusId)
 from app.core.config import settings
 from app.main import app
@@ -994,8 +994,8 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
                     exclamation=False,
                     health=False,
                     environment=False,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -1268,8 +1268,8 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                     exclamation=False,
                     health=False,
                     environment=False,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -1540,8 +1540,8 @@ def create_sdses_assort_done(db: Session, worker_id):
                         exclamation=True,
                         health=True,
                         environment=True,
-                        signal_words="",
-                        signal_word_id=None,
+                        signal_words="なし",
+                        signal_word_id=SignalWordId.NONE.value,
                     ),
                     sds_section2_list=[
                         schemas.sds_section2.SdsSection2Create(
@@ -1834,8 +1834,8 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                     health=False,
                     environment=False,
                     deleted_at=None,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -2219,8 +2219,8 @@ def create_sds_first_check_processing(db: Session, worker_id):
                     exclamation=False,
                     health=False,
                     environment=False,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -2567,8 +2567,8 @@ def create_sds_product_from_ai(db: Session, worker_id):
                     exclamation=True,
                     health=True,
                     environment=True,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -2679,8 +2679,8 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
                 exclamation=False,
                 health=False,
                 environment=False,
-                signal_words="",
-                signal_word_id=None,
+                signal_words="なし",
+                signal_word_id=SignalWordId.NONE.value,
             ),
             sds_section1_importers=[],
             sds_section1_manufacturers=[],
@@ -2785,8 +2785,8 @@ def create_sds_first_check_done(db: Session, worker_id):
                     exclamation=False,
                     health=False,
                     environment=False,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -3079,8 +3079,8 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                     exclamation=False,
                     health=False,
                     environment=False,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -3408,8 +3408,8 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                     exclamation=False,
                     health=False,
                     environment=False,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section2_list=[
                     schemas.sds_section2.SdsSection2Create(
@@ -3796,8 +3796,8 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                     exclamation=True,
                     health=True,
                     environment=True,
-                    signal_words="",
-                    signal_word_id=None,
+                    signal_words="なし",
+                    signal_word_id=SignalWordId.NONE.value,
                 ),
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
