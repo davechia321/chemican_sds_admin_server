@@ -1,6 +1,6 @@
 import time
-from clerk_backend_api import Clerk, models, QueryParamStatus
-from clerk_backend_api.jwks_helpers import authenticate_request, verify_token
+
+from clerk_backend_api import Clerk, QueryParamStatus, models
 
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
@@ -201,3 +201,82 @@ def logout_clerk_users(user_uuids: list[str]):
             continue
 
     return True
+
+
+def disable_mfa_for_company_users(user_uuids: list[str]) -> dict[str, any]:
+    """
+    Disables MFA for multiple Clerk users with the given user UUIDs.
+    This is used when SAML is enabled for a company, as 2FA conflicts with SAML authentication.
+
+    Args:
+        user_uuids (list[str]): The list of UUIDs of the users to disable MFA for.
+        
+    Returns:
+        dict: Summary of operation results including success/failure counts and details
+    """
+    if not user_uuids:
+        return {"success": True, "total_users": 0, "disabled_count": 0, "failed_count": 0, "not_found_count": 0}
+    
+    # First, get all clerk users by batching UUIDs into chunks of 100
+    all_clerk_users = []
+    max_ids_per_request = 100  # Maximum external_ids allowed by Clerk API
+    failed_batches = []
+
+    # Process user_uuids in batches of 100
+    for i in range(0, len(user_uuids), max_ids_per_request):
+        uuid_batch = user_uuids[i:i + max_ids_per_request]
+        
+        try:
+            clerk_users = with_backoff(lambda: clerk.users.list(
+                request={"external_id": uuid_batch, "limit": 500}
+            ))
+
+            if clerk_users:
+                all_clerk_users.extend(clerk_users)
+                
+        except Exception as e:
+            logger.log("error", f"Failed to fetch user batch {i//max_ids_per_request + 1}: {uuid_batch}")
+            logger.log_exception(e)
+            failed_batches.extend(uuid_batch)
+            continue
+
+    # Log if some users weren't found
+    found_user_ids = {user.external_id for user in all_clerk_users}
+    not_found_uuids = set(user_uuids) - found_user_ids
+    not_found_count = len(not_found_uuids)
+    
+    if not_found_count > 0:
+        logger.log(
+            "warning",
+            f"Some Clerk users not found for MFA disable. Expected {len(user_uuids)} users, "
+            f"but found {len(all_clerk_users)}. Missing UUIDs: {not_found_uuids}. "
+            f"This could mean that Clerk is not in sync with the user database."
+        )
+
+    # Now disable MFA for each found user
+    disabled_count = 0
+    failed_users = []
+    
+    for clerk_user in all_clerk_users:
+        try:
+            with_backoff(lambda: clerk.users.disable_mfa(user_id=clerk_user.id))
+            disabled_count += 1
+        except Exception as e:
+            failed_users.append(clerk_user.external_id)
+            logger.log("error", f"Failed to disable MFA for user {clerk_user.external_id}")
+            logger.log_exception(e)
+            continue
+
+    # Log final summary
+    logger.log("info", f"MFA disable completed. Disabled: {disabled_count}, Failed: {len(failed_users)}, Not found: {not_found_count}")
+    
+    return {
+        "success": len(failed_users) == 0 and not_found_count == 0,
+        "total_users": len(user_uuids),
+        "disabled_count": disabled_count,
+        "failed_count": len(failed_users),
+        "not_found_count": not_found_count,
+        "failed_users": failed_users,
+        "not_found_users": list(not_found_uuids),
+        "failed_batches": failed_batches
+    }

@@ -1,5 +1,8 @@
 import json
 import os
+import csv
+import io
+import urllib.parse
 from typing import Any, Optional, List
 
 from app import crud, schemas
@@ -13,7 +16,7 @@ from app.schemas.dynamic_list import (
     DynamicListResponse,
 )
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.cloud import tasks_v2
@@ -141,6 +144,81 @@ def delete_dynamic_list(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.get("/{dynamic_list_id}/export-csv")
+def export_dynamic_list_csv(
+    *,
+    dynamic_list_id: int,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_manager_and_more),
+) -> StreamingResponse:
+    """
+    Export dynamic list results as CSV file for download.
+    
+    This endpoint fetches dynamic list results from the database
+    and returns them as a properly formatted CSV file.
+    """
+    try:
+        # Get dynamic list to verify it exists and get company_id
+        dynamic_list = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
+        if dynamic_list is None:
+            return JSONResponse(content={"detail": "Dynamic list not found"}, status_code=404)
+        
+        # Get results from dynamic_list_result table
+        results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(
+            db=db,
+            dynamic_list_id=dynamic_list_id,
+            company_id=dynamic_list.company_id
+        )
+        
+        # Create CSV content
+        output = io.StringIO()
+        fieldnames = [
+            "ID", "Company ID", "User ID", "SDS ID", "Dynamic List ID",
+            "Source", "Cause", "Note", "Created At", "Updated At", "Deleted At"
+        ]
+        
+        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer.writeheader()
+        
+        for result in results:
+            csv_row = {
+                "ID": result.id,
+                "Company ID": result.company_id,
+                "User ID": result.user_id or "",
+                "SDS ID": result.sds_id,
+                "Dynamic List ID": result.dynamic_list_id,
+                "Source": result.source,
+                "Cause": result.cause or "",
+                "Note": result.note or "",
+                "Created At": result.created_at.isoformat() if result.created_at else "",
+                "Updated At": result.updated_at.isoformat() if result.updated_at else "",
+                "Deleted At": result.deleted_at.isoformat() if result.deleted_at else ""
+            }
+            writer.writerow(csv_row)
+        
+        # Prepare CSV for streaming
+        output.seek(0)
+        csv_content = output.getvalue()
+        output.close()
+        
+        # Create filename with dynamic list name
+        filename = f"{dynamic_list.name}_2025-09-05.csv"
+        encoded_filename = urllib.parse.quote(filename, safe='')
+        
+        # Return as streaming response with proper headers
+        return StreamingResponse(
+            io.BytesIO(csv_content.encode('utf-8-sig')),
+            media_type='text/csv',
+            headers={
+                'Content-Disposition': f'attachment; filename*=UTF-8\'\'{encoded_filename}'
+            }
+        )
+        
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=500, content={"detail": "Failed to export CSV"})
 
 
 @router.post("/task_queue")

@@ -50,6 +50,7 @@ class Company(BaseModel):
     periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="company", lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
     sds_revision_copy_fields = Column(JSONB, nullable=False, default=lambda: {})
+    saml_connections = relationship("CompanySamlConnection", back_populates="company", uselist=True, lazy="noload")
 
     @hybrid_property
     def oldest_user(self):
