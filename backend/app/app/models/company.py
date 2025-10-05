@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.ext.hybrid import hybrid_property
 
-from app.constant.enum import PlanId, AttachmentLimitId
+from app.constant.enum import PlanId, AttachmentLimitId, CountryCode
 from app.models.base_model import BaseModel
 from sqlalchemy.dialects.postgresql import JSONB
 
@@ -21,6 +21,11 @@ class Company(BaseModel):
     next_paid_at = Column(DateTime)
     renewed_at = Column(DateTime, default=None)
     subscribed_at = Column(DateTime, default=None)
+    country_code = Column(
+        "country_code",
+        String(2),
+        default=f"{CountryCode.JP}"
+    )
     plan_id = Column(
         "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
     )
