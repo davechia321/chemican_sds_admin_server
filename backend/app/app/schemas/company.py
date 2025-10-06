@@ -16,7 +16,7 @@ class CompanyBase(BaseSchema):
     phone: Optional[str] = ""
     customer_id: Optional[str] = ""
     subscription_id: str
-    country_code: Optional[str] = CountryCode.JP
+    country_code: Optional[str] = CountryCode.JP.value
     plan_id: Optional[int] = PlanId.FREE
     attachment_limit_id: Optional[int] = AttachmentLimitId.LIMIT_1
     next_paid_at: Optional[datetime]
@@ -32,7 +32,7 @@ class CompanyResponse(BaseSchema):
     phone: str
     customer_id: Optional[str] = ""
     subscription_id: str
-    country_code: Optional[str] = CountryCode.JP
+    country_code: Optional[str] = CountryCode.JP.value
     plan_id: int
     next_paid_at: Optional[datetime]
     subscribed_at: Optional[datetime]

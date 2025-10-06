@@ -24,7 +24,7 @@ class Company(BaseModel):
     country_code = Column(
         "country_code",
         String(2),
-        default=f"{CountryCode.JP}"
+        default=f"{CountryCode.JP.value}"
     )
     plan_id = Column(
         "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
