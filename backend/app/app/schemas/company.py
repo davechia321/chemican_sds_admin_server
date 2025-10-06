@@ -60,7 +60,7 @@ class CompanyDetailResponse(BaseSchema):
     phone: str
     customer_id: Optional[str] = ""
     subscription_id: str
-    country_code: Optional[str] = CountryCode.JP
+    country_code: Optional[str] = CountryCode.JP.value
     plan_id: int
     attachment_limit_id: int
     next_paid_at: Optional[datetime]
