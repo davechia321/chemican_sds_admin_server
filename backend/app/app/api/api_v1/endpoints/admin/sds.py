@@ -435,7 +435,7 @@ async def update_sds(
                         health=product.sds_section2_label.health,
                         environment=product.sds_section2_label.environment,
                         signal_words=product.sds_section2_label.signal_words,
-                        singal_word_id=product.sds_section2_label.signal_word_id,
+                        signal_word_id=product.sds_section2_label.signal_word_id,
                         deleted_at=product.sds_section2_label.deleted_at,
                     ),
                     sds_section3=schemas.SdsSection3Update(
@@ -544,7 +544,7 @@ async def update_sds(
                     health=product.sds_section2_label.health,
                     environment=product.sds_section2_label.environment,
                     signal_words=product.sds_section2_label.signal_words,
-                    singal_word_id=product.sds_section2_label.signal_word_id,
+                    signal_word_id=product.sds_section2_label.signal_word_id,
                     deleted_at=product.sds_section2_label.deleted_at,
                 )
                 for i, product in enumerate(products)

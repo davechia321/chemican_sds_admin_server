@@ -365,7 +365,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 health=stmt.excluded.health,
                 environment=stmt.excluded.environment,
                 signal_words=stmt.excluded.signal_words,
-                singal_word_id=stmt.excluded.signal_word_id,
+                signal_word_id=stmt.excluded.signal_word_id,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
