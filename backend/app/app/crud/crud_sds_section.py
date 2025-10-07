@@ -698,7 +698,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def update_section8(
         self, db: Session, sds_id: str, obj_in: SdsSection8Update,
     ) -> SdsSection8:
-        sds_section8 = db.query(SdsSection8).filter(SdsSection8.id == obj_in.id).first()
+        sds_section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == sds_id).first()
         if sds_section8 is not None:
             sds_section8.skin_protection = obj_in.skin_protection
             sds_section8.require_skin_protection = obj_in.require_skin_protection
