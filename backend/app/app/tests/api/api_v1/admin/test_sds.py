@@ -498,7 +498,7 @@ def test_update_sds(
 
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
-    assert sds.sds_section8.skin_protection == "0"
+    assert sds.sds_section8.skin_protection == "あり"
     assert sds.sds_section8.require_skin_protection is False
 
     assert len(sds.sds_products) == 3
@@ -751,7 +751,7 @@ def test_update_sds_by_status_id(
         "sds_section8": {
             "id": 0,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
-            "skin_protection": "0",
+            "skin_protection": "-",
             "require_skin_protection": False,
             "deleted_at": None,
         },
@@ -1141,7 +1141,7 @@ def test_update_sds_by_status_id(
     assert sds.sds_section14.un_number_list == ["1294", "1295"]
     assert sds.sds_section14.un_number == "1294|1295"
 
-    assert sds.sds_section8.skin_protection == "0"
+    assert sds.sds_section8.skin_protection == "-"
     assert sds.sds_section8.require_skin_protection == False
 
     assert len(sds.sds_products) == 3
