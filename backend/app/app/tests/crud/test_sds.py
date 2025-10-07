@@ -7,13 +7,13 @@ from app import crud
 from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
 from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection3Material, SdsSection3ImpurityMaterial,
-                         SdsSection8ACGIH,
+                        SdsSection8, SdsSection8ACGIH,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
                         SdsSection15Material, Company,
                         SdsTag, SdsDepartment, SdsAssignee)
-from sqlalchemy.orm import Session, subqueryload
+from sqlalchemy.orm import contains_eager, Session, subqueryload
 
 
 def test_get_sds(
@@ -189,7 +189,9 @@ def test_delete_company_sds(
             )
         )
     )
-    query = query.options(subqueryload(Sds.sds_section8))
+    query = query.outerjoin(SdsSection8).options(
+        contains_eager(Sds.sds_section8)
+    )
     query = query.options(
         subqueryload(
             Sds.sds_products, SdsProduct.sds_section8_acgih_list
@@ -237,6 +239,7 @@ def test_delete_company_sds(
     sdses = query.all()
     for sds in sdses:
         assert sds.deleted_at is not None
+        assert sds.sds_section8.deleted_at is not None
         assert sds.sds_section14.deleted_at is not None
         for product in sds.sds_products:
             assert product.deleted_at is not None
