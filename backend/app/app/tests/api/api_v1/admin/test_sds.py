@@ -108,7 +108,7 @@ def test_update_sds(
         "sds_section8": {
             "id": 0,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
-            "skin_protection": "0",
+            "skin_protection": "-",
             "require_skin_protection": False,
             "deleted_at": None,
         },
