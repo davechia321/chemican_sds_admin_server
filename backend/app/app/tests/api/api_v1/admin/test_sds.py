@@ -110,12 +110,14 @@ def test_update_sds(
                 "id": 0,
                 "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "skin_protection": "0",
+                "require_skin_protection": False,
                 "deleted_at": None,
             },
             {
                 "id": 0,
                 "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "skin_protection": "1",
+                "require_skin_protection": False,
                 "deleted_at": None,
             },
         ],
@@ -509,6 +511,7 @@ def test_update_sds(
     sds.sds_section8_list.sort(key=lambda x: x.id)
     for i, section8 in enumerate(sds.sds_section8_list):
         assert section8.skin_protection == f"{i}"
+        assert section8.require_skin_protection is False
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)
@@ -762,12 +765,14 @@ def test_update_sds_by_status_id(
                 "id": 0,
                 "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "skin_protection": "0",
+                "require_skin_protection": False,
                 "deleted_at": None,
             },
             {
                 "id": 0,
                 "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "skin_protection": "1",
+                "require_skin_protection": False,
                 "deleted_at": None,
             },
         ],
@@ -1161,6 +1166,7 @@ def test_update_sds_by_status_id(
     sds.sds_section8_list.sort(key=lambda x: x.id)
     for i, section8 in enumerate(sds.sds_section8_list):
         assert section8.skin_protection == f"{i}"
+        assert section8.require_skin_protection == False
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)

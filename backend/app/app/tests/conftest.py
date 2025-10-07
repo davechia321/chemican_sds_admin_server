@@ -1213,7 +1213,9 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -1483,7 +1485,9 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -1754,7 +1758,9 @@ def create_sdses_assort_done(db: Session, worker_id):
             sds_section8_list=[
                 schemas.sds_section8.SdsSection8Create(
                     id=0,
-                    sds_id=customer_company_sds_uuid, skin_protection="あり",
+                    sds_id=customer_company_sds_uuid,
+                    skin_protection="あり",
+                    require_skin_protection=True,
                 )
             ],
             sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2084,7 +2090,9 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2434,7 +2442,9 @@ def create_sds_first_check_processing(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2495,7 +2505,9 @@ def create_sds_before_assort(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="-",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="-",
+                require_skin_protection=False,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2600,7 +2612,9 @@ def create_sds_product_from_ai(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="-",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="-",
+                require_skin_protection=False,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2711,7 +2725,9 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="-",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="-",
+                require_skin_protection=False,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2997,7 +3013,9 @@ def create_sds_first_check_done(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -3325,7 +3343,9 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -3651,7 +3671,9 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -3712,7 +3734,9 @@ def create_sds_uploading(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -4002,7 +4026,9 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
                 id=0,
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+                require_skin_protection=True,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(

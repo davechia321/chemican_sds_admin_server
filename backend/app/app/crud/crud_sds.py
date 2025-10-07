@@ -990,7 +990,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ],
             sds_section8_list=[
                 SdsSection8(
-                    sds_id=obj_in.uuid, skin_protection=section8.skin_protection,  # noqa E501
+                    sds_id=obj_in.uuid,
+                    skin_protection=section8.skin_protection,
+                    require_skin_protection=section8.require_skin_protection,
                 )
                 for section8 in obj_in.sds_section8_list
             ],
@@ -1321,7 +1323,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ],
                 sds_section8_list=[
                     SdsSection8(
-                        sds_id=obj_in.uuid, skin_protection=section8.skin_protection,  # noqa E501
+                        sds_id=obj_in.uuid,
+                        skin_protection=section8.skin_protection,
+                        require_skin_protection=section8.require_skin_protection,
                     )
                     for section8 in obj_in.sds_section8_list
                 ],

@@ -8,6 +8,7 @@ from app.schemas.base import BaseSchema
 
 class SdsSection8Base(BaseSchema):
     skin_protection: str
+    require_skin_protection: bool
     deleted_at: Optional[datetime] = None
 
 
@@ -15,6 +16,7 @@ class SdsSection8Response(SdsSection8Base):
     id: int
     sds_id: str
     skin_protection: str
+    require_skin_protection: bool
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None

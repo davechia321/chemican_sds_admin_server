@@ -707,6 +707,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 skin_protection=stmt.excluded.skin_protection,
+                require_skin_protection=stmt.excluded.require_skin_protection,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -722,6 +723,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=id,
                     sds_id=section8.sds_id,
                     skin_protection=section8.skin_protection,
+                    require_skin_protection=section8.require_skin_protection,
                     deleted_at=section8.deleted_at,
                 )
             )
@@ -734,6 +736,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 id=section8.id,
                 sds_id=sds_id,
                 skin_protection=section8.skin_protection,
+                require_skin_protection=section8.require_skin_protection,
                 deleted_at=section8.deleted_at,
             )
             for section8 in obj_in

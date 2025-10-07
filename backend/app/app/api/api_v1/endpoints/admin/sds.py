@@ -631,6 +631,7 @@ async def update_sds(
                     id=section8.id,
                     sds_id=sds_id,
                     skin_protection=section8.skin_protection,
+                    require_skin_protection=section8.require_skin_protection,
                     deleted_at=section8.deleted_at,
                 )
                 for section8 in sds_section8_list
