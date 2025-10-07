@@ -31,7 +31,7 @@ class SdsSection8(BaseModel):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship(
-        "Sds", back_populates="sds_section8_list", lazy="noload")
+        "Sds", back_populates="sds_section8", lazy="noload")
 
 
 class SdsSection8ACGIHCas(BaseModel):

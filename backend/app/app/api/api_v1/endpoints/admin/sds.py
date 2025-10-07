@@ -327,7 +327,7 @@ async def update_sds(
     supplier_confirmed_at: date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=None),
-    sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[]),  # noqa E501
+    sds_section8: schemas.sds_section8.SdsSection8Update = Body(default=""),  # noqa E501
     products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
     supervisor: User = Depends(deps.is_assistant_and_more),
     okta_user=Depends(deps.get_okta_user),
@@ -392,7 +392,13 @@ async def update_sds(
                 status_id=status_id,
                 note=note,
                 admin_note=admin_note,
-                sds_section8_list=[],
+                sds_section8=schemas.SdsSection8Update(
+                    id=prev_sds.sds_section8.id,
+                    sds_id=sds_id,
+                    skin_protection=sds_section8.skin_protection,
+                    require_skin_protection=sds_section8.require_skin_protection,
+                    deleted_at=prev_sds.sds_section8.deleted_at,
+                ),
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
                     sds_id=sds_id,
@@ -626,16 +632,13 @@ async def update_sds(
         crud.sds_section.update_section8(
             db=db,
             sds_id=sds_id,
-            obj_in=[
-                schemas.SdsSection8Update(
-                    id=section8.id,
-                    sds_id=sds_id,
-                    skin_protection=section8.skin_protection,
-                    require_skin_protection=section8.require_skin_protection,
-                    deleted_at=section8.deleted_at,
-                )
-                for section8 in sds_section8_list
-            ],
+            obj_in=schemas.SdsSection8Update(
+                id=sds_section8.id,
+                sds_id=sds_id,
+                skin_protection=sds_section8.skin_protection,
+                require_skin_protection=sds_section8.require_skin_protection,
+                deleted_at=sds_section8.deleted_at,
+            ),
         )
 
         crud.sds_section.update_section8_acgih(
