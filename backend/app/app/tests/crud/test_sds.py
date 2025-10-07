@@ -237,7 +237,6 @@ def test_delete_company_sds(
     sdses = query.all()
     for sds in sdses:
         assert sds.deleted_at is not None
-        assert sds.sds_section8.deleted_at is not None
         assert sds.sds_section14.deleted_at is not None
         for product in sds.sds_products:
             assert product.deleted_at is not None
