@@ -1730,10 +1730,29 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 AND sp.deleted_at IS NULL
                 AND s.uuid != :sds_uuid
                 GROUP BY s.id, s.uuid
+            ),
+            normalized_sds AS (
+                SELECT id, uuid, revision_group_uuid,
+                    normalize(
+                        TRANSLATE(
+                            REGEXP_REPLACE(concatenated_pairs, '\s+', '', 'g'),
+                            'ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ',
+                            '12345678901234567890'
+                        ),
+                        NFKC
+                    ) AS normalized_pairs
+                FROM sds_concatenated
             )
             SELECT id, uuid, revision_group_uuid
-            FROM sds_concatenated
-            WHERE normalize(REGEXP_REPLACE(concatenated_pairs, '\s+', '', 'g'), NFKC) = normalize(REGEXP_REPLACE(:sorted_pairs, '\s+', '', 'g'), NFKC);
+            FROM normalized_sds
+            WHERE normalized_pairs = normalize(
+                TRANSLATE(
+                    REGEXP_REPLACE(:sorted_pairs, '\s+', '', 'g'),
+                    'ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ',
+                    '12345678901234567890'
+                ),
+                NFKC
+            );
         """), {
             "sds_uuid": sds.uuid,
             "company_id": sds.company_id,
