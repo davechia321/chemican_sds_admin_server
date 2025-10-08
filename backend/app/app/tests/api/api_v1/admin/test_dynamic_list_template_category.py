@@ -20,7 +20,7 @@ def test_create_category(
     }
 
     r = client.post(
-        "/api/v1/admin/dynamic-list-template-category",
+        "/api/v1/admin/dynamiclist-categories",
         json=data,
     )
 
@@ -57,7 +57,7 @@ def test_read_categories(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-template-category")
+    r = client.get("/api/v1/admin/dynamiclist-categories")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -86,7 +86,7 @@ def test_read_category_by_id(
     )
     db.commit()
 
-    r = client.get(f"/api/v1/admin/dynamic-list-template-category/{category.id}")
+    r = client.get(f"/api/v1/admin/dynamiclist-categories/{category.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -100,7 +100,7 @@ def test_read_category_not_found(
     db: Session,
 ) -> None:
     """Test reading a non-existent category returns 404."""
-    r = client.get("/api/v1/admin/dynamic-list-template-category/99999")
+    r = client.get("/api/v1/admin/dynamiclist-categories/99999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
     assert r.json()["detail"] == "Category not found"
@@ -129,7 +129,7 @@ def test_update_category(
     }
 
     r = client.put(
-        f"/api/v1/admin/dynamic-list-template-category/{category.id}",
+        f"/api/v1/admin/dynamiclist-categories/{category.id}",
         json=data,
     )
 
@@ -152,7 +152,7 @@ def test_update_category_not_found(
     }
 
     r = client.put(
-        "/api/v1/admin/dynamic-list-template-category/99999",
+        "/api/v1/admin/dynamiclist-categories/99999",
         json=data,
     )
 
@@ -176,7 +176,7 @@ def test_delete_category(
     )
     db.commit()
 
-    r = client.delete(f"/api/v1/admin/dynamic-list-template-category/{category.id}")
+    r = client.delete(f"/api/v1/admin/dynamiclist-categories/{category.id}")
 
     assert r.status_code == status.HTTP_200_OK
 
@@ -190,7 +190,7 @@ def test_delete_category_not_found(
     db: Session,
 ) -> None:
     """Test deleting a non-existent category returns 404."""
-    r = client.delete("/api/v1/admin/dynamic-list-template-category/99999")
+    r = client.delete("/api/v1/admin/dynamiclist-categories/99999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
     assert r.json()["detail"] == "Category not found"
@@ -220,7 +220,7 @@ def test_search_categories(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-template-category?q=Searchable")
+    r = client.get("/api/v1/admin/dynamiclist-categories?q=Searchable")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -247,7 +247,7 @@ def test_pagination(
     db.commit()
 
     # Test with limit
-    r = client.get("/api/v1/admin/dynamic-list-template-category?limit=2")
+    r = client.get("/api/v1/admin/dynamiclist-categories?limit=2")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -255,7 +255,7 @@ def test_pagination(
     assert content["total"] >= 5
 
     # Test with skip
-    r = client.get("/api/v1/admin/dynamic-list-template-category?skip=2&limit=2")
+    r = client.get("/api/v1/admin/dynamiclist-categories?skip=2&limit=2")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()

@@ -21,7 +21,7 @@ def test_create_label(
     }
 
     r = client.post(
-        "/api/v1/admin/dynamic-list-label",
+        "/api/v1/admin/dynamiclist-labels",
         json=data,
     )
 
@@ -61,7 +61,7 @@ def test_read_labels(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-label")
+    r = client.get("/api/v1/admin/dynamiclist-labels")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -91,7 +91,7 @@ def test_read_label_by_id(
     )
     db.commit()
 
-    r = client.get(f"/api/v1/admin/dynamic-list-label/{label.id}")
+    r = client.get(f"/api/v1/admin/dynamiclist-labels/{label.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -105,7 +105,7 @@ def test_read_label_not_found(
     db: Session,
 ) -> None:
     """Test reading a non-existent label returns 404."""
-    r = client.get("/api/v1/admin/dynamic-list-label/99999")
+    r = client.get("/api/v1/admin/dynamiclist-labels/99999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
     assert r.json()["detail"] == "Label not found"
@@ -136,7 +136,7 @@ def test_update_label(
     }
 
     r = client.put(
-        f"/api/v1/admin/dynamic-list-label/{label.id}",
+        f"/api/v1/admin/dynamiclist-labels/{label.id}",
         json=data,
     )
 
@@ -160,7 +160,7 @@ def test_update_label_not_found(
     }
 
     r = client.put(
-        "/api/v1/admin/dynamic-list-label/99999",
+        "/api/v1/admin/dynamiclist-labels/99999",
         json=data,
     )
 
@@ -185,7 +185,7 @@ def test_delete_label(
     )
     db.commit()
 
-    r = client.delete(f"/api/v1/admin/dynamic-list-label/{label.id}")
+    r = client.delete(f"/api/v1/admin/dynamiclist-labels/{label.id}")
 
     assert r.status_code == status.HTTP_200_OK
 
@@ -199,7 +199,7 @@ def test_delete_label_not_found(
     db: Session,
 ) -> None:
     """Test deleting a non-existent label returns 404."""
-    r = client.delete("/api/v1/admin/dynamic-list-label/99999")
+    r = client.delete("/api/v1/admin/dynamiclist-labels/99999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
     assert r.json()["detail"] == "Label not found"
@@ -229,7 +229,7 @@ def test_filter_labels_by_type(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-label?type=law")
+    r = client.get("/api/v1/admin/dynamiclist-labels?type=law")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -262,7 +262,7 @@ def test_search_labels(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-label?q=Searchable")
+    r = client.get("/api/v1/admin/dynamiclist-labels?q=Searchable")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -290,7 +290,7 @@ def test_pagination(
     db.commit()
 
     # Test with limit
-    r = client.get("/api/v1/admin/dynamic-list-label?limit=2")
+    r = client.get("/api/v1/admin/dynamiclist-labels?limit=2")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -298,7 +298,7 @@ def test_pagination(
     assert content["total"] >= 5
 
     # Test with skip
-    r = client.get("/api/v1/admin/dynamic-list-label?skip=2&limit=2")
+    r = client.get("/api/v1/admin/dynamiclist-labels?skip=2&limit=2")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()

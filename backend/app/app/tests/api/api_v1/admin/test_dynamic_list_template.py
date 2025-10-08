@@ -68,7 +68,7 @@ def test_create_template(
     }
 
     r = client.post(
-        "/api/v1/admin/dynamic-list-template",
+        "/api/v1/admin/dynamiclist-templates",
         json=data,
     )
 
@@ -121,7 +121,7 @@ def test_read_templates(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-template")
+    r = client.get("/api/v1/admin/dynamiclist-templates")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -156,7 +156,7 @@ def test_read_template_by_id(
     )
     db.commit()
 
-    r = client.get(f"/api/v1/admin/dynamic-list-template/{template.id}")
+    r = client.get(f"/api/v1/admin/dynamiclist-templates/{template.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -172,7 +172,7 @@ def test_read_template_not_found(
     db: Session,
 ) -> None:
     """Test reading a non-existent template returns 404."""
-    r = client.get("/api/v1/admin/dynamic-list-template/99999")
+    r = client.get("/api/v1/admin/dynamiclist-templates/99999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
     assert r.json()["detail"] == "Template not found"
@@ -211,7 +211,7 @@ def test_update_template(
     }
 
     r = client.put(
-        f"/api/v1/admin/dynamic-list-template/{template.id}",
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
         json=data,
     )
 
@@ -240,7 +240,7 @@ def test_update_template_not_found(
     }
 
     r = client.put(
-        "/api/v1/admin/dynamic-list-template/99999",
+        "/api/v1/admin/dynamiclist-templates/99999",
         json=data,
     )
 
@@ -270,7 +270,7 @@ def test_delete_template(
     )
     db.commit()
 
-    r = client.delete(f"/api/v1/admin/dynamic-list-template/{template.id}")
+    r = client.delete(f"/api/v1/admin/dynamiclist-templates/{template.id}")
 
     assert r.status_code == status.HTTP_200_OK
 
@@ -284,7 +284,7 @@ def test_delete_template_not_found(
     db: Session,
 ) -> None:
     """Test deleting a non-existent template returns 404."""
-    r = client.delete("/api/v1/admin/dynamic-list-template/99999")
+    r = client.delete("/api/v1/admin/dynamiclist-templates/99999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
     assert r.json()["detail"] == "Template not found"
@@ -326,7 +326,7 @@ def test_filter_templates_by_category(
     )
     db.commit()
 
-    r = client.get(f"/api/v1/admin/dynamic-list-template?category_id={test_category.id}")
+    r = client.get(f"/api/v1/admin/dynamiclist-templates?category_id={test_category.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -362,7 +362,7 @@ def test_filter_templates_by_is_free(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-template?is_free=true")
+    r = client.get("/api/v1/admin/dynamiclist-templates?is_free=true")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -396,7 +396,7 @@ def test_filter_templates_by_country_code(
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamic-list-template?country_code=JP")
+    r = client.get("/api/v1/admin/dynamiclist-templates?country_code=JP")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -424,7 +424,7 @@ def test_pagination(
     db.commit()
 
     # Test with limit
-    r = client.get("/api/v1/admin/dynamic-list-template?limit=2")
+    r = client.get("/api/v1/admin/dynamiclist-templates?limit=2")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -432,7 +432,7 @@ def test_pagination(
     assert content["total"] >= 5
 
     # Test with skip
-    r = client.get("/api/v1/admin/dynamic-list-template?skip=2&limit=2")
+    r = client.get("/api/v1/admin/dynamiclist-templates?skip=2&limit=2")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
