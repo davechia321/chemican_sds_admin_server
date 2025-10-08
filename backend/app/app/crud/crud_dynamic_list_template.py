@@ -1,0 +1,141 @@
+from typing import Optional
+
+from app.crud.base import CRUDBase
+from app.models.dynamic_list_template import DynamicListTemplate
+from app.models.dynamic_list_template_label import DynamicListTemplateLabel
+from app.schemas.dynamic_list_template import (
+    DynamicListTemplateCreate,
+    DynamicListTemplateUpdate,
+)
+from sqlalchemy.orm import Session, joinedload
+
+
+class CRUDDynamicListTemplate(
+    CRUDBase[
+        DynamicListTemplate, DynamicListTemplateCreate, DynamicListTemplateUpdate
+    ]
+):
+    def create(
+        self, db: Session, *, obj_in: DynamicListTemplateCreate
+    ) -> DynamicListTemplate:
+        # Extract label_ids before creating template
+        label_ids = obj_in.label_ids if hasattr(obj_in, "label_ids") else []
+
+        # Create template without label_ids
+        obj_data = obj_in.dict(exclude={"label_ids"})
+        db_obj = DynamicListTemplate(**obj_data)
+        db.add(db_obj)
+        db.flush()
+
+        # Add label relationships
+        if label_ids:
+            for label_id in label_ids:
+                template_label = DynamicListTemplateLabel(
+                    template_id=db_obj.id, label_id=label_id
+                )
+                db.add(template_label)
+
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
+
+    def update(
+        self,
+        db: Session,
+        *,
+        db_obj: DynamicListTemplate,
+        obj_in: DynamicListTemplateUpdate,
+    ) -> DynamicListTemplate:
+        # Extract label_ids before updating
+        label_ids = obj_in.label_ids if hasattr(obj_in, "label_ids") else None
+
+        # Update template fields
+        obj_data = obj_in.dict(exclude={"label_ids"}, exclude_unset=True)
+        for field, value in obj_data.items():
+            setattr(db_obj, field, value)
+
+        # Update label relationships if provided
+        if label_ids is not None:
+            # Remove existing relationships
+            db.query(DynamicListTemplateLabel).filter(
+                DynamicListTemplateLabel.template_id == db_obj.id
+            ).delete()
+
+            # Add new relationships
+            for label_id in label_ids:
+                template_label = DynamicListTemplateLabel(
+                    template_id=db_obj.id, label_id=label_id
+                )
+                db.add(template_label)
+
+        db.add(db_obj)
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
+
+    def get_by_id(self, db: Session, *, id: int) -> Optional[DynamicListTemplate]:
+        return (
+            db.query(DynamicListTemplate)
+            .options(joinedload(DynamicListTemplate.category))
+            .options(joinedload(DynamicListTemplate.labels))
+            .filter(DynamicListTemplate.id == id)
+            .first()
+        )
+
+    def get_multi(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 100,
+        category_id: Optional[int] = None,
+        is_free: Optional[bool] = None,
+        country_code: Optional[str] = None,
+    ) -> list[DynamicListTemplate]:
+        query = (
+            db.query(DynamicListTemplate)
+            .options(joinedload(DynamicListTemplate.category))
+            .options(joinedload(DynamicListTemplate.labels))
+        )
+
+        if category_id is not None:
+            query = query.filter(DynamicListTemplate.category_id == category_id)
+
+        if is_free is not None:
+            query = query.filter(DynamicListTemplate.is_free == is_free)
+
+        if country_code:
+            query = query.filter(DynamicListTemplate.country_code == country_code)
+
+        return query.order_by(DynamicListTemplate.display_order).offset(skip).limit(limit).all()
+
+    def count(
+        self,
+        db: Session,
+        *,
+        category_id: Optional[int] = None,
+        is_free: Optional[bool] = None,
+        country_code: Optional[str] = None,
+    ) -> int:
+        query = db.query(DynamicListTemplate)
+
+        if category_id is not None:
+            query = query.filter(DynamicListTemplate.category_id == category_id)
+
+        if is_free is not None:
+            query = query.filter(DynamicListTemplate.is_free == is_free)
+
+        if country_code:
+            query = query.filter(DynamicListTemplate.country_code == country_code)
+
+        return query.count()
+
+    def remove(self, db: Session, *, id: int) -> DynamicListTemplate:
+        obj = db.query(DynamicListTemplate).filter(DynamicListTemplate.id == id).first()
+        if obj:
+            db.delete(obj)
+            db.commit()
+        return obj
+
+
+dynamic_list_template = CRUDDynamicListTemplate(DynamicListTemplate)

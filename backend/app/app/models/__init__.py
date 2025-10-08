@@ -15,7 +15,11 @@ from .department import Department  # noqa
 from .tag import Tag  # noqa
 from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa
+from .dynamic_list_label import DynamicListLabel  # noqa
 from .dynamic_list_result import DynamicListResult  # noqa
+from .dynamic_list_template import DynamicListTemplate  # noqa
+from .dynamic_list_template_category import DynamicListCategory  # noqa
+from .dynamic_list_template_label import DynamicListTemplateLabel  # noqa
 from .m_company_feature import MCompanyFeature  # noqa
 from .m_composition import MComposition  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa

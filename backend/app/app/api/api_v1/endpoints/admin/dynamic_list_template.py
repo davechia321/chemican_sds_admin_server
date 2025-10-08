@@ -1,0 +1,114 @@
+from typing import Any, Optional
+
+from app import crud, schemas
+from app.api import deps
+from app.api.helpers import get_object_or_404
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+router = APIRouter()
+
+
+@router.get(
+    "/",
+    response_model=schemas.DynamicListTemplatesWithTotal,
+)
+def read_templates(
+    db: Session = Depends(deps.get_db),
+    skip: int = 0,
+    limit: int = 100,
+    category_id: Optional[int] = None,
+    is_free: Optional[bool] = None,
+    country_code: Optional[str] = None,
+) -> Any:
+    """
+    Retrieve dynamic list templates.
+    """
+    templates = crud.dynamic_list_template.get_multi(
+        db,
+        skip=skip,
+        limit=limit,
+        category_id=category_id,
+        is_free=is_free,
+        country_code=country_code,
+    )
+    total = crud.dynamic_list_template.count(
+        db, category_id=category_id, is_free=is_free, country_code=country_code
+    )
+    # Convert templates using from_orm
+    templates_converted = [schemas.DynamicListTemplate.from_orm(t) for t in templates]
+    return {"total": total, "items": templates_converted}
+
+
+@router.post("/", response_model=schemas.DynamicListTemplate)
+def create_template(
+    *,
+    db: Session = Depends(deps.get_db),
+    template_in: schemas.DynamicListTemplateCreate,
+) -> Any:
+    """
+    Create new dynamic list template.
+    """
+    template = crud.dynamic_list_template.create(db=db, obj_in=template_in)
+    return schemas.DynamicListTemplate.from_orm(template)
+
+
+@router.get("/{id}", response_model=schemas.DynamicListTemplate)
+def read_template(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+) -> Any:
+    """
+    Get dynamic list template by ID.
+    """
+    template = get_object_or_404(
+        crud.dynamic_list_template.get_by_id,
+        db,
+        id,
+        "Template not found"
+    )
+    return schemas.DynamicListTemplate.from_orm(template)
+
+
+@router.put("/{id}", response_model=schemas.DynamicListTemplate)
+def update_template(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+    template_in: schemas.DynamicListTemplateUpdate,
+) -> Any:
+    """
+    Update a dynamic list template.
+    """
+    template = get_object_or_404(
+        crud.dynamic_list_template.get_by_id,
+        db,
+        id,
+        "Template not found"
+    )
+    template = crud.dynamic_list_template.update(
+        db=db, db_obj=template, obj_in=template_in
+    )
+    return schemas.DynamicListTemplate.from_orm(template)
+
+
+@router.delete("/{id}", response_model=schemas.DynamicListTemplate)
+def delete_template(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+) -> Any:
+    """
+    Delete a dynamic list template.
+    """
+    template = get_object_or_404(
+        crud.dynamic_list_template.get_by_id,
+        db,
+        id,
+        "Template not found"
+    )
+    # Serialize before deletion to avoid lazy loading issues
+    response = schemas.DynamicListTemplate.from_orm(template)
+    crud.dynamic_list_template.remove(db=db, id=id)
+    return response
