@@ -80,7 +80,7 @@ class Settings(BaseSettings):
         else:
             return PostgresDsn.build(
                 scheme="postgresql",
-                usenamer=values.data.get("SDS_SCAN_DB_USER_NAME"),
+                username=values.data.get("SDS_SCAN_DB_USER_NAME"),
                 password=values.data.get("SDS_SCAN_DB_PASSWORD"),
                 host=values.data.get("SDS_SCAN_DB_HOST"),
                 path=f"{values.data.get('SDS_SCAN_DB_DATABASE') or ''}",
