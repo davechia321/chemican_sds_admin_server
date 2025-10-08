@@ -51,18 +51,18 @@ api_router.include_router(
 )
 api_router.include_router(
     admin_dynamic_list_template_category.router,
-    prefix="/admin/checklist-categories",
-    tags=["checklist_categories"]
+    prefix="/admin/dynamiclist-categories",
+    tags=["dynamiclist_categories"]
 )
 api_router.include_router(
     admin_dynamic_list_label.router,
-    prefix="/admin/checklist-labels",
-    tags=["checklist_labels"]
+    prefix="/admin/dynamiclist-labels",
+    tags=["dynamiclist_labels"]
 )
 api_router.include_router(
     admin_dynamic_list_template.router,
-    prefix="/admin/checklist-templates",
-    tags=["checklist_templates"]
+    prefix="/admin/dynamiclist-templates",
+    tags=["dynamiclist_templates"]
 )
 api_router.include_router(
     admin_assistant_log.router,
