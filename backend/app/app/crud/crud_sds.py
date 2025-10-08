@@ -1733,7 +1733,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
             SELECT id, uuid, revision_group_uuid
             FROM sds_concatenated
-            WHERE normalize(concatenated_pairs, NFKC) = normalize(:sorted_pairs, NFKC);
+            WHERE normalize(REGEXP_REPLACE(concatenated_pairs, '\s+', '', 'g'), NFKC) = normalize(REGEXP_REPLACE(:sorted_pairs, '\s+', '', 'g'), NFKC);
         """), {
             "sds_uuid": sds.uuid,
             "company_id": sds.company_id,
