@@ -499,7 +499,7 @@ def test_update_sds(
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
     assert sds.sds_section8.skin_protection == "-"
-    assert sds.sds_section8.protective_equipment_of_skin == "REQURIED"
+    assert sds.sds_section8.protective_equipment_of_skin == "REQUIRED"
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)
