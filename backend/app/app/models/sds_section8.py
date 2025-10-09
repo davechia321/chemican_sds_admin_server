@@ -19,7 +19,7 @@ class SdsSection8(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
     skin_protection = Column(String, server_default="", nullable=False)
-    require_skin_protection = Column(Boolean, server_default="FALSE", nullable=False)
+    protective_equipment_of_skin = Column(String, ForeignKey("m_skin_protection.id"), server_default="NONE", nullable=False)
     created_at = Column(
         DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(

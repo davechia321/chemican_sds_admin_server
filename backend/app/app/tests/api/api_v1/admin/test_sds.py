@@ -109,7 +109,7 @@ def test_update_sds(
             "id": 0,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
             "skin_protection": "-",
-            "require_skin_protection": False,
+            "protective_equipment_of_skin": "REQUIRED",
             "deleted_at": None,
         },
         "products": [
@@ -499,7 +499,7 @@ def test_update_sds(
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
     assert sds.sds_section8.skin_protection == "-"
-    assert sds.sds_section8.require_skin_protection is False
+    assert sds.sds_section8.protective_equipment_of_skin == "REQURIED"
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)
@@ -752,7 +752,7 @@ def test_update_sds_by_status_id(
             "id": 0,
             "sds_id": create_sds_first_check_processing_nodata.uuid,
             "skin_protection": "-",
-            "require_skin_protection": False,
+            "protective_equipment_of_skin": "REQUIRED",
             "deleted_at": None,
         },
         "products": [
@@ -1142,7 +1142,7 @@ def test_update_sds_by_status_id(
     assert sds.sds_section14.un_number == "1294|1295"
 
     assert sds.sds_section8.skin_protection == "-"
-    assert sds.sds_section8.require_skin_protection == False
+    assert sds.sds_section8.protective_equipment_of_skin == "REQUIRED"
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)

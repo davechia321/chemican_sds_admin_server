@@ -396,7 +396,7 @@ async def update_sds(
                     id=prev_sds.sds_section8.id,
                     sds_id=sds_id,
                     skin_protection=sds_section8.skin_protection,
-                    require_skin_protection=sds_section8.require_skin_protection,
+                    protective_equipment_of_skin=sds_section8.protective_equipment_of_skin,
                     deleted_at=prev_sds.sds_section8.deleted_at,
                 ),
                 sds_section14=schemas.SdsSection14Update(
@@ -636,7 +636,7 @@ async def update_sds(
                 id=sds_section8.id,
                 sds_id=sds_id,
                 skin_protection=sds_section8.skin_protection,
-                require_skin_protection=sds_section8.require_skin_protection,
+                protective_equipment_of_skin=sds_section8.protective_equipment_of_skin,
                 deleted_at=sds_section8.deleted_at,
             ),
         )

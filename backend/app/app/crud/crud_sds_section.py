@@ -701,7 +701,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds_section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == sds_id).first()
         if sds_section8 is not None:
             sds_section8.skin_protection = obj_in.skin_protection
-            sds_section8.require_skin_protection = obj_in.require_skin_protection
+            sds_section8.protective_equipment_of_skin = obj_in.protective_equipment_of_skin
             sds_section8.deleted_at = obj_in.deleted_at
             db.add(sds_section8)
             db.flush()
@@ -710,7 +710,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             id=obj_in.id,
             sds_id=sds_id,
             skin_protection=obj_in.skin_protection,
-            require_skin_protection=obj_in.require_skin_protection,
+            protective_equipment_of_skin=obj_in.protective_equipment_of_skin,
             deleted_at=obj_in.deleted_at,
         )
 
