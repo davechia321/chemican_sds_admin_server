@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 def test_create_category(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test creating a dynamic list category."""
     unique_id = str(uuid.uuid4())[:8]
@@ -35,6 +36,7 @@ def test_create_category(
 def test_read_categories(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test reading dynamic list categories."""
     unique_id = str(uuid.uuid4())[:8]
@@ -73,6 +75,7 @@ def test_read_categories(
 def test_read_category_by_id(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test reading a specific category by ID."""
     unique_id = str(uuid.uuid4())[:8]
@@ -98,6 +101,7 @@ def test_read_category_by_id(
 def test_read_category_not_found(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test reading a non-existent category returns 404."""
     r = client.get("/api/v1/admin/dynamiclist-categories/99999")
@@ -109,6 +113,7 @@ def test_read_category_not_found(
 def test_update_category(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test updating a dynamic list category."""
     unique_id = str(uuid.uuid4())[:8]
@@ -144,6 +149,7 @@ def test_update_category(
 def test_update_category_not_found(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test updating a non-existent category returns 404."""
     data = {
@@ -163,6 +169,7 @@ def test_update_category_not_found(
 def test_delete_category(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test deleting a dynamic list category."""
     unique_id = str(uuid.uuid4())[:8]
@@ -188,6 +195,7 @@ def test_delete_category(
 def test_delete_category_not_found(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test deleting a non-existent category returns 404."""
     r = client.delete("/api/v1/admin/dynamiclist-categories/99999")
@@ -199,6 +207,7 @@ def test_delete_category_not_found(
 def test_search_categories(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test searching categories by name or description."""
     unique_id = str(uuid.uuid4())[:8]
@@ -231,6 +240,7 @@ def test_search_categories(
 def test_pagination(
     client: TestClient,
     db: Session,
+    request_as_admin,
 ) -> None:
     """Test pagination of categories."""
     unique_id = str(uuid.uuid4())[:8]
