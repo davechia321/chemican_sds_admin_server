@@ -1734,10 +1734,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             normalized_sds AS (
                 SELECT id, uuid, revision_group_uuid,
                     normalize(
-                        TRANSLATE(
-                            REGEXP_REPLACE(concatenated_pairs, '\s+', '', 'g'),
-                            'ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ',
-                            '12345678901234567890'
+                        REPLACE(
+                            REPLACE(
+                                TRANSLATE(
+                                    REGEXP_REPLACE(:sorted_pairs, '\s+', '', 'g'),
+                                    'ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅰⅱⅲⅳⅴⅵⅶⅷⅸ',
+                                    '123456789123456789'
+                                ),
+                                'Ⅹ', '10'),
+                            'ⅹ', '10'
                         ),
                         NFKC
                     ) AS normalized_pairs
@@ -1746,10 +1751,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             SELECT id, uuid, revision_group_uuid
             FROM normalized_sds
             WHERE normalized_pairs = normalize(
-                TRANSLATE(
-                    REGEXP_REPLACE(:sorted_pairs, '\s+', '', 'g'),
-                    'ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ',
-                    '12345678901234567890'
+                REPLACE(
+                    REPLACE(
+                        TRANSLATE(
+                            REGEXP_REPLACE(:sorted_pairs, '\s+', '', 'g'),
+                            'ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅰⅱⅲⅳⅴⅵⅶⅷⅸ',
+                            '123456789123456789'
+                        ),
+                        'Ⅹ', '10'),
+                    'ⅹ', '10'
                 ),
                 NFKC
             );
