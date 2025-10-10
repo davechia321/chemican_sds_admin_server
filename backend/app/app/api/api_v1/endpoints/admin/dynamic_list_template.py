@@ -1,6 +1,6 @@
 from typing import Any, Optional
 
-from app import crud, schemas
+from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
 from fastapi import APIRouter, Depends
@@ -20,6 +20,7 @@ def read_templates(
     category_id: Optional[int] = None,
     is_free: Optional[bool] = None,
     country_code: Optional[str] = None,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Retrieve dynamic list templates.
@@ -45,6 +46,7 @@ def create_template(
     *,
     db: Session = Depends(deps.get_db),
     template_in: schemas.DynamicListTemplateCreate,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Create new dynamic list template.
@@ -58,6 +60,7 @@ def read_template(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Get dynamic list template by ID.
@@ -77,6 +80,7 @@ def update_template(
     db: Session = Depends(deps.get_db),
     id: int,
     template_in: schemas.DynamicListTemplateUpdate,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Update a dynamic list template.
@@ -98,6 +102,7 @@ def delete_template(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Delete a dynamic list template.

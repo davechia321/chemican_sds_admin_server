@@ -1,6 +1,6 @@
 from typing import Any, Optional
 
-from app import crud, schemas
+from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
 from fastapi import APIRouter, Depends
@@ -18,6 +18,7 @@ def read_categories(
     skip: int = 0,
     limit: int = 100,
     q: Optional[str] = None,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Retrieve dynamic list categories.
@@ -34,6 +35,7 @@ def create_category(
     *,
     db: Session = Depends(deps.get_db),
     category_in: schemas.DynamicListCategoryCreate,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Create new dynamic list category.
@@ -47,6 +49,7 @@ def read_category(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Get dynamic list category by ID.
@@ -65,6 +68,7 @@ def update_category(
     db: Session = Depends(deps.get_db),
     id: int,
     category_in: schemas.DynamicListCategoryUpdate,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Update a dynamic list category.
@@ -85,6 +89,7 @@ def delete_category(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Delete a dynamic list category.

@@ -1,6 +1,6 @@
 from typing import Any, Optional
 
-from app import crud, schemas
+from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
 from fastapi import APIRouter, Depends
@@ -19,6 +19,7 @@ def read_labels(
     limit: int = 100,
     type: Optional[str] = None,
     q: Optional[str] = None,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Retrieve dynamic list labels.
@@ -33,6 +34,7 @@ def create_label(
     *,
     db: Session = Depends(deps.get_db),
     label_in: schemas.DynamicListLabelCreate,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Create new dynamic list label.
@@ -46,6 +48,7 @@ def read_label(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Get dynamic list label by ID.
@@ -64,6 +67,7 @@ def update_label(
     db: Session = Depends(deps.get_db),
     id: int,
     label_in: schemas.DynamicListLabelUpdate,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Update a dynamic list label.
@@ -82,6 +86,7 @@ def delete_label(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
+    is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Delete a dynamic list label.
