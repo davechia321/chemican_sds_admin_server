@@ -34,8 +34,8 @@ class CRUDDynamicListTemplate(
                     template_id=db_obj.id, label_id=label_id
                 )
                 db.add(template_label)
+            db.flush()
 
-        db.commit()
         db.refresh(db_obj)
         return db_obj
 
@@ -60,6 +60,7 @@ class CRUDDynamicListTemplate(
             db.query(DynamicListTemplateLabel).filter(
                 DynamicListTemplateLabel.template_id == db_obj.id
             ).delete()
+            db.flush()
 
             # Add new relationships
             for label_id in label_ids:
@@ -67,9 +68,10 @@ class CRUDDynamicListTemplate(
                     template_id=db_obj.id, label_id=label_id
                 )
                 db.add(template_label)
+            db.flush()
 
         db.add(db_obj)
-        db.commit()
+        db.flush()
         db.refresh(db_obj)
         return db_obj
 
@@ -134,7 +136,7 @@ class CRUDDynamicListTemplate(
         obj = db.query(DynamicListTemplate).filter(DynamicListTemplate.id == id).first()
         if obj:
             db.delete(obj)
-            db.commit()
+            db.flush()
         return obj
 
 

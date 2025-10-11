@@ -48,7 +48,7 @@ class CRUDDynamicListCategory(
         obj = db.query(DynamicListCategory).filter(DynamicListCategory.id == id).first()
         if obj:
             db.delete(obj)
-            db.commit()
+            db.flush()
         return obj
 
 

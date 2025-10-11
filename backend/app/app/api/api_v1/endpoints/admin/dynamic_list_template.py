@@ -3,7 +3,7 @@ from typing import Any, Optional
 from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -51,8 +51,13 @@ def create_template(
     """
     Create new dynamic list template.
     """
-    template = crud.dynamic_list_template.create(db=db, obj_in=template_in)
-    return schemas.DynamicListTemplate.from_orm(template)
+    try:
+        template = crud.dynamic_list_template.create(db=db, obj_in=template_in)
+        db.commit()
+        return schemas.DynamicListTemplate.from_orm(template)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/{id}", response_model=schemas.DynamicListTemplate)
@@ -85,16 +90,23 @@ def update_template(
     """
     Update a dynamic list template.
     """
-    template = get_object_or_404(
-        crud.dynamic_list_template.get_by_id,
-        db,
-        id,
-        "Template not found"
-    )
-    template = crud.dynamic_list_template.update(
-        db=db, db_obj=template, obj_in=template_in
-    )
-    return schemas.DynamicListTemplate.from_orm(template)
+    try:
+        template = get_object_or_404(
+            crud.dynamic_list_template.get_by_id,
+            db,
+            id,
+            "Template not found"
+        )
+        template = crud.dynamic_list_template.update(
+            db=db, db_obj=template, obj_in=template_in
+        )
+        db.commit()
+        return schemas.DynamicListTemplate.from_orm(template)
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.delete("/{id}", response_model=schemas.DynamicListTemplate)
@@ -107,13 +119,20 @@ def delete_template(
     """
     Delete a dynamic list template.
     """
-    template = get_object_or_404(
-        crud.dynamic_list_template.get_by_id,
-        db,
-        id,
-        "Template not found"
-    )
-    # Serialize before deletion to avoid lazy loading issues
-    response = schemas.DynamicListTemplate.from_orm(template)
-    crud.dynamic_list_template.remove(db=db, id=id)
-    return response
+    try:
+        template = get_object_or_404(
+            crud.dynamic_list_template.get_by_id,
+            db,
+            id,
+            "Template not found"
+        )
+        # Serialize before deletion to avoid lazy loading issues
+        response = schemas.DynamicListTemplate.from_orm(template)
+        crud.dynamic_list_template.remove(db=db, id=id)
+        db.commit()
+        return response
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))

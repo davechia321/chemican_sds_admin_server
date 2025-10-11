@@ -49,7 +49,7 @@ class CRUDDynamicListLabel(
         obj = db.query(DynamicListLabel).filter(DynamicListLabel.id == id).first()
         if obj:
             db.delete(obj)
-            db.commit()
+            db.flush()
         return obj
 
 

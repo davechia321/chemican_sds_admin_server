@@ -3,7 +3,7 @@ from typing import Any, Optional
 from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -40,8 +40,13 @@ def create_category(
     """
     Create new dynamic list category.
     """
-    category = crud.dynamic_list_category.create(db=db, obj_in=category_in)
-    return category
+    try:
+        category = crud.dynamic_list_category.create(db=db, obj_in=category_in)
+        db.commit()
+        return category
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/{id}", response_model=schemas.DynamicListCategory)
@@ -73,15 +78,23 @@ def update_category(
     """
     Update a dynamic list category.
     """
-    category = get_object_or_404(
-        crud.dynamic_list_category.get_by_id,
-        db,
-        id,
-        "Category not found"
-    )
-    return crud.dynamic_list_category.update(
-        db=db, db_obj=category, obj_in=category_in
-    )
+    try:
+        category = get_object_or_404(
+            crud.dynamic_list_category.get_by_id,
+            db,
+            id,
+            "Category not found"
+        )
+        updated = crud.dynamic_list_category.update(
+            db=db, db_obj=category, obj_in=category_in
+        )
+        db.commit()
+        return updated
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.delete("/{id}", response_model=schemas.DynamicListCategory)
@@ -94,10 +107,18 @@ def delete_category(
     """
     Delete a dynamic list category.
     """
-    category = get_object_or_404(
-        crud.dynamic_list_category.get_by_id,
-        db,
-        id,
-        "Category not found"
-    )
-    return crud.dynamic_list_category.remove(db=db, id=id)
+    try:
+        category = get_object_or_404(
+            crud.dynamic_list_category.get_by_id,
+            db,
+            id,
+            "Category not found"
+        )
+        result = crud.dynamic_list_category.remove(db=db, id=id)
+        db.commit()
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
