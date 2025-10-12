@@ -48,6 +48,7 @@ class SdsSection3MaterialBase(BaseSchema):
     concentration_min: Optional[float] = None
     concentration_max: Optional[float] = None
     cas_list: List[SdsSection3CasBase]
+    parent_material_id: Optional[int] = None
     deleted_at: Optional[datetime] = None
 
 
@@ -66,6 +67,8 @@ class SdsSection3MaterialCreate(SdsSection3MaterialBase):
     id: Optional[int] = None
     sds_id: str
     sds_section3_id: Optional[int] = None
+    temp_material_id: Optional[str] = None  # Frontend-generated UUID for new materials
+    temp_parent_material_id: Optional[str] = None  # Reference to parent's temp_material_id
     cas_list: List[SdsSection3CasCreate]
     pass
 
@@ -75,6 +78,8 @@ class SdsSection3MaterialUpdate(SdsSection3MaterialBase):
     id: Optional[int] = None
     sds_id: str
     sds_section3_id: Optional[int] = None
+    temp_material_id: Optional[str] = None  # Frontend-generated UUID for new materials
+    temp_parent_material_id: Optional[str] = None  # Reference to parent's temp_material_id
     cas_list: List[SdsSection3CasUpdate]
     pass
 
@@ -113,6 +118,7 @@ class SdsSection3ImpurityMaterialBase(BaseSchema):
     concentration_min: Optional[float] = None
     concentration_max: Optional[float] = None
     cas_list: List[SdsSection3ImpurityCasBase]
+    parent_impurity_material_id: Optional[int] = None
     deleted_at: Optional[datetime] = None
 
 class SdsSection3ImpurityMaterialResponse(SdsSection3ImpurityMaterialBase):
@@ -127,6 +133,8 @@ class SdsSection3ImpurityMaterialCreate(SdsSection3ImpurityMaterialBase):
     id: Optional[int] = None
     sds_id: str
     sds_section3_id: Optional[int] = None
+    temp_impurity_material_id: Optional[str] = None  # Frontend-generated UUID for new impurity materials
+    temp_parent_impurity_material_id: Optional[str] = None  # Reference to parent's temp_impurity_material_id
     cas_list: List[SdsSection3ImpurityCasCreate]
     pass
 
@@ -134,6 +142,8 @@ class SdsSection3ImpurityMaterialUpdate(SdsSection3ImpurityMaterialBase):
     id: Optional[int] = None
     sds_id: str
     sds_section3_id: Optional[int] = None
+    temp_impurity_material_id: Optional[str] = None  # Frontend-generated UUID for new impurity materials
+    temp_parent_impurity_material_id: Optional[str] = None  # Reference to parent's temp_impurity_material_id
     cas_list: List[SdsSection3ImpurityCasUpdate]
     pass
 
