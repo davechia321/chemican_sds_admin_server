@@ -52,6 +52,7 @@ class SdsSection3Material(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_section3_id = Column(Integer, ForeignKey("sds_section3.id"))
+    parent_material_id = Column(Integer, ForeignKey("sds_section3_material.id"), nullable=True)
     material_name = Column(String, server_default="", nullable=False)
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)
@@ -79,6 +80,23 @@ class SdsSection3Material(BaseModel):
         "SdsSection3Cas", back_populates="sds_section3_material", uselist=True, lazy="joined",
         primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))",  # noqa: E501
     )
+    
+    # Self-referencing relationships for parent-child materials
+    parent_material = relationship(
+        "SdsSection3Material", 
+        remote_side=[id], 
+        back_populates="child_materials", 
+        uselist=False, 
+        lazy="noload"
+    )
+    child_materials = relationship(
+        "SdsSection3Material", 
+        back_populates="parent_material", 
+        uselist=True, 
+        lazy="joined",
+        primaryjoin="and_(SdsSection3Material.id==foreign(SdsSection3Material.parent_material_id), SdsSection3Material.deleted_at.is_(None))",
+        order_by='SdsSection3Material.id.asc()'
+    )
 
 class SdsSection3ImpurityMaterial(BaseModel):
     @declared_attr
@@ -94,6 +112,7 @@ class SdsSection3ImpurityMaterial(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_section3_id = Column(Integer, ForeignKey("sds_section3.id", ondelete="CASCADE"))
+    parent_impurity_material_id = Column(Integer, ForeignKey("sds_section3_impurity_material.id"), nullable=True)
     material_name = Column(String, server_default="", nullable=False)
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)
@@ -121,6 +140,23 @@ class SdsSection3ImpurityMaterial(BaseModel):
         "SdsSection3ImpurityCas", back_populates="sds_section3_impurity_material", uselist=True, lazy="joined",
         primaryjoin="and_(SdsSection3ImpurityMaterial.id==SdsSection3ImpurityCas.sds_section3_impurity_material_id, SdsSection3ImpurityCas.deleted_at.is_(None))",  # noqa: E501
         cascade="all, delete-orphan"
+    )
+    
+    # Self-referencing relationships for parent-child impurity materials
+    parent_impurity_material = relationship(
+        "SdsSection3ImpurityMaterial", 
+        remote_side=[id], 
+        back_populates="child_impurity_materials", 
+        uselist=False, 
+        lazy="noload"
+    )
+    child_impurity_materials = relationship(
+        "SdsSection3ImpurityMaterial", 
+        back_populates="parent_impurity_material", 
+        uselist=True, 
+        lazy="joined",
+        primaryjoin="and_(SdsSection3ImpurityMaterial.id==foreign(SdsSection3ImpurityMaterial.parent_impurity_material_id), SdsSection3ImpurityMaterial.deleted_at.is_(None))",
+        order_by='SdsSection3ImpurityMaterial.id.asc()'
     )
 
 
