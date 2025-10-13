@@ -786,50 +786,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return section3_list
 
     def update_section8(
-        self, db: Session, sds_id: str, obj_in: List[SdsSection8Update],
-    ) -> List[SdsSection8]:
-        if len(obj_in) == 0:
-            return []
+        self, db: Session, sds_id: str, obj_in: SdsSection8Update,
+    ) -> SdsSection8:
+        sds_section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == sds_id).first()
+        if sds_section8 is not None:
+            sds_section8.skin_protection = obj_in.skin_protection
+            sds_section8.protective_equipment_of_skin = obj_in.protective_equipment_of_skin
+            sds_section8.deleted_at = obj_in.deleted_at
+            db.add(sds_section8)
+            db.flush()
 
-        stmt = insert(SdsSection8)
-        update_stmt = stmt.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                skin_protection=stmt.excluded.skin_protection,
-                deleted_at=stmt.excluded.deleted_at,
-            ),
+        return SdsSection8(
+            id=obj_in.id,
+            sds_id=sds_id,
+            skin_protection=obj_in.skin_protection,
+            protective_equipment_of_skin=obj_in.protective_equipment_of_skin,
+            deleted_at=obj_in.deleted_at,
         )
-
-        sds_section8_list = []
-        for section8 in obj_in:
-            id = section8.id
-            if id == 0:
-                seq = Sequence("sds_section8_id_seq", start=1)
-                id = db.execute(seq)
-            sds_section8_list.append(
-                dict(
-                    id=id,
-                    sds_id=section8.sds_id,
-                    skin_protection=section8.skin_protection,
-                    deleted_at=section8.deleted_at,
-                )
-            )
-
-        db.execute(update_stmt, sds_section8_list)
-        db.flush()
-
-        sds_section8_list = [
-            SdsSection8(
-                id=section8.id,
-                sds_id=sds_id,
-                skin_protection=section8.skin_protection,
-                deleted_at=section8.deleted_at,
-            )
-            for section8 in obj_in
-        ]
-
-        return sds_section8_list
 
     def update_section8_acgih(
         self, db: Session, sds_id: str, obj_in: List[SdsSection8ACGIHUpdate],
