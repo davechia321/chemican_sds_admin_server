@@ -40,6 +40,11 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         *,
         company_id: Optional[str] = None,
         keywords: Optional[List[str]] = None,
+        dynamic_list_id: Optional[int] = None,
+        law_id: Optional[int] = None,
+        regulation_id: Optional[int] = None,
+        sort_field: Optional[str] = None,
+        sort_order: Optional[str] = "asc",
         limit: Optional[int] = None,
         skip: Optional[int] = None,
     ) -> list[DynamicList]:  # noqa E501
@@ -56,6 +61,57 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
                     search_conditions.append(DynamicList.description.ilike(f"%{keyword}%"))
             if search_conditions:
                 query = query.filter(or_(*search_conditions))
+
+        if dynamic_list_id is not None:
+            query = query.filter(DynamicList.id == dynamic_list_id)
+
+        if law_id is not None:
+            query = query.filter(DynamicList.law_ids.op('@>')([law_id]))
+
+        if regulation_id is not None:
+            query = query.filter(DynamicList.regulation_ids.op('@>')([regulation_id]))
+
+        # ソート処理を追加
+        if sort_field:
+            if sort_field == "company.name":
+                # 企業名でのソート（Companyテーブルのname列）
+                from app.models.company import Company
+                query = query.join(Company).order_by(
+                    Company.name.desc() if sort_order == "desc" else Company.name.asc()
+                )
+            elif sort_field in ["law_ids", "regulation_ids", "dbt_types"]:
+                # 配列型フィールドのソート - 配列を文字列に変換してソート
+                from sqlalchemy import func, cast, Text
+                sort_column = getattr(DynamicList, sort_field)
+                # 配列を文字列に変換してソート（NULL値は空文字列として扱う）
+                array_as_text = func.coalesce(cast(sort_column, Text), '')
+                if sort_order == "desc":
+                    query = query.order_by(array_as_text.desc())
+                else:
+                    query = query.order_by(array_as_text.asc())
+            elif sort_field in ["name", "description", "link", "created_by", "query"]:
+                # 文字列型フィールドのソート（NULL値を考慮）
+                from sqlalchemy import func
+                sort_column = getattr(DynamicList, sort_field)
+                # NULL値を空文字列として扱ってソート
+                column_with_null_handling = func.coalesce(sort_column, '')
+                if sort_order == "desc":
+                    query = query.order_by(column_with_null_handling.desc())
+                else:
+                    query = query.order_by(column_with_null_handling.asc())
+            elif hasattr(DynamicList, sort_field):
+                # その他のフィールドのソート（日時型など）
+                sort_column = getattr(DynamicList, sort_field)
+                if sort_order == "desc":
+                    query = query.order_by(sort_column.desc())
+                else:
+                    query = query.order_by(sort_column.asc())
+            else:
+                # デフォルトソート：作成日時の降順
+                query = query.order_by(DynamicList.created_at.desc())
+        else:
+            # デフォルトソート：作成日時の降順
+            query = query.order_by(DynamicList.created_at.desc())
 
         if skip is not None:
             query = query.offset(skip)
@@ -92,6 +148,9 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         *,
         company_id: Optional[str] = None,
         keywords: Optional[List[str]] = None,
+        dynamic_list_id: Optional[int] = None,
+        law_id: Optional[int] = None,
+        regulation_id: Optional[int] = None,
     ) -> int:
         query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None))
 
@@ -106,6 +165,15 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
                     search_conditions.append(DynamicList.description.ilike(f"%{keyword}%"))
             if search_conditions:
                 query = query.filter(or_(*search_conditions))
+
+        if dynamic_list_id is not None:
+            query = query.filter(DynamicList.id == dynamic_list_id)
+
+        if law_id is not None:
+            query = query.filter(DynamicList.law_ids.op('@>')([law_id]))
+
+        if regulation_id is not None:
+            query = query.filter(DynamicList.regulation_ids.op('@>')([regulation_id]))
 
         return query.count()
 

@@ -40,6 +40,11 @@ def read_dynamic_lists(
     page: Optional[int] = 0,
     company_id: Optional[str] = None,
     keyword: Optional[List[str]] = Query(None),
+    dynamic_list_id: Optional[int] = None,
+    law_id: Optional[int] = None,
+    regulation_id: Optional[int] = None,
+    sort_field: Optional[str] = Query(None),
+    sort_order: Optional[str] = Query("asc"),
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
@@ -49,13 +54,21 @@ def read_dynamic_lists(
             db=db,
             company_id=company_id,
             keywords=keyword,
+            dynamic_list_id=dynamic_list_id,
+            law_id=law_id,
+            regulation_id=regulation_id,
+            sort_field=sort_field,
+            sort_order=sort_order,
             limit=limit,
             skip=skip
         )
         total = crud.dynamic_list.count(
             db=db,
             company_id=company_id,
-            keywords=keyword
+            keywords=keyword,
+            dynamic_list_id=dynamic_list_id,
+            law_id=law_id,
+            regulation_id=regulation_id
         )
 
         return JSONResponse(
