@@ -737,6 +737,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         health=p.sds_section2_label.health,  # noqa E501
                         environment=p.sds_section2_label.environment,  # noqa E501
                         signal_words=p.sds_section2_label.signal_words,  # noqa E501
+                        signal_word_id=p.sds_section2_label.signal_word_id,  # noqa E501
                     ),
                     sds_section2_list=[
                         SdsSection2(
@@ -1067,6 +1068,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             health=p.sds_section2_label.health,
                             environment=p.sds_section2_label.environment,
                             signal_words=p.sds_section2_label.signal_words,
+                            signal_word_id=p.sds_section2_label.signal_word_id
                         ),
                         sds_section2_list=[
                             SdsSection2(

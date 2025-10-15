@@ -3574,6 +3574,10 @@ class UsedTokenType(IntEnum):
     ACTIVATION = 2
     TFA_TOKEN = 3
 
+class SignalWordId(str, Enum):
+    NONE = "NONE"
+    WARNING = "WARNING"
+    DANGER = "DANGER"
 
 class CountryCode(Enum):
     JP = 'JP'

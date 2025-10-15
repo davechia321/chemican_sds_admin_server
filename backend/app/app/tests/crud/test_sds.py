@@ -115,6 +115,12 @@ def test_get_sds(
             0
         ].sds_section2_label.signal_words
     )
+    assert (
+        sds.sds_products[0].sds_section2_label.signal_word_id
+        == create_sds_second_check_done.sds_products[
+            0
+        ].sds_section2_label.signal_word_id
+    )
 
     sds.sds_products[0].sds_section2_list.sort(key=lambda x: x.item_id)
     for j, section2 in enumerate(sds.sds_products[0].sds_section2_list):

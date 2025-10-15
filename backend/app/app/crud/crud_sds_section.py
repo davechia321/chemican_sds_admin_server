@@ -365,6 +365,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 health=stmt.excluded.health,
                 environment=stmt.excluded.environment,
                 signal_words=stmt.excluded.signal_words,
+                signal_word_id=stmt.excluded.signal_word_id,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -389,6 +390,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     health=label.health,
                     environment=label.environment,
                     signal_words=label.signal_words,
+                    signal_word_id=label.signal_word_id,
                     deleted_at=label.deleted_at,
                 )
             )
@@ -411,6 +413,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 health=label.health,
                 environment=label.environment,
                 signal_words=label.signal_words,
+                signal_word_id=label.signal_word_id,
                 deleted_at=label.deleted_at,
             )
             for label in obj_in
