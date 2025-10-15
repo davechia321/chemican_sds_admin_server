@@ -3578,3 +3578,7 @@ class SignalWordId(str, Enum):
     NONE = "NONE"
     WARNING = "WARNING"
     DANGER = "DANGER"
+
+class CountryCode(Enum):
+    JP = 'JP'
+    US = 'US'

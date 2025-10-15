@@ -25,7 +25,7 @@ class SdsBase(BaseSchema):
     admin_note: str
     status_id: int
     sds_products: List[SdsProductBase]
-    sds_section8_list: List[SdsSection8Base]
+    sds_section8: SdsSection8Base
     sds_section14: SdsSection14Base
     sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[date] = None
@@ -45,7 +45,7 @@ class SdsResponse(SdsBase):
     namen: str
     replaced_name: str
     sds_products: List[SdsProductResponse]
-    sds_section8_list: List[SdsSection8Response]
+    sds_section8: SdsSection8Response
     sds_section14: SdsSection14Response
     sds_type: Optional[SdsTypeResponse] = None
     created_at: datetime
@@ -72,7 +72,7 @@ class SdsCreate(SdsBase):
     company_id: str
     timestamp: int
     sds_products: List[SdsProductCreate]
-    sds_section8_list: List[SdsSection8Create]
+    sds_section8: SdsSection8Create
     sds_section14: SdsSection14Create
     sds_type: Optional[SdsTypeCreate] = None
     id: Optional[int] = None
@@ -84,7 +84,7 @@ class SdsCreate(SdsBase):
 class SdsUpdate(SdsBase):
     id: Optional[int] = None
     sds_products: List[SdsProductUpdate]
-    sds_section8_list: List[SdsSection8Update]
+    sds_section8: SdsSection8Update
     sds_section14: SdsSection14Update
     sds_type: Optional[SdsTypeUpdate] = None
     deleted_at: Optional[datetime] = None
