@@ -26,6 +26,7 @@ from .m_plan import MPlan  # noqa
 from .m_attachment_limit import MAttachmentLimit #noqa
 from .m_regulation import MRegulation  # noqa
 from .m_role import MRole  # noqa
+from .m_skin_protection import MSkinProtection  # noqa
 from .m_sds_section2 import (MSdsSection2GHSCategory,  # noqa
                              MSdsSection2GHSHazard, MSdsSection2GHSItem)
 from .m_sds_section8_category import MSdsSection8Category  # noqa

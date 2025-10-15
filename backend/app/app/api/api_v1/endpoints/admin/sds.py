@@ -327,7 +327,7 @@ async def update_sds(
     supplier_confirmed_at: date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=None),
-    sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[]),  # noqa E501
+    sds_section8: schemas.sds_section8.SdsSection8Update = Body(default=""),  # noqa E501
     products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
     supervisor: User = Depends(deps.is_assistant_and_more),
     okta_user=Depends(deps.get_okta_user),
@@ -392,7 +392,13 @@ async def update_sds(
                 status_id=status_id,
                 note=note,
                 admin_note=admin_note,
-                sds_section8_list=[],
+                sds_section8=schemas.SdsSection8Update(
+                    id=prev_sds.sds_section8.id,
+                    sds_id=sds_id,
+                    skin_protection=sds_section8.skin_protection,
+                    protective_equipment_of_skin=sds_section8.protective_equipment_of_skin,
+                    deleted_at=prev_sds.sds_section8.deleted_at,
+                ),
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
                     sds_id=sds_id,
@@ -435,6 +441,7 @@ async def update_sds(
                         health=product.sds_section2_label.health,
                         environment=product.sds_section2_label.environment,
                         signal_words=product.sds_section2_label.signal_words,
+                        signal_word_id=product.sds_section2_label.signal_word_id,
                         deleted_at=product.sds_section2_label.deleted_at,
                     ),
                     sds_section3=schemas.SdsSection3Update(
@@ -543,6 +550,7 @@ async def update_sds(
                     health=product.sds_section2_label.health,
                     environment=product.sds_section2_label.environment,
                     signal_words=product.sds_section2_label.signal_words,
+                    signal_word_id=product.sds_section2_label.signal_word_id,
                     deleted_at=product.sds_section2_label.deleted_at,
                 )
                 for i, product in enumerate(products)
@@ -567,6 +575,9 @@ async def update_sds(
                             id=material.id,
                             sds_id=sds_id,
                             sds_section3_id=material.sds_section3_id,
+                            parent_material_id=getattr(material, 'parent_material_id', None),
+                            temp_material_id=getattr(material, 'temp_material_id', None),
+                            temp_parent_material_id=getattr(material, 'temp_parent_material_id', None),
                             material_name=material.material_name,
                             concentration=material.concentration,
                             encs_number=material.encs_number,
@@ -595,6 +606,9 @@ async def update_sds(
                             id=impurity.id,
                             sds_id=sds_id,
                             sds_section3_id=impurity.sds_section3_id,
+                            parent_impurity_material_id=getattr(impurity, 'parent_impurity_material_id', None),
+                            temp_impurity_material_id=getattr(impurity, 'temp_impurity_material_id', None),
+                            temp_parent_impurity_material_id=getattr(impurity, 'temp_parent_impurity_material_id', None),
                             material_name=impurity.material_name,
                             concentration=impurity.concentration,
                             concentration_inequality_sign=impurity.concentration_inequality_sign,  # noqa E501
@@ -626,15 +640,13 @@ async def update_sds(
         crud.sds_section.update_section8(
             db=db,
             sds_id=sds_id,
-            obj_in=[
-                schemas.SdsSection8Update(
-                    id=section8.id,
-                    sds_id=sds_id,
-                    skin_protection=section8.skin_protection,
-                    deleted_at=section8.deleted_at,
-                )
-                for section8 in sds_section8_list
-            ],
+            obj_in=schemas.SdsSection8Update(
+                id=sds_section8.id,
+                sds_id=sds_id,
+                skin_protection=sds_section8.skin_protection,
+                protective_equipment_of_skin=sds_section8.protective_equipment_of_skin,
+                deleted_at=sds_section8.deleted_at,
+            ),
         )
 
         crud.sds_section.update_section8_acgih(

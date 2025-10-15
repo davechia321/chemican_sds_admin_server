@@ -6,6 +6,7 @@ from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.company_plan_schedule import CompanyPlanSchedule
 from app.models.user import User
+from app.constant.enum import CountryCode
 from app.schemas.company import CompanyCreate, CompanySummaryResponse, CompanyUpdate
 from app.schemas.user import UserCreate
 from sqlalchemy import and_, bindparam, or_
@@ -198,6 +199,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             phone=obj_in.phone,
             customer_id=obj_in.customer_id,
             subscription_id=obj_in.subscription_id,
+            country_code=obj_in.country_code,
             plan_id=obj_in.plan_id,
             next_paid_at=obj_in.next_paid_at,
             renewed_at=obj_in.renewed_at,
@@ -267,6 +269,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                     convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
                 )
             )
+        if obj_in.country_code:
+            company.country_code = obj_in.country_code
+
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name

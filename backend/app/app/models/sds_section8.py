@@ -1,5 +1,5 @@
 from app.models.base_model import BaseModel
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, Sequence, String
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -19,6 +19,7 @@ class SdsSection8(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
     skin_protection = Column(String, server_default="", nullable=False)
+    protective_equipment_of_skin = Column(String, ForeignKey("m_skin_protection.id"), server_default="NONE", nullable=False)
     created_at = Column(
         DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -30,7 +31,7 @@ class SdsSection8(BaseModel):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship(
-        "Sds", back_populates="sds_section8_list", lazy="noload")
+        "Sds", back_populates="sds_section8", lazy="noload")
 
 
 class SdsSection8ACGIHCas(BaseModel):
