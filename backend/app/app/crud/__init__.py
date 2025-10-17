@@ -4,6 +4,7 @@ from .crud_assistant_log_assort import assistant_log_assort
 from .crud_assistant_log_cannot_analysis import assistant_log_cannot_analysis
 from .crud_assistant_log_cross_check import assistant_log_cross_check
 from .crud_assistant_log_cross_check_comment import assistant_log_cross_check_comment
+from .crud_assistant_log_reanalysis import assistant_log_reanalysis
 from .crud_assistant_log_reconfirmation import assistant_log_reconfirmation
 from .crud_blocked_user import blocked_user
 from .crud_bulk_upload_job import bulk_upload_job

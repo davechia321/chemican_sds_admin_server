@@ -197,6 +197,7 @@ def get_sds(
             has_assistant_log=True,
             has_assistant_log_cross_check=True,
             has_assistant_log_cannot_analysis=True,
+            has_assistant_log_reanalysis=True,
             has_user_reanalysis_comment=True,
             has_sds_type=True,
         )
@@ -313,6 +314,62 @@ def update_admin_sds_assistant_log_crosscheck(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+@router.put(
+    "/{sds_uuid}/assistant/log/reanalysis/start",
+    response_model=schemas.base.BaseSchema,
+)
+def update_admin_sds_assistant_log_reanalysis_start(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_uuid: str = "",
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request")
+
+        # Check if SDS status is REANALYSIS_REQUEST
+        if prev_sds.status_id != StatusId.REANALYSIS_REQUEST:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "SDSのステータスが再分析依頼ではありません"},
+            )
+
+        # Update status to REANALYSIS_PROCESSING
+        obj_in = schemas.sds.SdsUpdateStatusId(
+            status_id=StatusId.REANALYSIS_PROCESSING
+        )
+        next_sds = crud.sds.update_sds_status_id(
+            db=db, sds_id=prev_sds.uuid, obj_in=obj_in
+        )
+
+        # Create assistant_log_reanalysis record
+        obj_in_assistant_log_reanalysis = schemas.assistant_log_reanalysis.AssistantLogReanalysisCreate(  # noqa E501
+            id=None,
+            user_id=current_user.uuid,
+            sds_id=sds_uuid,
+            started_at=datetime.now(),
+            ended_at=None,
+            deleted_at=None,
+        )
+        assistant_log_reanalysis = crud.assistant_log_reanalysis.create(
+            db=db, obj_in=obj_in_assistant_log_reanalysis
+        )
+        db.commit()
+
+        res = jsonable_encoder({
+            "sds": next_sds,
+            "assistant_log_reanalysis": assistant_log_reanalysis,
+        })
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request")
+
+
 @router.put("/{sds_id}", response_model=UpdateSdsResponse)
 async def update_sds(
     *,
@@ -361,13 +418,15 @@ async def update_sds(
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
             has_assistant_log_cannot_analysis=False,
+            has_assistant_log_reanalysis=True,
             has_user_reanalysis_comment=False,
             has_sds_type=False,
         )
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
         # ユーザーが編集中または完了にした場合は編集できなくする
-        if prev_sds.status_id >= StatusId.ERROR:
+        # Allow editing for reanalysis processing status
+        if prev_sds.status_id >= StatusId.ERROR and prev_sds.status_id not in [StatusId.REANALYSIS_REQUEST, StatusId.REANALYSIS_PROCESSING]:
             return JSONResponse(status_code=400, content="Bad Request",)
         is_admin = await deps.is_group_user(
             group_id_list=[*settings.OKTA_GROUP_ID_ADMIN],

@@ -21,6 +21,12 @@ from .assistant_log_cross_check_comment import (
     AssistantLogCrossCheckCommentBase,
     AssistantLogCrossCheckCommentCreate,
 )
+from .assistant_log_reanalysis import (
+    AssistantLogReanalysisBase,
+    AssistantLogReanalysisCreate,
+    AssistantLogReanalysisUpdate,
+    AssistantLogReanalysisResponse,
+)
 from .base import BaseSchema
 from .blocked_user import BlockedUserBase, BlockedUserCreate, BlockedUserBulkCreate, BlockedUserUpdate
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate

@@ -9,7 +9,7 @@ from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
-                        AssistantLogCrossCheck, Company,
+                        AssistantLogCrossCheck, AssistantLogReanalysis, Company,
                         Department, MLaw, MRegulation, Sds, SdsDepartment,
                         SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
@@ -51,6 +51,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_assistant_log: bool = False,
         has_assistant_log_cross_check: bool = False,
         has_assistant_log_cannot_analysis: bool = False,
+        has_assistant_log_reanalysis: bool = False,
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
@@ -104,6 +105,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if has_assistant_log_cannot_analysis is True:
             query = query.options(subqueryload(
                 Sds.assistant_log_cannot_analysis))
+        if has_assistant_log_reanalysis is True:
+            query = query.options(
+                subqueryload(Sds.assistant_log_reanalysis).options(
+                    subqueryload(AssistantLogReanalysis.user).load_only(
+                        AdminUser.uuid,
+                        AdminUser.email,
+                        AdminUser.last_name,
+                        AdminUser.first_name,
+                        AdminUser.middle_name,
+                    )
+                )
+            )
         if has_product is True:
             query = query.options(subqueryload(Sds.sds_products))
         if has_section1 is True:

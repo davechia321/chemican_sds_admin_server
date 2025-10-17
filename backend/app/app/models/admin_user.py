@@ -38,6 +38,9 @@ class AdminUser(BaseModel):
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )
+    assistant_log_reanalysis = relationship(
+        "AssistantLogReanalysis", back_populates="user", uselist=True, lazy="noload"
+    )
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="user", uselist=True, lazy="noload"
     )

@@ -71,6 +71,9 @@ class Sds(BaseModel):
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="sds", uselist=True, lazy="noload",
     )
+    assistant_log_reanalysis = relationship(
+        "AssistantLogReanalysis", back_populates="sds", uselist=True, lazy="noload",
+    )
     sds_products = relationship(
         "SdsProduct",
         back_populates="sds",
