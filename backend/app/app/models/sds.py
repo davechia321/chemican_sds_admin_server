@@ -79,10 +79,10 @@ class Sds(BaseModel):
         primaryjoin="and_(Sds.uuid==SdsProduct.sds_id, SdsProduct.deleted_at.is_(None))",
         order_by='SdsProduct.id.asc()'
     )
-    sds_section8_list = relationship(
+    sds_section8 = relationship(
         "SdsSection8",
         back_populates="sds",
-        uselist=True,
+        uselist=False,
         lazy="noload",
         primaryjoin="and_(Sds.uuid==SdsSection8.sds_id, SdsSection8.deleted_at.is_(None))",
     )

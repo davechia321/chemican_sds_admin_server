@@ -135,7 +135,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_section8 is True:
-            query = query.options(subqueryload(Sds.sds_section8_list))
+            query = query.options(subqueryload(Sds.sds_section8))
         if has_section8_acgih is True:
             query = query.options(
                 subqueryload(
@@ -322,7 +322,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
@@ -457,7 +457,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_section8 is True:
-            getQuery = getQuery.options(subqueryload(Sds.sds_section8_list))
+            getQuery = getQuery.options(subqueryload(Sds.sds_section8))
         if has_section8_acgih is True:
             getQuery = getQuery.options(
                 subqueryload(
@@ -528,7 +528,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .order_by(Sds.created_at.desc(), Sds.id.asc())
             .all()
@@ -565,7 +565,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
@@ -598,7 +598,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
@@ -640,7 +640,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
@@ -682,7 +682,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
@@ -737,6 +737,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         health=p.sds_section2_label.health,  # noqa E501
                         environment=p.sds_section2_label.environment,  # noqa E501
                         signal_words=p.sds_section2_label.signal_words,  # noqa E501
+                        signal_word_id=p.sds_section2_label.signal_word_id,  # noqa E501
                     ),
                     sds_section2_list=[
                         SdsSection2(
@@ -988,12 +989,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 for p in obj_in.sds_products
             ],
-            sds_section8_list=[
-                SdsSection8(
-                    sds_id=obj_in.uuid, skin_protection=section8.skin_protection,  # noqa E501
-                )
-                for section8 in obj_in.sds_section8_list
-            ],
+            sds_section8=SdsSection8(
+                sds_id=obj_in.uuid,
+                skin_protection=obj_in.sds_section8.skin_protection,
+                protective_equipment_of_skin=obj_in.sds_section8.protective_equipment_of_skin,
+            ),
             sds_section14=SdsSection14(
                 sds_id=obj_in.uuid,
                 un_number="|".join(obj_in.sds_section14.un_number_list),
@@ -1068,6 +1068,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             health=p.sds_section2_label.health,
                             environment=p.sds_section2_label.environment,
                             signal_words=p.sds_section2_label.signal_words,
+                            signal_word_id=p.sds_section2_label.signal_word_id
                         ),
                         sds_section2_list=[
                             SdsSection2(
@@ -1319,12 +1320,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for p in obj_in.sds_products
                 ],
-                sds_section8_list=[
-                    SdsSection8(
-                        sds_id=obj_in.uuid, skin_protection=section8.skin_protection,  # noqa E501
-                    )
-                    for section8 in obj_in.sds_section8_list
-                ],
+                sds_section8=SdsSection8(
+                    sds_id=obj_in.uuid,
+                    skin_protection=obj_in.sds_section8.skin_protection,
+                    protective_equipment_of_skin=obj_in.sds_section8.protective_equipment_of_skin,
+                ),
                 sds_section14=SdsSection14(
                     sds_id=obj_in.uuid,
                     un_number="|".join(obj_in.sds_section14.un_number_list),
@@ -1371,7 +1371,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid == sds_id)
             .filter(Sds.deleted_at.is_(None))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section8))
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cannot_analysis))
@@ -1444,7 +1444,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(joinedload(Sds.sds_section8_list))
+            .options(joinedload(Sds.sds_section8))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_section_updated_by_ai))
             .all()
@@ -1453,9 +1453,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for sds in sdses:
             sds.deleted_at = deleted_at
             sds.sds_section_updated_by_ai.deleted_at = deleted_at
+            sds.sds_section8.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
-            for section8 in sds.sds_section8_list:
-                section8.deleted_at = deleted_at
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
                 sds_product.sds_section2_label.deleted_at = deleted_at
@@ -1566,7 +1565,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(joinedload(Sds.sds_section8_list))
+            .options(joinedload(Sds.sds_section8))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_section_updated_by_ai))
             .all()
@@ -1575,9 +1574,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for sds in sdses:
             sds.deleted_at = deleted_at
             sds.sds_section_updated_by_ai.deleted_at = deleted_at
+            sds.sds_section8.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
-            for section8 in sds.sds_section8_list:
-                section8.deleted_at = deleted_at
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
                 sds_product.sds_section2_label.deleted_at = deleted_at
