@@ -3,10 +3,10 @@ from typing import Optional, List
 
 from app.crud.base import CRUDBase
 from app.models.dynamic_list import DynamicList
+from app.models.company import Company
 from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import or_
-
+from sqlalchemy import or_, func, cast, Text
 
 class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate]):  # noqa E501
     def create(self, db: Session, *, obj_in: DynamicListCreate) -> DynamicList:
@@ -75,13 +75,11 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         if sort_field:
             if sort_field == "company.name":
                 # 企業名でのソート（Companyテーブルのname列）
-                from app.models.company import Company
                 query = query.join(Company).order_by(
                     Company.name.desc() if sort_order == "desc" else Company.name.asc()
                 )
             elif sort_field in ["law_ids", "regulation_ids", "dbt_types"]:
                 # 配列型フィールドのソート - 配列を文字列に変換してソート
-                from sqlalchemy import func, cast, Text
                 sort_column = getattr(DynamicList, sort_field)
                 # 配列を文字列に変換してソート（NULL値は空文字列として扱う）
                 array_as_text = func.coalesce(cast(sort_column, Text), '')
@@ -91,7 +89,6 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
                     query = query.order_by(array_as_text.asc())
             elif sort_field in ["name", "description", "link", "created_by", "query"]:
                 # 文字列型フィールドのソート（NULL値を考慮）
-                from sqlalchemy import func
                 sort_column = getattr(DynamicList, sort_field)
                 # NULL値を空文字列として扱ってソート
                 column_with_null_handling = func.coalesce(sort_column, '')
