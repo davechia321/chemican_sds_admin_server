@@ -59,8 +59,8 @@ async def get_assistant_files(
         assistant_log_list = crud.assistant_log.get_by_user_id(
             db=db,
             user_id=user_id,
-            offset=page * limit,
-            limit=limit,
+            offset=page * limit / 2,
+            limit=limit / 2,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
         )
@@ -68,8 +68,8 @@ async def get_assistant_files(
         reanalysis_log_list = crud.assistant_log_reanalysis.get_by_user_id(
             db=db,
             user_id=user_id,
-            offset=page * limit,
-            limit=limit,
+            offset=page * limit / 2,
+            limit=limit / 2,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
         )
