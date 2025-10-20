@@ -55,6 +55,7 @@ async def get_assistant_files(
                 status_code=403, content={"message": "Not Authenticated"},
             )
 
+        # Get assistant logs from both tables
         assistant_log_list = crud.assistant_log.get_by_user_id(
             db=db,
             user_id=user_id,
@@ -64,14 +65,25 @@ async def get_assistant_files(
             show_deleted_sds=show_deleted_sds,
         )
 
-        total = crud.assistant_log.count_by_user_id(
+        reanalysis_log_list = crud.assistant_log_reanalysis.get_by_user_id(
             db=db,
             user_id=user_id,
+            offset=page * limit,
+            limit=limit,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
         )
 
-        res = jsonable_encoder({"assistant_logs": assistant_log_list, "total": total, })  # noqa E501
+        # Merge and sort by created_at
+        combined_list = list(assistant_log_list) + list(reanalysis_log_list)
+        combined_list.sort(key=lambda x: (x.created_at, x.id))
+
+        # Apply pagination after merge
+        total_assistant_log_count = crud.assistant_log.count_by_user_id(db=db, user_id=user_id, status_id_list=status_id_list, show_deleted_sds=show_deleted_sds)
+        total_reanalysis_log_count = crud.assistant_log_reanalysis.count_by_user_id(db=db, user_id=user_id, status_id_list=status_id_list, show_deleted_sds=show_deleted_sds)
+        total = total_assistant_log_count + total_reanalysis_log_count
+
+        res = jsonable_encoder({"assistant_logs": combined_list, "total": total})  # noqa E501
         return JSONResponse(content=res)
 
     except Exception as e:
