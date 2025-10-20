@@ -6,7 +6,7 @@ import uuid
 from app import crud
 from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
 from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
-                        SdsSection3Material, SdsSection8ACGIH,
+                        SdsSection3Material, SdsSection8, SdsSection8ACGIH,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
