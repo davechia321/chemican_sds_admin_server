@@ -4,6 +4,7 @@ import logging
 from typing import Dict, Any
 
 from app.plugin.preview_session import preview_session_manager
+from app.plugin.dbt_preview_client import dbt_preview_client
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -38,7 +39,7 @@ async def execute_temporary_preview(session_id: str, request_data: Dict[str, Any
         
         # Trigger Cloud Function for dbt execution using new dbt_preview_client
         try:
-            from app.plugin.dbt_preview_client import dbt_preview_client
+            
             
             # Prepare parameters for Cloud Function
             # Convert law_ids and regulation_ids to strings if they are integers
@@ -81,7 +82,7 @@ async def execute_temporary_preview(session_id: str, request_data: Dict[str, Any
         
         # Read results from Cloud Function instead of BigQuery directly
         try:
-            from app.plugin.dbt_preview_client import dbt_preview_client
+            
             
             # Use the Cloud Function's session_id if available
             cf_session_id = cloud_result.get('session_id', session_id) if 'cloud_result' in locals() else session_id

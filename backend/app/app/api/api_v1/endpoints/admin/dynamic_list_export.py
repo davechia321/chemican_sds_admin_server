@@ -10,6 +10,7 @@ import urllib.parse
 from app.api import deps
 from app import crud
 from app.core.config import settings
+from app.models import User
 from app.models.preview_dynamic_list_result import (
     PreviewDynamicListResult, 
     DynamicListPreviewRequest, 
@@ -32,7 +33,7 @@ def create_temporary_preview(
     *,
     request: DynamicListPreviewRequest,
     background_tasks: BackgroundTasks,
-    current_user: Any = Depends(deps.is_manager_and_more),
+    current_user: User = Depends(deps.is_admin),
 ) -> PreviewSessionResponse:
     """
     Create a temporary preview session for a dynamic list without saving it.
@@ -64,7 +65,7 @@ def get_preview_results(
     *,
     session_id: str,
     limit: int = 100,
-    current_user: Any = Depends(deps.is_manager_and_more),
+    current_user: User = Depends(deps.is_admin),
 ) -> dict:
     """
     Get preview results for a temporary session.
@@ -136,7 +137,7 @@ def get_preview_results(
 def export_preview_csv(
     *,
     session_id: str,
-    current_user: Any = Depends(deps.is_manager_and_more),
+     current_user: User = Depends(deps.is_admin),
 ) -> Response:
     """
     Export preview results as CSV file.
