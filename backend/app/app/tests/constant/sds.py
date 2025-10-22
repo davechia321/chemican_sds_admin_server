@@ -44,7 +44,6 @@ request_sds_product_body_from_ai = {
         "composition_id": 0,
         "deleted_at": None,
         "material_list": [],
-        "impurity_list": [],
     },
     "sds_section1_importers": [],
     "sds_section1_manufacturers": [],

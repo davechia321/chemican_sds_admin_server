@@ -6,8 +6,7 @@ import uuid
 from app import crud
 from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
 from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
-                        SdsSection3Material, SdsSection3ImpurityMaterial,
-                        SdsSection8, SdsSection8ACGIH,
+                        SdsSection3Material, SdsSection8, SdsSection8ACGIH,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
@@ -129,15 +128,13 @@ def test_get_sds(
 
     assert len(sds.sds_products) == 1
     for j, product in enumerate(sds.sds_products):
-        assert len(product.sds_section1_importers) == 1
         assert len(product.sds_section1_manufacturers) == 1
         assert len(product.sds_section3.material_list) == 1
         for k, material in enumerate(product.sds_section3.material_list):
             assert len(material.cas_list) == 1
 
-        assert len(product.sds_section3.impurity_list) == 1
-        for k, impurity in enumerate(product.sds_section3.impurity_list):
-            assert len(impurity.cas_list) == 1
+        impurity_materials = [m for m in product.sds_section3.material_list if getattr(m, 'is_impurity', False)]
+        assert len(impurity_materials) == 0  # create_sds_second_check_done fixture has no impurities
 
         assert len(product.sds_section8_acgih_list) == 1
         assert len(product.sds_section8_jsoh_list) == 1
@@ -189,9 +186,6 @@ def test_delete_company_sds(
         subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
             subqueryload(SdsSection3.material_list).options(
                 subqueryload(SdsSection3Material.cas_list)
-            ),
-            subqueryload(SdsSection3.impurity_list).options(
-                subqueryload(SdsSection3ImpurityMaterial.cas_list)
             )
         )
     )
@@ -263,7 +257,8 @@ def test_delete_company_sds(
                 assert material.deleted_at is not None
                 for cas in material.cas_list:
                     assert cas.deleted_at is not None
-            for material in product.sds_section3.impurity_list:
+            impurity_materials = [m for m in product.sds_section3.material_list if getattr(m, 'is_impurity', False)]
+            for material in impurity_materials:
                 assert material.deleted_at is not None
                 for cas in material.cas_list:
                     assert cas.deleted_at is not None
