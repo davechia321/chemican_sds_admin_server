@@ -338,21 +338,26 @@ def request_as_bot(worker_id, mocker) -> Dict[str, str]:
 
 @pytest.fixture(scope="function")
 def request_as_admin(worker_id, mocker) -> Dict[str, str]:
+    from unittest.mock import Mock
     mocker.patch(
         "app.api.deps.verify_okta_token",
         return_value=(
             None,
             dict(
                 sub=settings.FIRST_SUPERUSER,
+                uid="test-user-id",
             ),
             None,
             None,
         ),
     )
+    # Create mock group objects with id attribute
+    mock_group = Mock()
+    mock_group.id = "00g1pbbld6ojkUKOA1d8"
     mocker.patch(
         "okta.client.Client.list_user_groups",
         return_value=(
-            ["00g1pbbld6ojkUKOA1d8"],
+            [mock_group],
             None,
             None,
         ),
