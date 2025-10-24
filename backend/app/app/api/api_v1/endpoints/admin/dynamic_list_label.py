@@ -10,7 +10,7 @@ router = APIRouter()
 
 
 @router.get(
-    "/",
+    "",
     response_model=schemas.DynamicListLabelsWithTotal,
 )
 def read_labels(
@@ -29,7 +29,7 @@ def read_labels(
     return {"total": total, "items": labels}
 
 
-@router.post("/", response_model=schemas.DynamicListLabel)
+@router.post("", response_model=schemas.DynamicListLabel)
 def create_label(
     *,
     db: Session = Depends(deps.get_db),
