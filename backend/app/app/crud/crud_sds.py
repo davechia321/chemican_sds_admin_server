@@ -14,7 +14,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCannotAnalysis,
                         SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
-                        SdsSection3Cas, SdsSection3Material, SdsSection3ImpurityMaterial, SdsSection3ImpurityCas, SdsSection8,
+                        SdsSection3Cas, SdsSection3Material, SdsSection8,
                         SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
@@ -141,9 +141,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
                     subqueryload(SdsSection3.material_list).options(
                         subqueryload(SdsSection3Material.cas_list)
-                    ),
-                    subqueryload(SdsSection3.impurity_list).options(
-                        subqueryload(SdsSection3ImpurityMaterial.cas_list)
                     )
                 )
             )
@@ -247,13 +244,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for cas in sds_list_cas:
                 sds_uuid_list.add(cas.sds_id)
 
-            sds_list_impurity_material = db.query(SdsSection3ImpurityMaterial.sds_id).filter(func.lower(SdsSection3ImpurityMaterial.material_name).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3ImpurityMaterial.deleted_at.is_(None)).all()  # noqa
-            for material in sds_list_impurity_material:
-                sds_uuid_list.add(material.sds_id)
-
-            sds_list_impurity_cas = db.query(SdsSection3ImpurityCas.sds_id).filter(func.lower(SdsSection3ImpurityCas.cas_number).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3ImpurityCas.deleted_at.is_(None)).all()  # noqa
-            for cas in sds_list_impurity_cas:
-                sds_uuid_list.add(cas.sds_id)
 
             law_id_row_list = db.query(MLaw.id).filter(func.lower(
                 MLaw.name).regexp_match(generateRegex(escaped_keyword))).all()
@@ -463,9 +453,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
                     subqueryload(SdsSection3.material_list).options(
                         subqueryload(SdsSection3Material.cas_list)
-                    ),
-                    subqueryload(SdsSection3.impurity_list).options(
-                        subqueryload(SdsSection3ImpurityMaterial.cas_list)
                     )
                 )
             )
@@ -786,6 +773,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 encs_number=ss3.encs_number,
                                 ishl_number=ss3.ishl_number,
                                 is_stated=ss3.is_stated,
+                                is_impurity=getattr(ss3, 'is_impurity', False),
                                 concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
                                 concentration_unit=ss3.concentration_unit,
                                 concentration_min=ss3.concentration_min,
@@ -800,30 +788,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 ],
                             )
                             for ss3 in p.sds_section3.material_list
-                        ],
-                        impurity_list=[
-                            SdsSection3ImpurityMaterial(
-                                sds_id=obj_in.uuid,
-                                sds_section3_id=ss3.sds_section3_id,
-                                material_name=ss3.material_name,
-                                concentration=ss3.concentration,
-                                encs_number=ss3.encs_number,
-                                ishl_number=ss3.ishl_number,
-                                is_stated=ss3.is_stated,
-                                concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
-                                concentration_unit=ss3.concentration_unit,
-                                concentration_min=ss3.concentration_min,
-                                concentration_max=ss3.concentration_max,
-                                cas_list=[
-                                    SdsSection3ImpurityCas(
-                                        sds_id=obj_in.uuid,
-                                        sds_section3_impurity_material_id=0,
-                                        cas_number=c.cas_number,
-                                    )
-                                    for c in getattr(ss3, 'cas_list', []) or []
-                                ],
-                            )
-                            for ss3 in getattr(p.sds_section3, 'impurity_list', []) or []
                         ],
                     ),
                     sds_section1_importers=[
@@ -1118,6 +1082,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                     encs_number=ss3.encs_number,
                                     ishl_number=ss3.ishl_number,
                                     is_stated=ss3.is_stated,
+                                    is_impurity=getattr(ss3, 'is_impurity', False),
                                     concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
                                     concentration_unit=ss3.concentration_unit,
                                     concentration_min=ss3.concentration_min,
@@ -1131,29 +1096,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                     ],
                                 )
                                 for ss3 in p.sds_section3.material_list
-                            ],
-                            impurity_list=[
-                                SdsSection3ImpurityMaterial(
-                                    sds_id=obj_in.uuid,
-                                    sds_section3_id=ss3.sds_section3_id,
-                                    material_name=ss3.material_name,
-                                    concentration=ss3.concentration,
-                                    encs_number=ss3.encs_number,
-                                    ishl_number=ss3.ishl_number,
-                                    is_stated=ss3.is_stated,
-                                    concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
-                                    concentration_unit=ss3.concentration_unit,
-                                    concentration_min=ss3.concentration_min,
-                                    concentration_max=ss3.concentration_max,
-                                    cas_list=[
-                                        SdsSection3ImpurityCas(
-                                            sds_id=obj_in.uuid,
-                                            cas_number=c.cas_number,
-                                        )
-                                        for c in getattr(ss3, 'cas_list', []) or []
-                                    ],
-                                )
-                                for ss3 in getattr(p.sds_section3, 'impurity_list', []) or []
                             ],
                         ),
                         sds_section15_list=[
@@ -1417,9 +1359,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.cas_list)
-                        ),
-                        subqueryload(SdsSection3.impurity_list).options(
-                            subqueryload(SdsSection3ImpurityMaterial.cas_list)
                         )
                     )
                 )
@@ -1538,9 +1477,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.cas_list)
-                        ),
-                        subqueryload(SdsSection3.impurity_list).options(
-                            subqueryload(SdsSection3ImpurityMaterial.cas_list)
                         )
                     )
                 )
