@@ -21,6 +21,7 @@ from .crud_dynamic_list_result import dynamic_list_result
 from .crud_dynamic_list_template_category import dynamic_list_category
 from .crud_dynamic_list_label import dynamic_list_label
 from .crud_dynamic_list_template import dynamic_list_template
+from .crud_related_link import related_link
 from .crud_sds import sds
 from .crud_sds_department import sds_department
 from .crud_sds_section import sds_section

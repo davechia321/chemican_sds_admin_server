@@ -449,3 +449,270 @@ def test_pagination(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert len(content["items"]) == 2
+
+
+@pytest.fixture
+def test_related_links(db: Session):
+    """Create test related links."""
+    unique_id = str(uuid.uuid4())[:8]
+    knowledge_link = crud.related_link.create(
+        db=db,
+        obj_in=schemas.RelatedLinkCreate(
+            name=f"Test Knowledge Link {unique_id}",
+            url="https://example.com/knowledge",
+            type="knowledge_center",
+        ),
+    )
+    related_link = crud.related_link.create(
+        db=db,
+        obj_in=schemas.RelatedLinkCreate(
+            name=f"Test Related Link {unique_id}",
+            url="https://example.com/related",
+            type="related",
+        ),
+    )
+    db.commit()
+    return {"knowledge": knowledge_link, "related": related_link}
+
+
+def test_create_template_with_related_links(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_related_links,
+    request_as_admin,
+) -> None:
+    """Test creating a template with related_link_ids."""
+    unique_id = str(uuid.uuid4())[:8]
+    data = {
+        "name": f"Test Template with Links {unique_id}",
+        "overview": "Test overview",
+        "category_id": test_category.id,
+        "related_link_ids": [test_related_links["knowledge"].id, test_related_links["related"].id],
+        "country_code": "JP",
+        "is_free": True,
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert "related_link_objects" in content
+    assert len(content["related_link_objects"]) == 2
+
+    # Verify the related link objects contain expected data
+    link_ids = [link["id"] for link in content["related_link_objects"]]
+    assert test_related_links["knowledge"].id in link_ids
+    assert test_related_links["related"].id in link_ids
+
+
+def test_update_template_add_related_links(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_related_links,
+    request_as_admin,
+) -> None:
+    """Test adding related links to an existing template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template without related links
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template without links {unique_id}",
+            overview="Test overview",
+            category_id=test_category.id,
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to add related links
+    update_data = {
+        "related_link_ids": [test_related_links["knowledge"].id],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "related_link_objects" in content
+    assert len(content["related_link_objects"]) == 1
+    assert content["related_link_objects"][0]["id"] == test_related_links["knowledge"].id
+
+
+def test_update_template_replace_related_links(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_related_links,
+    request_as_admin,
+) -> None:
+    """Test replacing related links in a template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with one related link
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with one link {unique_id}",
+            overview="Test overview",
+            category_id=test_category.id,
+            related_link_ids=[test_related_links["knowledge"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to replace with different related link
+    update_data = {
+        "related_link_ids": [test_related_links["related"].id],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "related_link_objects" in content
+    assert len(content["related_link_objects"]) == 1
+    assert content["related_link_objects"][0]["id"] == test_related_links["related"].id
+
+
+def test_update_template_remove_related_links(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_related_links,
+    request_as_admin,
+) -> None:
+    """Test removing all related links from a template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with related links
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with links {unique_id}",
+            overview="Test overview",
+            category_id=test_category.id,
+            related_link_ids=[test_related_links["knowledge"].id, test_related_links["related"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to remove all related links
+    update_data = {
+        "related_link_ids": [],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "related_link_objects" in content
+    assert len(content["related_link_objects"]) == 0
+
+
+def test_read_template_with_related_links(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_related_links,
+    request_as_admin,
+) -> None:
+    """Test that reading a template returns related_link_objects properly."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with related links
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with links {unique_id}",
+            overview="Test overview",
+            category_id=test_category.id,
+            related_link_ids=[test_related_links["knowledge"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Read the template
+    r = client.get(f"/api/v1/admin/dynamiclist-templates/{template.id}")
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "related_link_objects" in content
+    assert len(content["related_link_objects"]) == 1
+
+    # Verify related link object structure
+    link = content["related_link_objects"][0]
+    assert "id" in link
+    assert "name" in link
+    assert "url" in link
+    assert "type" in link
+    assert link["id"] == test_related_links["knowledge"].id
+    assert link["name"] == test_related_links["knowledge"].name
+
+
+def test_delete_template_removes_junction_records(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_related_links,
+    request_as_admin,
+) -> None:
+    """Test that deleting a template removes junction table records."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with related links
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template to delete {unique_id}",
+            overview="Test overview",
+            category_id=test_category.id,
+            related_link_ids=[test_related_links["knowledge"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+    template_id = template.id
+
+    # Delete the template
+    r = client.delete(f"/api/v1/admin/dynamiclist-templates/{template_id}")
+
+    assert r.status_code == status.HTTP_200_OK
+
+    # Verify template is deleted
+    deleted_template = crud.dynamic_list_template.get_by_id(db=db, id=template_id)
+    assert deleted_template is None
+
+    # Verify related link still exists (should not be cascade deleted)
+    related_link = crud.related_link.get_by_id(db=db, id=test_related_links["knowledge"].id)
+    assert related_link is not None

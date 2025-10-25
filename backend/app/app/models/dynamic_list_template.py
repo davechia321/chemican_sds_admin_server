@@ -36,8 +36,6 @@ class DynamicListTemplate(BaseModel):
     law_ids = Column(ARRAY(Integer), nullable=True, server_default='{}')
     regulation_ids = Column(ARRAY(Integer), nullable=True, server_default='{}')
     dbt_types = Column(ARRAY(Text), nullable=True, server_default='{}')
-    knowledge_center_urls = Column(ARRAY(Text), nullable=True, server_default='{}')
-    related_links = Column(ARRAY(Text), nullable=True, server_default='{}')
     display_order = Column(Integer, nullable=False, default=0)
 
     # Relationships
@@ -46,4 +44,10 @@ class DynamicListTemplate(BaseModel):
         "DynamicListLabel",
         secondary="dynamic_list_template_label",
         back_populates="templates"
+    )
+    related_link_objects = relationship(
+        "RelatedLink",
+        secondary="dynamic_list_template_related_link",
+        back_populates="templates",
+        order_by="dynamic_list_template_related_link.c.display_order"
     )
