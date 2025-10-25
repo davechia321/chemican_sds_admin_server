@@ -19,7 +19,7 @@ class RelatedLink(BaseModel):
     )
     name = Column(String(255), nullable=False)
     url = Column(Text, nullable=False)
-    type = Column(SQLAlchemyEnum(RelatedLinkType, values_callable=lambda obj: [e.value for e in obj]), nullable=False)
+    type = Column(SQLAlchemyEnum(RelatedLinkType, values_callable=lambda obj: [e.value for e in obj], create_type=False), nullable=False)
 
     # Relationships
     templates = relationship(
