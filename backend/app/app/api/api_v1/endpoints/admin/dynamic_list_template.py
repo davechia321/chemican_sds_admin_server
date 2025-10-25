@@ -10,7 +10,7 @@ router = APIRouter()
 
 
 @router.get(
-    "/",
+    "",
     response_model=schemas.DynamicListTemplatesWithTotal,
 )
 def read_templates(
@@ -41,7 +41,7 @@ def read_templates(
     return {"total": total, "items": templates_converted}
 
 
-@router.post("/", response_model=schemas.DynamicListTemplate)
+@router.post("", response_model=schemas.DynamicListTemplate)
 def create_template(
     *,
     db: Session = Depends(deps.get_db),

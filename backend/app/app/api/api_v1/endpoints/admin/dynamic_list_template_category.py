@@ -10,7 +10,7 @@ router = APIRouter()
 
 
 @router.get(
-    "/",
+    "",
     response_model=schemas.DynamicListCategoriesWithTotal,
 )
 def read_categories(
@@ -30,7 +30,7 @@ def read_categories(
     return {"total": total, "items": categories}
 
 
-@router.post("/", response_model=schemas.DynamicListCategory)
+@router.post("", response_model=schemas.DynamicListCategory)
 def create_category(
     *,
     db: Session = Depends(deps.get_db),
