@@ -17,36 +17,48 @@ class CRUDDynamicListTemplate(
         DynamicListTemplate, DynamicListTemplateCreate, DynamicListTemplateUpdate
     ]
 ):
+    def _add_category_relationships(
+        self, db: Session, template_id: int, category_ids: list[int]
+    ) -> None:
+        """Add category relationships for a template."""
+        for category_id in category_ids:
+            template_category = DynamicListTemplateCategoryAssociation(
+                template_id=template_id, category_id=category_id
+            )
+            db.add(template_category)
+
+    def _add_label_relationships(
+        self, db: Session, template_id: int, label_ids: list[int]
+    ) -> None:
+        """Add label relationships for a template."""
+        for label_id in label_ids:
+            template_label = DynamicListTemplateLabel(
+                template_id=template_id, label_id=label_id
+            )
+            db.add(template_label)
+
     def create(
         self, db: Session, *, obj_in: DynamicListTemplateCreate
     ) -> DynamicListTemplate:
         # Extract label_ids, category_ids, and related_link_ids before creating template
-        label_ids = obj_in.label_ids if hasattr(obj_in, "label_ids") else []
-        category_ids = obj_in.category_ids if hasattr(obj_in, "category_ids") else []
-        related_link_ids = obj_in.related_link_ids if hasattr(obj_in, "related_link_ids") else []
+        label_ids = obj_in.label_ids or []
+        category_ids = obj_in.category_ids or []
+        related_link_ids = obj_in.related_link_ids or []
 
         # Create template without label_ids, category_ids, and related_link_ids
-        obj_data = obj_in.dict(exclude={"label_ids", "category_ids", "related_link_ids"})
+        obj_data = obj_in.model_dump(exclude={"label_ids", "category_ids", "related_link_ids"})
         db_obj = DynamicListTemplate(**obj_data)
         db.add(db_obj)
         db.flush()
 
         # Add category relationships
         if category_ids:
-            for category_id in category_ids:
-                template_category = DynamicListTemplateCategoryAssociation(
-                    template_id=db_obj.id, category_id=category_id
-                )
-                db.add(template_category)
+            self._add_category_relationships(db, db_obj.id, category_ids)
             db.flush()
 
         # Add label relationships
         if label_ids:
-            for label_id in label_ids:
-                template_label = DynamicListTemplateLabel(
-                    template_id=db_obj.id, label_id=label_id
-                )
-                db.add(template_label)
+            self._add_label_relationships(db, db_obj.id, label_ids)
             db.flush()
 
         # Add related_link relationships
@@ -63,6 +75,22 @@ class CRUDDynamicListTemplate(
         db.refresh(db_obj)
         return db_obj
 
+    def _remove_category_relationships(
+        self, db: Session, template_id: int
+    ) -> None:
+        """Remove all category relationships for a template."""
+        db.query(DynamicListTemplateCategoryAssociation).filter(
+            DynamicListTemplateCategoryAssociation.template_id == template_id
+        ).delete()
+
+    def _remove_label_relationships(
+        self, db: Session, template_id: int
+    ) -> None:
+        """Remove all label relationships for a template."""
+        db.query(DynamicListTemplateLabel).filter(
+            DynamicListTemplateLabel.template_id == template_id
+        ).delete()
+
     def update(
         self,
         db: Session,
@@ -71,46 +99,34 @@ class CRUDDynamicListTemplate(
         obj_in: DynamicListTemplateUpdate,
     ) -> DynamicListTemplate:
         # Extract label_ids, category_ids, and related_link_ids before updating
-        label_ids = obj_in.label_ids if hasattr(obj_in, "label_ids") else None
-        category_ids = obj_in.category_ids if hasattr(obj_in, "category_ids") else None
-        related_link_ids = obj_in.related_link_ids if hasattr(obj_in, "related_link_ids") else None
+        label_ids = obj_in.label_ids
+        category_ids = obj_in.category_ids
+        related_link_ids = obj_in.related_link_ids
 
         # Update template fields
-        obj_data = obj_in.dict(exclude={"label_ids", "category_ids", "related_link_ids"}, exclude_unset=True)
+        obj_data = obj_in.model_dump(
+            exclude={"label_ids", "category_ids", "related_link_ids"}, exclude_unset=True
+        )
         for field, value in obj_data.items():
             setattr(db_obj, field, value)
 
         # Update category relationships if provided
         if category_ids is not None:
-            # Remove existing relationships
-            db.query(DynamicListTemplateCategoryAssociation).filter(
-                DynamicListTemplateCategoryAssociation.template_id == db_obj.id
-            ).delete()
+            self._remove_category_relationships(db, db_obj.id)
             db.flush()
 
-            # Add new relationships
-            for category_id in category_ids:
-                template_category = DynamicListTemplateCategoryAssociation(
-                    template_id=db_obj.id, category_id=category_id
-                )
-                db.add(template_category)
-            db.flush()
+            if category_ids:
+                self._add_category_relationships(db, db_obj.id, category_ids)
+                db.flush()
 
         # Update label relationships if provided
         if label_ids is not None:
-            # Remove existing relationships
-            db.query(DynamicListTemplateLabel).filter(
-                DynamicListTemplateLabel.template_id == db_obj.id
-            ).delete()
+            self._remove_label_relationships(db, db_obj.id)
             db.flush()
 
-            # Add new relationships
-            for label_id in label_ids:
-                template_label = DynamicListTemplateLabel(
-                    template_id=db_obj.id, label_id=label_id
-                )
-                db.add(template_label)
-            db.flush()
+            if label_ids:
+                self._add_label_relationships(db, db_obj.id, label_ids)
+                db.flush()
 
         # Update related_link relationships if provided
         if related_link_ids is not None:

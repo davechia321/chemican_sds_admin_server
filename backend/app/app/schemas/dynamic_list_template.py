@@ -46,8 +46,7 @@ class DynamicListTemplateInDBBase(DynamicListTemplateBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        orm_mode = True
+    model_config = {"from_attributes": True}
 
 
 # Properties to return to client
@@ -60,30 +59,29 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
 
     @classmethod
     def from_orm(cls, obj):
-        # Get category names
+        """Convert ORM model to Pydantic schema."""
+        # Extract category information
         category_names = []
         category_ids = []
-        if hasattr(obj, 'categories') and obj.categories:
-            for category in obj.categories:
-                category_names.append(category.name)
-                category_ids.append(category.id)
+        for category in obj.categories or []:
+            category_names.append(category.name)
+            category_ids.append(category.id)
 
-        # Get label names grouped by type
+        # Extract and group labels by type
         law_tags = []
         business_tags = []
         labels_list = []
 
-        if hasattr(obj, 'labels') and obj.labels:
-            for label in obj.labels:
-                labels_list.append({
-                    'id': label.id,
-                    'name': label.name,
-                    'type': label.type,
-                })
-                if label.type == 'law':
-                    law_tags.append(label.name)
-                elif label.type == 'business':
-                    business_tags.append(label.name)
+        for label in obj.labels or []:
+            labels_list.append({
+                'id': label.id,
+                'name': label.name,
+                'type': label.type,
+            })
+            if label.type == 'law':
+                law_tags.append(label.name)
+            elif label.type == 'business':
+                business_tags.append(label.name)
 
         # Get related link objects
         related_link_objects_list = []
@@ -118,5 +116,4 @@ class DynamicListTemplatesWithTotal(BaseSchema):
     total: int
     items: list[DynamicListTemplate]
 
-    class Config:
-        orm_mode = True
+    model_config = {"from_attributes": True}
