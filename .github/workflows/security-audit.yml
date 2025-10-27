@@ -1,0 +1,225 @@
+name: Security Vulnerability Audit
+
+on:
+  pull_request:
+    paths:
+      - 'backend/app/poetry.lock'
+      - 'backend/app/pyproject.toml'
+  push:
+    branches:
+      - 'feature/JP-718_vunarability_check'
+    paths:
+      - 'backend/app/poetry.lock'
+      - 'backend/app/pyproject.toml'
+  workflow_dispatch:
+
+jobs:
+  detect_changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend_python: ${{ steps.filter.outputs.backend_python }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend_python:
+              - 'backend/app/poetry.lock'
+              - 'backend/app/pyproject.toml'
+
+  python_audit:
+    needs: detect_changes
+    runs-on: ubuntu-latest
+    if: needs.detect_changes.outputs.backend_python == 'true'
+    steps:
+      - uses: actions/checkout@v5
+      
+      - name: Install poetry
+        run: pipx install poetry
+      
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.9'
+      
+      # Backend Python audit
+      - name: Audit backend packages
+        if: needs.detect_changes.outputs.backend_python == 'true'
+        id: backend_audit
+        working-directory: ./backend/app
+        run: |
+          echo "::group::Backend Package Audit"
+          # Install all dependencies (including dev) to audit them
+          poetry install --no-root
+          
+          # Install pip-audit in the poetry environment
+          poetry run pip install pip-audit
+          
+          # Save JSON for reporting (ignore exit code for this)
+          poetry run pip-audit --format json > ../../backend-audit.json || true
+          # Run pip-audit again - this will fail the step if vulnerabilities found
+          poetry run pip-audit
+          echo "::endgroup::"
+      
+      # Parse and summarize Python audit results (runs even if audit failed)
+      - name: Parse Python audit results
+        if: always()
+        id: parse_python
+        run: |
+          # Create summary report
+          echo "# Python Audit Results" > python-summary.txt
+          echo "" >> python-summary.txt
+          
+          total_critical=0
+          total_high=0
+          total_moderate=0
+          affected_packages=""
+          
+          for file in backend-audit.json; do
+            if [ -f "$file" ]; then
+              location=$(echo $file | sed 's/-audit.json//')
+              echo "## $location" >> python-summary.txt
+              
+              if command -v jq &> /dev/null; then
+                # Count vulnerabilities (pip-audit 2.x format uses dependencies array)
+                vuln_count=$(jq -r '[.dependencies[]?.vulns[]?] | length' $file 2>/dev/null || echo "0")
+                echo "  - Total vulnerabilities: $vuln_count" >> python-summary.txt
+                
+                # Extract unique package names with vulnerabilities
+                packages=$(jq -r '.dependencies[]? | select(.vulns | length > 0) | .name' $file 2>/dev/null | sort -u | head -10 | tr '\n' ', ' | sed 's/,$//')
+                if [ ! -z "$packages" ]; then
+                  echo "  - Affected packages: $packages" >> python-summary.txt
+                  affected_packages="$affected_packages$location: $packages; "
+                fi
+                
+                # Try to categorize by severity if available
+                critical=$(jq -r '[.dependencies[]?.vulns[]? | select(.severity == "critical" or .severity == "CRITICAL")] | length' $file 2>/dev/null || echo "0")
+                high=$(jq -r '[.dependencies[]?.vulns[]? | select(.severity == "high" or .severity == "HIGH")] | length' $file 2>/dev/null || echo "0")
+                
+                total_critical=$((total_critical + critical))
+                total_high=$((total_high + high))
+                total_moderate=$((total_moderate + vuln_count - critical - high))
+                
+                if [ $critical -gt 0 ] || [ $high -gt 0 ]; then
+                  echo "  - Critical: $critical, High: $high, Other: $((vuln_count - critical - high))" >> python-summary.txt
+                fi
+              fi
+              echo "" >> python-summary.txt
+            fi
+          done
+          
+          echo "TOTAL_CRITICAL=$total_critical" >> $GITHUB_OUTPUT
+          echo "TOTAL_HIGH=$total_high" >> $GITHUB_OUTPUT
+          echo "TOTAL_MODERATE=$total_moderate" >> $GITHUB_OUTPUT
+          echo "AFFECTED_PACKAGES=$affected_packages" >> $GITHUB_OUTPUT
+          
+          # Save summary
+          cat python-summary.txt
+      
+      - name: Upload Python audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-audit-results
+          path: |
+            *-audit.json
+            python-summary.txt
+          retention-days: 30
+
+  notify_slack:
+    needs: [detect_changes, python_audit]
+    runs-on: ubuntu-latest
+    if: always() && needs.python_audit.result == 'failure'
+    steps:
+      - uses: actions/checkout@v5
+      
+      # Slack Webhook用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Slack Webhook'
+        id: auth_slack_webhook
+        uses: 'google-github-actions/auth@v3'
+        with:
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
+      
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+      
+      # SLACK_WEBHOOK_URLを環境変数にセット
+      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
+        run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_SECURITY_ALERT')" >> $GITHUB_ENV
+      
+      - name: Download Python audit results
+        if: needs.python_audit.result != 'skipped'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: python-audit-results
+          path: ./python-results
+      
+      - name: Prepare Slack notification
+        id: prepare
+        run: |
+          # Check if any vulnerabilities were found
+          has_vulnerabilities=false
+          
+          python_critical=0
+          python_high=0
+          python_moderate=0
+          python_low=0
+          python_packages=""
+          
+          # Parse Python results
+          if [ -f "python-results/python-summary.txt" ]; then
+            if [ -s "python-results/python-summary.txt" ]; then
+              has_vulnerabilities=true
+              python_summary=$(cat python-results/python-summary.txt)
+              
+              # Extract counts from Python JSON files
+              for file in python-results/*-audit.json; do
+                if [ -f "$file" ] && command -v jq &> /dev/null; then
+                  # Count total vulnerabilities (pip-audit 2.x format)
+                  vuln_count=$(jq -r '[.dependencies[]?.vulns[]?] | length' $file 2>/dev/null || echo "0")
+                  
+                  # Try to get severity breakdown
+                  critical=$(jq -r '[.dependencies[]?.vulns[]? | select(.severity == "critical" or .severity == "CRITICAL")] | length' $file 2>/dev/null || echo "0")
+                  high=$(jq -r '[.dependencies[]?.vulns[]? | select(.severity == "high" or .severity == "HIGH")] | length' $file 2>/dev/null || echo "0")
+                  
+                  python_critical=$((python_critical + critical))
+                  python_high=$((python_high + high))
+                  python_moderate=$((python_moderate + vuln_count - critical - high))
+                fi
+              done
+            fi
+          fi
+          
+          echo "HAS_VULNERABILITIES=$has_vulnerabilities" >> $GITHUB_OUTPUT
+          echo "PYTHON_CRITICAL=$python_critical" >> $GITHUB_OUTPUT
+          echo "PYTHON_HIGH=$python_high" >> $GITHUB_OUTPUT
+          echo "PYTHON_MODERATE=$python_moderate" >> $GITHUB_OUTPUT
+          echo "PYTHON_LOW=$python_low" >> $GITHUB_OUTPUT
+      
+      # Slackに通知
+      - name: Send Slack notification
+        if: steps.prepare.outputs.HAS_VULNERABILITIES == 'true'
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit,ref
+          custom_payload: |
+            {
+              channel: '#notice_security',
+              username: 'Security Audit Bot',
+              icon_emoji: ':warning:',
+              attachments: [{
+                color: ${{ steps.prepare.outputs.PYTHON_CRITICAL }} > 0 ? 'danger' : 'warning',
+                title: '🚨 Security Vulnerabilities Detected',
+                title_link: 'https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+                text: `Repository: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nAuthor: ${{ github.actor }}\n\n🐍 *Python Vulnerabilities (pip-audit)*\nCritical: ${{ steps.prepare.outputs.PYTHON_CRITICAL }} | High: ${{ steps.prepare.outputs.PYTHON_HIGH }} | Moderate: ${{ steps.prepare.outputs.PYTHON_MODERATE }} | Low: ${{ steps.prepare.outputs.PYTHON_LOW }}\n\nView full report: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
+                footer: 'GitHub Actions Security Audit'
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
