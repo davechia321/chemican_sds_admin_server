@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.models.base_model import BaseModel
-from sqlalchemy import ARRAY, Column, DateTime, ForeignKey, Integer, Sequence, String, Boolean
+from sqlalchemy import ARRAY, Column, DateTime, ForeignKey, Integer, String, Boolean
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -23,7 +23,6 @@ class DynamicList(BaseModel):
     deleted_at = Column(DateTime, default=None, nullable=True)
     id = Column(
         Integer,
-        Sequence("dynamic_list_id_seq", start=1),
         autoincrement=True,
         primary_key=True,
         nullable=False,
@@ -43,4 +42,8 @@ class DynamicList(BaseModel):
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
+    dynamic_list_template_id = Column(
+        Integer, ForeignKey("dynamic_list_template.id", ondelete="SET NULL"), nullable=True
+    )
     company = relationship("Company")
+    template = relationship("DynamicListTemplate")

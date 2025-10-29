@@ -14,6 +14,12 @@ from app.api.api_v1.endpoints.admin import company_feature as admin_company_feat
 from app.api.api_v1.endpoints.admin import dynamic_list as admin_dynamic_list
 from app.api.api_v1.endpoints.admin import \
     dynamic_list_result as admin_dynamic_list_result
+from app.api.api_v1.endpoints.admin import (
+    dynamic_list_export as admin_dynamic_list_export,
+    dynamic_list_template_category as admin_dynamic_list_template_category
+)
+from app.api.api_v1.endpoints.admin import dynamic_list_label as admin_dynamic_list_label
+from app.api.api_v1.endpoints.admin import dynamic_list_template as admin_dynamic_list_template
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
@@ -44,6 +50,24 @@ api_router.include_router(
 )
 api_router.include_router(
     admin_dynamic_list_result.router, prefix="/admin/dynamic_list_results", tags=["dynamic_list_results"]
+)
+api_router.include_router(
+    admin_dynamic_list_export.router, prefix="/admin/dynamic_list_export", tags=["dynamic_list_export"]
+)
+api_router.include_router(
+    admin_dynamic_list_template_category.router,
+    prefix="/admin/dynamiclist-categories",
+    tags=["dynamiclist_categories"]
+)
+api_router.include_router(
+    admin_dynamic_list_label.router,
+    prefix="/admin/dynamiclist-labels",
+    tags=["dynamiclist_labels"]
+)
+api_router.include_router(
+    admin_dynamic_list_template.router,
+    prefix="/admin/dynamiclist-templates",
+    tags=["dynamiclist_templates"]
 )
 api_router.include_router(
     admin_assistant_log.router,

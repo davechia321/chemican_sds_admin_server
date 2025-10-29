@@ -80,7 +80,7 @@ class Settings(BaseSettings):
         else:
             return PostgresDsn.build(
                 scheme="postgresql",
-                usenamer=values.data.get("SDS_SCAN_DB_USER_NAME"),
+                username=values.data.get("SDS_SCAN_DB_USER_NAME"),
                 password=values.data.get("SDS_SCAN_DB_PASSWORD"),
                 host=values.data.get("SDS_SCAN_DB_HOST"),
                 path=f"{values.data.get('SDS_SCAN_DB_DATABASE') or ''}",
@@ -177,6 +177,12 @@ class Settings(BaseSettings):
         elif isinstance(v, (list, str)):
             return v
         raise ValueError(v)
+    
+    # Cloud Function settings for dbt execution
+    DBT_PREVIEW_CLOUD_FUNCTION_URL: Optional[str] = None
+
+    # BigQuery settings
+    BIGQUERY_DESTINATION_DATASET_ID: Optional[str] = None
 
     class Config:
         case_sensitive = True
