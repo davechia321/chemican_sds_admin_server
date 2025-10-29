@@ -1,7 +1,4 @@
 import pytest
-from datetime import datetime
-from typing import List
-
 from app.schemas.sds_section3 import SdsSection3MaterialBase
 
 @pytest.mark.parametrize(
