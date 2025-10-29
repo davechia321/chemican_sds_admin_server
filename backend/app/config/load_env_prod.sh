@@ -78,4 +78,4 @@ export PENDING_PDFANALYSIS_QUEUE_NAME=$(gcloud secrets versions access latest --
 export PDF_ANALYSIS_EXECUTION_URL=$(gcloud secrets versions access latest --secret="PROD_PDF_ANALYSIS_EXECUTION_URL")
 
 # 2025-10-29 added
-DBT_PREVIEW_CLOUD_FUNCTION_URL=$(gcloud secrets versions access latest --secret="DBT_PREVIEW_CLOUD_FUNCTION_URL")
+export DBT_PREVIEW_CLOUD_FUNCTION_URL=$(gcloud secrets versions access latest --secret="DBT_PREVIEW_CLOUD_FUNCTION_URL")
