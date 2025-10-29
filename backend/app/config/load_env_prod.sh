@@ -76,3 +76,6 @@ export PDF_ANALYSIS_CLOUD_TASKS_PROJECT_ID=$(gcloud secrets versions access late
 export PDF_ANALYSIS_CLOUD_TASKS_LOCATION=$(gcloud secrets versions access latest --secret="PROD_PDF_ANALYSIS_CLOUD_TASKS_LOCATION")
 export PENDING_PDFANALYSIS_QUEUE_NAME=$(gcloud secrets versions access latest --secret="PROD_PENDING_PDFANALYSIS_QUEUE_NAME")
 export PDF_ANALYSIS_EXECUTION_URL=$(gcloud secrets versions access latest --secret="PROD_PDF_ANALYSIS_EXECUTION_URL")
+
+# 2025-10-29 added
+DBT_PREVIEW_CLOUD_FUNCTION_URL=$(gcloud secrets versions access latest --secret="DBT_PREVIEW_CLOUD_FUNCTION_URL")
