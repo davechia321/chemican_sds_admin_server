@@ -19,6 +19,9 @@ from .crud_department import department
 from .crud_department_user import department_user
 from .crud_dynamic_list import dynamic_list
 from .crud_dynamic_list_result import dynamic_list_result
+from .crud_dynamic_list_template_category import dynamic_list_category
+from .crud_dynamic_list_label import dynamic_list_label
+from .crud_dynamic_list_template import dynamic_list_template
 from .crud_sds import sds
 from .crud_sds_department import sds_department
 from .crud_sds_section import sds_section
