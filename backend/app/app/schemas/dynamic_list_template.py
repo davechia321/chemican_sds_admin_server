@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional, List
 
 from app.schemas.base import BaseSchema
+from app.schemas.related_link import RelatedLink
 from pydantic import computed_field
 
 
@@ -15,14 +16,13 @@ class DynamicListTemplateBase(BaseSchema):
     law_ids: Optional[list[int]] = []
     regulation_ids: Optional[list[int]] = []
     dbt_types: Optional[list[str]] = []
-    knowledge_center_urls: Optional[list[str]] = []
-    related_links: Optional[list[str]] = []
     display_order: Optional[int] = None
 
 
 # Properties to receive via API on creation
 class DynamicListTemplateCreate(DynamicListTemplateBase):
     label_ids: Optional[list[int]] = []
+    related_link_ids: Optional[list[int]] = []
 
 
 # Properties to receive via API on update
@@ -35,10 +35,9 @@ class DynamicListTemplateUpdate(BaseSchema):
     law_ids: Optional[list[int]] = None
     regulation_ids: Optional[list[int]] = None
     dbt_types: Optional[list[str]] = None
-    knowledge_center_urls: Optional[list[str]] = None
-    related_links: Optional[list[str]] = None
     display_order: Optional[int] = None
     label_ids: Optional[list[int]] = []
+    related_link_ids: Optional[list[int]] = []
 
 
 # Properties stored in DB
@@ -57,6 +56,7 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
     law_tags: List[str] = []
     business_tags: List[str] = []
     labels: Optional[list] = []
+    related_link_objects: Optional[List[RelatedLink]] = []
 
     @classmethod
     def from_orm(cls, obj):
@@ -80,6 +80,13 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
                 elif label.type == 'business':
                     business_tags.append(label.name)
 
+        # Get related link objects
+        related_link_objects_list = []
+        if hasattr(obj, 'related_link_objects') and obj.related_link_objects:
+            related_link_objects_list = [
+                RelatedLink.from_orm(link) for link in obj.related_link_objects
+            ]
+
         return cls(
             id=obj.id,
             name=obj.name,
@@ -90,8 +97,6 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
             law_ids=obj.law_ids or [],
             regulation_ids=obj.regulation_ids or [],
             dbt_types=obj.dbt_types or [],
-            knowledge_center_urls=obj.knowledge_center_urls or [],
-            related_links=obj.related_links or [],
             display_order=obj.display_order,
             created_at=obj.created_at,
             updated_at=obj.updated_at,
@@ -99,6 +104,7 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
             law_tags=law_tags,
             business_tags=business_tags,
             labels=labels_list,
+            related_link_objects=related_link_objects_list,
         )
 
 

@@ -3,6 +3,7 @@ from typing import Optional
 from app.crud.base import CRUDBase
 from app.models.dynamic_list_template import DynamicListTemplate
 from app.models.dynamic_list_template_label import DynamicListTemplateLabel
+from app.models.dynamic_list_template_related_link import DynamicListTemplateRelatedLink
 from app.schemas.dynamic_list_template import (
     DynamicListTemplateCreate,
     DynamicListTemplateUpdate,
@@ -18,11 +19,12 @@ class CRUDDynamicListTemplate(
     def create(
         self, db: Session, *, obj_in: DynamicListTemplateCreate
     ) -> DynamicListTemplate:
-        # Extract label_ids before creating template
+        # Extract label_ids and related_link_ids before creating template
         label_ids = obj_in.label_ids if hasattr(obj_in, "label_ids") else []
+        related_link_ids = obj_in.related_link_ids if hasattr(obj_in, "related_link_ids") else []
 
-        # Create template without label_ids
-        obj_data = obj_in.dict(exclude={"label_ids"})
+        # Create template without label_ids and related_link_ids
+        obj_data = obj_in.dict(exclude={"label_ids", "related_link_ids"})
         db_obj = DynamicListTemplate(**obj_data)
         db.add(db_obj)
         db.flush()
@@ -36,6 +38,17 @@ class CRUDDynamicListTemplate(
                 db.add(template_label)
             db.flush()
 
+        # Add related_link relationships
+        if related_link_ids:
+            for idx, related_link_id in enumerate(related_link_ids):
+                template_related_link = DynamicListTemplateRelatedLink(
+                    template_id=db_obj.id,
+                    related_link_id=related_link_id,
+                    display_order=idx
+                )
+                db.add(template_related_link)
+            db.flush()
+
         db.refresh(db_obj)
         return db_obj
 
@@ -46,11 +59,12 @@ class CRUDDynamicListTemplate(
         db_obj: DynamicListTemplate,
         obj_in: DynamicListTemplateUpdate,
     ) -> DynamicListTemplate:
-        # Extract label_ids before updating
+        # Extract label_ids and related_link_ids before updating
         label_ids = obj_in.label_ids if hasattr(obj_in, "label_ids") else None
+        related_link_ids = obj_in.related_link_ids if hasattr(obj_in, "related_link_ids") else None
 
         # Update template fields
-        obj_data = obj_in.dict(exclude={"label_ids"}, exclude_unset=True)
+        obj_data = obj_in.dict(exclude={"label_ids", "related_link_ids"}, exclude_unset=True)
         for field, value in obj_data.items():
             setattr(db_obj, field, value)
 
@@ -70,6 +84,24 @@ class CRUDDynamicListTemplate(
                 db.add(template_label)
             db.flush()
 
+        # Update related_link relationships if provided
+        if related_link_ids is not None:
+            # Remove existing relationships
+            db.query(DynamicListTemplateRelatedLink).filter(
+                DynamicListTemplateRelatedLink.template_id == db_obj.id
+            ).delete()
+            db.flush()
+
+            # Add new relationships
+            for idx, related_link_id in enumerate(related_link_ids):
+                template_related_link = DynamicListTemplateRelatedLink(
+                    template_id=db_obj.id,
+                    related_link_id=related_link_id,
+                    display_order=idx
+                )
+                db.add(template_related_link)
+            db.flush()
+
         db.add(db_obj)
         db.flush()
         db.refresh(db_obj)
@@ -80,6 +112,7 @@ class CRUDDynamicListTemplate(
             db.query(DynamicListTemplate)
             .options(joinedload(DynamicListTemplate.category))
             .options(joinedload(DynamicListTemplate.labels))
+            .options(joinedload(DynamicListTemplate.related_link_objects))
             .filter(DynamicListTemplate.id == id)
             .first()
         )
@@ -98,6 +131,7 @@ class CRUDDynamicListTemplate(
             db.query(DynamicListTemplate)
             .options(joinedload(DynamicListTemplate.category))
             .options(joinedload(DynamicListTemplate.labels))
+            .options(joinedload(DynamicListTemplate.related_link_objects))
         )
 
         if category_id is not None:

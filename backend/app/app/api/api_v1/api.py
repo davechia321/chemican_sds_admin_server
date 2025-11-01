@@ -20,6 +20,7 @@ from app.api.api_v1.endpoints.admin import (
 )
 from app.api.api_v1.endpoints.admin import dynamic_list_label as admin_dynamic_list_label
 from app.api.api_v1.endpoints.admin import dynamic_list_template as admin_dynamic_list_template
+from app.api.api_v1.endpoints.admin import related_link as admin_related_link
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
@@ -68,6 +69,11 @@ api_router.include_router(
     admin_dynamic_list_template.router,
     prefix="/admin/dynamiclist-templates",
     tags=["dynamiclist_templates"]
+)
+api_router.include_router(
+    admin_related_link.router,
+    prefix="/admin/related-links",
+    tags=["related_links"]
 )
 api_router.include_router(
     admin_assistant_log.router,

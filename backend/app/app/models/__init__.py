@@ -20,6 +20,8 @@ from .dynamic_list_result import DynamicListResult  # noqa
 from .dynamic_list_template import DynamicListTemplate  # noqa
 from .dynamic_list_template_category import DynamicListCategory  # noqa
 from .dynamic_list_template_label import DynamicListTemplateLabel  # noqa
+from .related_link import RelatedLink  # noqa
+from .dynamic_list_template_related_link import DynamicListTemplateRelatedLink  # noqa
 from .m_company_feature import MCompanyFeature  # noqa
 from .m_composition import MComposition  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa
