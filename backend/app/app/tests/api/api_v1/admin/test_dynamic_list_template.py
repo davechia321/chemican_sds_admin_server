@@ -24,6 +24,25 @@ def test_category(db: Session):
 
 
 @pytest.fixture
+def test_categories(db: Session):
+    """Create multiple test categories."""
+    unique_id = str(uuid.uuid4())[:8]
+    categories = []
+    for i in range(3):
+        category = crud.dynamic_list_category.create(
+            db=db,
+            obj_in=schemas.DynamicListCategoryCreate(
+                name=f"Test Category {i} {unique_id}",
+                description=f"Test category {i} description",
+                display_order=i + 1,
+            ),
+        )
+        categories.append(category)
+    db.commit()
+    return categories
+
+
+@pytest.fixture
 def test_labels(db: Session):
     """Create test labels."""
     unique_id = str(uuid.uuid4())[:8]
@@ -61,7 +80,7 @@ def test_create_template(
     data = {
         "name": f"Test Template {unique_id}",
         "overview": "Test overview",
-        "category_id": test_category.id,
+        "category_ids": [test_category.id],
         "label_ids": [test_labels["law"].id, test_labels["business"].id],
         "country_code": "JP",
         "is_free": True,
@@ -77,7 +96,7 @@ def test_create_template(
     content = r.json()
     assert content["name"] == data["name"]
     assert content["overview"] == data["overview"]
-    assert content["category_id"] == data["category_id"]
+    assert content["category_ids"] == data["category_ids"]
     assert content["country_code"] == data["country_code"]
     assert content["is_free"] == data["is_free"]
     assert content["display_order"] == data["display_order"]
@@ -102,7 +121,7 @@ def test_read_templates(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template 1 {unique_id}",
             overview="Overview 1",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
             is_free=True,
@@ -114,7 +133,7 @@ def test_read_templates(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template 2 {unique_id}",
             overview="Overview 2",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             label_ids=[test_labels["business"].id],
             country_code="US",
             is_free=False,
@@ -150,7 +169,7 @@ def test_read_template_by_id(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Test Template {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
             is_free=True,
@@ -196,7 +215,7 @@ def test_update_template(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Original Template {unique_id}",
             overview="Original overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
             is_free=True,
@@ -208,7 +227,7 @@ def test_update_template(
     data = {
         "name": f"Updated Template {unique_id}",
         "overview": "Updated overview",
-        "category_id": test_category.id,
+        "category_ids": [test_category.id],
         "label_ids": [test_labels["business"].id],
         "country_code": "US",
         "is_free": False,
@@ -268,7 +287,7 @@ def test_delete_template(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Test Template {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
             is_free=True,
@@ -319,7 +338,7 @@ def test_filter_templates_by_category(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template 1 {unique_id}",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             country_code="JP",
             display_order=1,
         ),
@@ -328,7 +347,7 @@ def test_filter_templates_by_category(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template 2 {unique_id}",
-            category_id=category2.id,
+            category_ids=[category2.id],
             country_code="JP",
             display_order=2,
         ),
@@ -339,7 +358,7 @@ def test_filter_templates_by_category(
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert all(item["category_id"] == test_category.id for item in content["items"])
+    assert all(test_category.id in item["category_ids"] for item in content["items"])
 
 
 def test_filter_templates_by_is_free(
@@ -354,7 +373,7 @@ def test_filter_templates_by_is_free(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Free Template {unique_id}",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             country_code="JP",
             is_free=True,
             display_order=1,
@@ -364,7 +383,7 @@ def test_filter_templates_by_is_free(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Paid Template {unique_id}",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             country_code="JP",
             is_free=False,
             display_order=2,
@@ -391,7 +410,7 @@ def test_filter_templates_by_country_code(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"JP Template {unique_id}",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             country_code="JP",
             display_order=1,
         ),
@@ -400,7 +419,7 @@ def test_filter_templates_by_country_code(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"US Template {unique_id}",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             country_code="US",
             display_order=2,
         ),
@@ -428,7 +447,7 @@ def test_pagination(
             db=db,
             obj_in=schemas.DynamicListTemplateCreate(
                 name=f"Template {i} {unique_id}",
-                category_id=test_category.id,
+                category_ids=[test_category.id],
                 country_code="JP",
                 display_order=i,
             ),
@@ -487,7 +506,7 @@ def test_create_template_with_related_links(
     data = {
         "name": f"Test Template with Links {unique_id}",
         "overview": "Test overview",
-        "category_id": test_category.id,
+        "category_ids": [test_category.id],
         "related_link_ids": [test_related_links["knowledge"].id, test_related_links["related"].id],
         "country_code": "JP",
         "is_free": True,
@@ -511,6 +530,40 @@ def test_create_template_with_related_links(
     assert test_related_links["related"].id in link_ids
 
 
+def test_create_template_with_multiple_categories(
+    client: TestClient,
+    db: Session,
+    test_categories,
+    test_labels,
+    request_as_admin,
+) -> None:
+    """Test creating a template with multiple categories."""
+    unique_id = str(uuid.uuid4())[:8]
+    category_ids = [cat.id for cat in test_categories]
+    
+    data = {
+        "name": f"Multi-Category Template {unique_id}",
+        "overview": "Template with multiple categories",
+        "category_ids": category_ids,
+        "label_ids": [test_labels["law"].id],
+        "country_code": "JP",
+        "is_free": True,
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert set(content["category_ids"]) == set(category_ids)
+    assert len(content["categories"]) == 3
+    assert "id" in content
+
+
 def test_update_template_add_related_links(
     client: TestClient,
     db: Session,
@@ -527,7 +580,7 @@ def test_update_template_add_related_links(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template without links {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             country_code="JP",
             is_free=True,
             display_order=1,
@@ -552,6 +605,47 @@ def test_update_template_add_related_links(
     assert content["related_link_objects"][0]["id"] == test_related_links["knowledge"].id
 
 
+def test_update_template_add_categories(
+    client: TestClient,
+    db: Session,
+    test_categories,
+    test_labels,
+    request_as_admin,
+) -> None:
+    """Test updating a template to add more categories."""
+    unique_id = str(uuid.uuid4())[:8]
+    # Create template with single category
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Single Category Template {unique_id}",
+            overview="Test overview",
+            category_ids=[test_categories[0].id],
+            label_ids=[test_labels["law"].id],
+            country_code="JP",
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to have all three categories
+    category_ids = [cat.id for cat in test_categories]
+    data = {
+        "name": template.name,
+        "category_ids": category_ids,
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert set(content["category_ids"]) == set(category_ids)
+    assert len(content["categories"]) == 3
+
+
 def test_update_template_replace_related_links(
     client: TestClient,
     db: Session,
@@ -568,7 +662,7 @@ def test_update_template_replace_related_links(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template with one link {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id],
             country_code="JP",
             is_free=True,
@@ -594,6 +688,48 @@ def test_update_template_replace_related_links(
     assert content["related_link_objects"][0]["id"] == test_related_links["related"].id
 
 
+def test_update_template_remove_categories(
+    client: TestClient,
+    db: Session,
+    test_categories,
+    test_labels,
+    request_as_admin,
+) -> None:
+    """Test updating a template to remove categories."""
+    unique_id = str(uuid.uuid4())[:8]
+    category_ids = [cat.id for cat in test_categories]
+    
+    # Create template with all categories
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Multi Category Template {unique_id}",
+            overview="Test overview",
+            category_ids=category_ids,
+            label_ids=[test_labels["law"].id],
+            country_code="JP",
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to have only first category
+    data = {
+        "name": template.name,
+        "category_ids": [test_categories[0].id],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["category_ids"] == [test_categories[0].id]
+    assert len(content["categories"]) == 1
+
+
 def test_update_template_remove_related_links(
     client: TestClient,
     db: Session,
@@ -610,7 +746,7 @@ def test_update_template_remove_related_links(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template with links {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id, test_related_links["related"].id],
             country_code="JP",
             is_free=True,
@@ -635,6 +771,47 @@ def test_update_template_remove_related_links(
     assert len(content["related_link_objects"]) == 0
 
 
+def test_update_template_replace_categories(
+    client: TestClient,
+    db: Session,
+    test_categories,
+    test_labels,
+    request_as_admin,
+) -> None:
+    """Test updating a template to replace categories with different ones."""
+    unique_id = str(uuid.uuid4())[:8]
+    
+    # Create template with first two categories
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template {unique_id}",
+            overview="Test overview",
+            category_ids=[test_categories[0].id, test_categories[1].id],
+            label_ids=[test_labels["law"].id],
+            country_code="JP",
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to have last two categories
+    data = {
+        "name": template.name,
+        "category_ids": [test_categories[1].id, test_categories[2].id],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert set(content["category_ids"]) == {test_categories[1].id, test_categories[2].id}
+    assert len(content["categories"]) == 2
+
+
 def test_read_template_with_related_links(
     client: TestClient,
     db: Session,
@@ -651,7 +828,7 @@ def test_read_template_with_related_links(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template with links {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id],
             country_code="JP",
             is_free=True,
@@ -694,7 +871,7 @@ def test_delete_template_removes_junction_records(
         obj_in=schemas.DynamicListTemplateCreate(
             name=f"Template to delete {unique_id}",
             overview="Test overview",
-            category_id=test_category.id,
+            category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id],
             country_code="JP",
             is_free=True,
@@ -716,3 +893,119 @@ def test_delete_template_removes_junction_records(
     # Verify related link still exists (should not be cascade deleted)
     related_link = crud.related_link.get_by_id(db=db, id=test_related_links["knowledge"].id)
     assert related_link is not None
+
+
+def test_filter_by_category_with_multiple_categories(
+    client: TestClient,
+    db: Session,
+    test_categories,
+    request_as_admin,
+) -> None:
+    """Test filtering templates when they belong to multiple categories."""
+    unique_id = str(uuid.uuid4())[:8]
+    
+    # Create template that belongs to categories 0 and 1
+    template1 = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template 1 {unique_id}",
+            category_ids=[test_categories[0].id, test_categories[1].id],
+            country_code="JP",
+            display_order=1,
+        ),
+    )
+    
+    # Create template that belongs only to category 2
+    template2 = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template 2 {unique_id}",
+            category_ids=[test_categories[2].id],
+            country_code="JP",
+            display_order=2,
+        ),
+    )
+    db.commit()
+
+    # Filter by category 0 - should return template1
+    r = client.get(f"/api/v1/admin/dynamiclist-templates?category_id={test_categories[0].id}")
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    template_ids = [item["id"] for item in content["items"]]
+    assert template1.id in template_ids
+    assert template2.id not in template_ids
+
+    # Filter by category 2 - should return template2
+    r = client.get(f"/api/v1/admin/dynamiclist-templates?category_id={test_categories[2].id}")
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    template_ids = [item["id"] for item in content["items"]]
+    assert template2.id in template_ids
+    assert template1.id not in template_ids
+
+
+def test_template_with_empty_categories(
+    client: TestClient,
+    db: Session,
+    test_labels,
+    request_as_admin,
+) -> None:
+    """Test creating a template with empty categories list."""
+    unique_id = str(uuid.uuid4())[:8]
+    
+    data = {
+        "name": f"No Category Template {unique_id}",
+        "overview": "Template without categories",
+        "category_ids": [],
+        "label_ids": [test_labels["law"].id],
+        "country_code": "JP",
+        "is_free": True,
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["category_ids"] == []
+    assert content["categories"] == []
+
+
+def test_read_template_with_multiple_categories(
+    client: TestClient,
+    db: Session,
+    test_categories,
+    test_labels,
+    request_as_admin,
+) -> None:
+    """Test reading a template that has multiple categories."""
+    unique_id = str(uuid.uuid4())[:8]
+    category_ids = [cat.id for cat in test_categories]
+    
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Multi-Category Template {unique_id}",
+            overview="Test overview",
+            category_ids=category_ids,
+            label_ids=[test_labels["law"].id, test_labels["business"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    r = client.get(f"/api/v1/admin/dynamiclist-templates/{template.id}")
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["id"] == template.id
+    assert set(content["category_ids"]) == set(category_ids)
+    assert len(content["categories"]) == 3
+    # Verify all category names are present
+    category_names = [cat.name for cat in test_categories]
+    assert set(content["categories"]) == set(category_names)

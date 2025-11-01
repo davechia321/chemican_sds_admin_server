@@ -1,6 +1,13 @@
 from app.models.base_model import BaseModel
 from app.constant.enum import RelatedLinkType
-from sqlalchemy import Column, Integer, String, Text, Index, Enum as SQLAlchemyEnum
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    Index,
+    Enum as SQLAlchemyEnum,
+)
 from sqlalchemy.orm import relationship
 
 
@@ -19,7 +26,14 @@ class RelatedLink(BaseModel):
     )
     name = Column(String(255), nullable=False)
     url = Column(Text, nullable=False)
-    type = Column(SQLAlchemyEnum(RelatedLinkType, values_callable=lambda obj: [e.value for e in obj], create_type=False), nullable=False)
+    type = Column(
+        SQLAlchemyEnum(
+            RelatedLinkType,
+            values_callable=lambda obj: [e.value for e in obj],
+            create_type=False,
+        ),
+        nullable=False,
+    )
 
     # Relationships
     templates = relationship(
