@@ -18,6 +18,7 @@ class DynamicList(BaseSchema):
     company_id: str
     last_count: int = 0
     is_query_ready: bool
+    suspended_at: Optional[datetime] = None
     pass
 
 
