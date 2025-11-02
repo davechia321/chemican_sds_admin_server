@@ -90,6 +90,10 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
                 RelatedLink.from_orm(link) for link in obj.related_link_objects
             ]
 
+        # Extract law and regulation IDs from relationships
+        law_ids_list = [law.id for law in obj.laws] if hasattr(obj, 'laws') and obj.laws else []
+        regulation_ids_list = [reg.id for reg in obj.regulations] if hasattr(obj, 'regulations') and obj.regulations else []
+
         return cls(
             id=obj.id,
             name=obj.name,
@@ -97,8 +101,8 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
             is_free=obj.is_free,
             country_code=obj.country_code,
             category_ids=category_ids,
-            law_ids=obj.law_ids or [],
-            regulation_ids=obj.regulation_ids or [],
+            law_ids=law_ids_list,
+            regulation_ids=regulation_ids_list,
             dbt_types=obj.dbt_types or [],
             display_order=obj.display_order,
             created_at=obj.created_at,

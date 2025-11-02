@@ -1,0 +1,51 @@
+from typing import Optional, List
+from sqlalchemy.orm import Session
+from app.crud.base import CRUDBase
+from app.models.m_regulation import MRegulation
+
+
+class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
+    def get_multi(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 100,
+        search: Optional[str] = None,
+        law_id: Optional[int] = None,
+        law_ids: Optional[List[int]] = None,
+    ) -> list[MRegulation]:
+        query = db.query(MRegulation)
+
+        if search:
+            query = query.filter(MRegulation.name.ilike(f"%{search}%"))
+
+        if law_ids is not None and len(law_ids) > 0:
+            query = query.filter(MRegulation.law_id.in_(law_ids))
+        elif law_id is not None:
+            query = query.filter(MRegulation.law_id == law_id)
+
+        return query.order_by(MRegulation.id).offset(skip).limit(limit).all()
+
+    def count(
+        self,
+        db: Session,
+        *,
+        search: Optional[str] = None,
+        law_id: Optional[int] = None,
+        law_ids: Optional[List[int]] = None,
+    ) -> int:
+        query = db.query(MRegulation)
+
+        if search:
+            query = query.filter(MRegulation.name.ilike(f"%{search}%"))
+
+        if law_ids is not None and len(law_ids) > 0:
+            query = query.filter(MRegulation.law_id.in_(law_ids))
+        elif law_id is not None:
+            query = query.filter(MRegulation.law_id == law_id)
+
+        return query.count()
+
+
+m_regulation = CRUDMRegulation(MRegulation)

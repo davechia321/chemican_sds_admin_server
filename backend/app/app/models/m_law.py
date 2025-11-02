@@ -12,6 +12,8 @@ class MLaw(BaseModel):
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String, index=True)
+    name_ja = Column(String, nullable=False, server_default='-')
+    name_en = Column(String, nullable=False, server_default='-')
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -19,4 +21,3 @@ class MLaw(BaseModel):
         onupdate=current_timestamp(),
         nullable=False,
     )
-    deleted_at = Column(DateTime, default=None, nullable=True)

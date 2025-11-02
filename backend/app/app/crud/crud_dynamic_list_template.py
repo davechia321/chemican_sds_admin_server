@@ -5,6 +5,8 @@ from app.models.dynamic_list_template import DynamicListTemplate
 from app.models.dynamic_list_template_label import DynamicListTemplateLabel
 from app.models.dynamic_list_template_related_link import DynamicListTemplateRelatedLink
 from app.models.dynamic_list_template_category_association import DynamicListTemplateCategoryAssociation
+from app.models.dynamic_list_template_law import DynamicListTemplateLaw
+from app.models.dynamic_list_template_regulation import DynamicListTemplateRegulation
 from app.schemas.dynamic_list_template import (
     DynamicListTemplateCreate,
     DynamicListTemplateUpdate,
@@ -40,13 +42,15 @@ class CRUDDynamicListTemplate(
     def create(
         self, db: Session, *, obj_in: DynamicListTemplateCreate
     ) -> DynamicListTemplate:
-        # Extract label_ids, category_ids, and related_link_ids before creating template
+        # Extract relationship IDs before creating template
         label_ids = obj_in.label_ids or []
         category_ids = obj_in.category_ids or []
         related_link_ids = obj_in.related_link_ids or []
+        law_ids = obj_in.law_ids or []
+        regulation_ids = obj_in.regulation_ids or []
 
-        # Create template without label_ids, category_ids, and related_link_ids
-        obj_data = obj_in.model_dump(exclude={"label_ids", "category_ids", "related_link_ids"})
+        # Create template without relationship IDs
+        obj_data = obj_in.model_dump(exclude={"label_ids", "category_ids", "related_link_ids", "law_ids", "regulation_ids"})
         db_obj = DynamicListTemplate(**obj_data)
         db.add(db_obj)
         db.flush()
@@ -59,6 +63,16 @@ class CRUDDynamicListTemplate(
         # Add label relationships
         if label_ids:
             self._add_label_relationships(db, db_obj.id, label_ids)
+            db.flush()
+
+        # Add law relationships
+        if law_ids:
+            self._add_law_relationships(db, db_obj.id, law_ids)
+            db.flush()
+
+        # Add regulation relationships
+        if regulation_ids:
+            self._add_regulation_relationships(db, db_obj.id, regulation_ids)
             db.flush()
 
         # Add related_link relationships
@@ -91,6 +105,42 @@ class CRUDDynamicListTemplate(
             DynamicListTemplateLabel.template_id == template_id
         ).delete()
 
+    def _add_law_relationships(
+        self, db: Session, template_id: int, law_ids: list[int]
+    ) -> None:
+        """Add law relationships for a template."""
+        for law_id in law_ids:
+            template_law = DynamicListTemplateLaw(
+                template_id=template_id, law_id=law_id
+            )
+            db.add(template_law)
+
+    def _remove_law_relationships(
+        self, db: Session, template_id: int
+    ) -> None:
+        """Remove all law relationships for a template."""
+        db.query(DynamicListTemplateLaw).filter(
+            DynamicListTemplateLaw.template_id == template_id
+        ).delete()
+
+    def _add_regulation_relationships(
+        self, db: Session, template_id: int, regulation_ids: list[int]
+    ) -> None:
+        """Add regulation relationships for a template."""
+        for regulation_id in regulation_ids:
+            template_regulation = DynamicListTemplateRegulation(
+                template_id=template_id, regulation_id=regulation_id
+            )
+            db.add(template_regulation)
+
+    def _remove_regulation_relationships(
+        self, db: Session, template_id: int
+    ) -> None:
+        """Remove all regulation relationships for a template."""
+        db.query(DynamicListTemplateRegulation).filter(
+            DynamicListTemplateRegulation.template_id == template_id
+        ).delete()
+
     def update(
         self,
         db: Session,
@@ -98,14 +148,23 @@ class CRUDDynamicListTemplate(
         db_obj: DynamicListTemplate,
         obj_in: DynamicListTemplateUpdate,
     ) -> DynamicListTemplate:
-        # Extract label_ids, category_ids, and related_link_ids before updating
+        # Extract relationship IDs before updating
         label_ids = obj_in.label_ids
         category_ids = obj_in.category_ids
         related_link_ids = obj_in.related_link_ids
+        law_ids = obj_in.law_ids
+        regulation_ids = obj_in.regulation_ids
 
         # Update template fields
         obj_data = obj_in.model_dump(
-            exclude={"label_ids", "category_ids", "related_link_ids"}, exclude_unset=True
+            exclude={
+                "label_ids",
+                "category_ids",
+                "related_link_ids",
+                "law_ids",
+                "regulation_ids",
+            },
+            exclude_unset=True,
         )
         for field, value in obj_data.items():
             setattr(db_obj, field, value)
@@ -126,6 +185,26 @@ class CRUDDynamicListTemplate(
 
             if label_ids:
                 self._add_label_relationships(db, db_obj.id, label_ids)
+                db.flush()
+
+        # Update law relationships if provided
+        if law_ids is not None:
+            self._remove_law_relationships(db, db_obj.id)
+            db.flush()
+
+            if law_ids:
+                self._add_law_relationships(db, db_obj.id, law_ids)
+                db.flush()
+
+        # Update regulation relationships if provided
+        if regulation_ids is not None:
+            self._remove_regulation_relationships(db, db_obj.id)
+            db.flush()
+
+            if regulation_ids:
+                self._add_regulation_relationships(
+                    db, db_obj.id, regulation_ids
+                )
                 db.flush()
 
         # Update related_link relationships if provided
@@ -157,6 +236,8 @@ class CRUDDynamicListTemplate(
             .options(joinedload(DynamicListTemplate.categories))
             .options(joinedload(DynamicListTemplate.labels))
             .options(joinedload(DynamicListTemplate.related_link_objects))
+            .options(joinedload(DynamicListTemplate.laws))
+            .options(joinedload(DynamicListTemplate.regulations))
             .filter(DynamicListTemplate.id == id)
             .first()
         )
@@ -176,6 +257,8 @@ class CRUDDynamicListTemplate(
             .options(joinedload(DynamicListTemplate.categories))
             .options(joinedload(DynamicListTemplate.labels))
             .options(joinedload(DynamicListTemplate.related_link_objects))
+            .options(joinedload(DynamicListTemplate.laws))
+            .options(joinedload(DynamicListTemplate.regulations))
         )
 
         if category_id is not None:
