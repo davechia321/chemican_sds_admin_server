@@ -494,6 +494,32 @@ def test_related_links(db: Session):
     return {"knowledge": knowledge_link, "related": related_link}
 
 
+@pytest.fixture
+def test_laws(db: Session):
+    """Get existing m_law records for testing."""
+    from app.models.m_law import MLaw
+    # Use existing law records from database
+    laws = db.query(MLaw).filter(MLaw.id.in_([100000000, 100010000, 100020000])).all()
+    return {
+        "law1": laws[0] if len(laws) > 0 else None,
+        "law2": laws[1] if len(laws) > 1 else None,
+        "law3": laws[2] if len(laws) > 2 else None,
+    }
+
+
+@pytest.fixture
+def test_regulations(db: Session):
+    """Get existing m_regulation records for testing."""
+    from app.models.m_regulation import MRegulation
+    # Use existing regulation records from database
+    regulations = db.query(MRegulation).filter(MRegulation.id.in_([200000000, 200000001, 200040000])).all()
+    return {
+        "reg1": regulations[0] if len(regulations) > 0 else None,
+        "reg2": regulations[1] if len(regulations) > 1 else None,
+        "reg3": regulations[2] if len(regulations) > 2 else None,
+    }
+
+
 def test_create_template_with_related_links(
     client: TestClient,
     db: Session,
@@ -984,7 +1010,7 @@ def test_read_template_with_multiple_categories(
     """Test reading a template that has multiple categories."""
     unique_id = str(uuid.uuid4())[:8]
     category_ids = [cat.id for cat in test_categories]
-    
+
     template = crud.dynamic_list_template.create(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
@@ -1009,3 +1035,355 @@ def test_read_template_with_multiple_categories(
     # Verify all category names are present
     category_names = [cat.name for cat in test_categories]
     assert set(content["categories"]) == set(category_names)
+
+
+def test_create_template_with_law_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_laws,
+    request_as_admin,
+) -> None:
+    """Test creating a template with law_ids."""
+    unique_id = str(uuid.uuid4())[:8]
+    law_ids = [test_laws["law1"].id, test_laws["law2"].id]
+
+    data = {
+        "name": f"Test Template with Laws {unique_id}",
+        "overview": "Test overview",
+        "category_ids": [test_category.id],
+        "law_ids": law_ids,
+        "country_code": "JP",
+        "is_free": True,
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert "law_ids" in content
+    assert set(content["law_ids"]) == set(law_ids)
+
+
+def test_create_template_with_regulation_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_regulations,
+    request_as_admin,
+) -> None:
+    """Test creating a template with regulation_ids."""
+    unique_id = str(uuid.uuid4())[:8]
+    regulation_ids = [test_regulations["reg1"].id, test_regulations["reg2"].id]
+
+    data = {
+        "name": f"Test Template with Regulations {unique_id}",
+        "overview": "Test overview",
+        "category_ids": [test_category.id],
+        "regulation_ids": regulation_ids,
+        "country_code": "JP",
+        "is_free": True,
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert "regulation_ids" in content
+    assert set(content["regulation_ids"]) == set(regulation_ids)
+
+
+def test_create_template_with_laws_and_regulations(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_laws,
+    test_regulations,
+    request_as_admin,
+) -> None:
+    """Test creating a template with both law_ids and regulation_ids."""
+    unique_id = str(uuid.uuid4())[:8]
+    law_ids = [test_laws["law1"].id]
+    regulation_ids = [test_regulations["reg1"].id, test_regulations["reg2"].id]
+
+    data = {
+        "name": f"Test Template with Laws and Regulations {unique_id}",
+        "overview": "Test overview",
+        "category_ids": [test_category.id],
+        "law_ids": law_ids,
+        "regulation_ids": regulation_ids,
+        "country_code": "JP",
+        "is_free": True,
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert "law_ids" in content
+    assert "regulation_ids" in content
+    assert set(content["law_ids"]) == set(law_ids)
+    assert set(content["regulation_ids"]) == set(regulation_ids)
+
+
+def test_update_template_add_law_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_laws,
+    request_as_admin,
+) -> None:
+    """Test adding law_ids to an existing template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template without law_ids
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template without laws {unique_id}",
+            overview="Test overview",
+            category_ids=[test_category.id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to add law_ids
+    law_ids = [test_laws["law1"].id, test_laws["law2"].id]
+    update_data = {
+        "law_ids": law_ids,
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "law_ids" in content
+    assert set(content["law_ids"]) == set(law_ids)
+
+
+def test_update_template_replace_law_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_laws,
+    request_as_admin,
+) -> None:
+    """Test replacing law_ids in a template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with one law
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with one law {unique_id}",
+            overview="Test overview",
+            category_ids=[test_category.id],
+            law_ids=[test_laws["law1"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to replace with different laws
+    new_law_ids = [test_laws["law2"].id, test_laws["law3"].id]
+    update_data = {
+        "law_ids": new_law_ids,
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "law_ids" in content
+    assert set(content["law_ids"]) == set(new_law_ids)
+    assert test_laws["law1"].id not in content["law_ids"]
+
+
+def test_update_template_add_regulation_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_regulations,
+    request_as_admin,
+) -> None:
+    """Test adding regulation_ids to an existing template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template without regulation_ids
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template without regulations {unique_id}",
+            overview="Test overview",
+            category_ids=[test_category.id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to add regulation_ids
+    regulation_ids = [test_regulations["reg1"].id, test_regulations["reg2"].id]
+    update_data = {
+        "regulation_ids": regulation_ids,
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "regulation_ids" in content
+    assert set(content["regulation_ids"]) == set(regulation_ids)
+
+
+def test_update_template_remove_law_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_laws,
+    request_as_admin,
+) -> None:
+    """Test removing all law_ids from a template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with law_ids
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with laws {unique_id}",
+            overview="Test overview",
+            category_ids=[test_category.id],
+            law_ids=[test_laws["law1"].id, test_laws["law2"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to remove all law_ids
+    update_data = {
+        "law_ids": [],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "law_ids" in content
+    assert len(content["law_ids"]) == 0
+
+
+def test_update_template_remove_regulation_ids(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_regulations,
+    request_as_admin,
+) -> None:
+    """Test removing all regulation_ids from a template."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with regulation_ids
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with regulations {unique_id}",
+            overview="Test overview",
+            category_ids=[test_category.id],
+            regulation_ids=[test_regulations["reg1"].id, test_regulations["reg2"].id],
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to remove all regulation_ids
+    update_data = {
+        "regulation_ids": [],
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "regulation_ids" in content
+    assert len(content["regulation_ids"]) == 0
+
+
+def test_read_template_with_laws_and_regulations(
+    client: TestClient,
+    db: Session,
+    test_category,
+    test_laws,
+    test_regulations,
+    request_as_admin,
+) -> None:
+    """Test that reading a template returns law_ids and regulation_ids properly."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create template with laws and regulations
+    law_ids = [test_laws["law1"].id]
+    regulation_ids = [test_regulations["reg1"].id]
+
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Template with laws and regulations {unique_id}",
+            overview="Test overview",
+            category_ids=[test_category.id],
+            law_ids=law_ids,
+            regulation_ids=regulation_ids,
+            country_code="JP",
+            is_free=True,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Read the template
+    r = client.get(f"/api/v1/admin/dynamiclist-templates/{template.id}")
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert "law_ids" in content
+    assert "regulation_ids" in content
+    assert set(content["law_ids"]) == set(law_ids)
+    assert set(content["regulation_ids"]) == set(regulation_ids)

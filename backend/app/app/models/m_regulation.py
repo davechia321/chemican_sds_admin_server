@@ -1,5 +1,6 @@
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Column, DateTime, Integer, ForeignKey, String
 from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 from app.models.base_model import BaseModel
@@ -12,6 +13,9 @@ class MRegulation(BaseModel):
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String, index=True)
+    name_ja = Column(String, nullable=False, server_default='-')
+    name_en = Column(String, nullable=False, server_default='-')
+    law_id = Column(Integer, ForeignKey('m_law.id'), nullable=False, server_default='0')
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -19,4 +23,11 @@ class MRegulation(BaseModel):
         onupdate=current_timestamp(),
         nullable=False,
     )
-    deleted_at = Column(DateTime, default=None, nullable=True)
+
+    # Relationships
+    law = relationship("MLaw", back_populates="regulations", lazy="select")
+    templates = relationship(
+        "DynamicListTemplate",
+        secondary="dynamic_list_template_regulation",
+        back_populates="regulations"
+    )

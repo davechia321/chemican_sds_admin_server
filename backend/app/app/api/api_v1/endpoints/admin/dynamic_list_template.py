@@ -105,6 +105,9 @@ def update_template(
     except HTTPException:
         raise
     except Exception as e:
+        import traceback
+        print(f"Error updating template: {e}")
+        print(traceback.format_exc())
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
 
