@@ -16,7 +16,7 @@ def test_create_related_link_knowledge_center(
     unique_id = str(uuid.uuid4())[:8]
     data = {
         "name": f"Test Knowledge Center {unique_id}",
-        "url": "https://example.com/knowledge",
+        "url": f"https://example.com/knowledge-{unique_id}",
         "type": "knowledge_center",
     }
 
@@ -44,7 +44,7 @@ def test_create_related_link_related(
     unique_id = str(uuid.uuid4())[:8]
     data = {
         "name": f"Test Related Link {unique_id}",
-        "url": "https://example.com/related",
+        "url": f"https://example.com/related-{unique_id}",
         "type": "related",
     }
 
@@ -69,7 +69,7 @@ def test_create_related_link_uppercase_type(
     unique_id = str(uuid.uuid4())[:8]
     data = {
         "name": f"Test Related Link Uppercase {unique_id}",
-        "url": "https://example.com/uppercase",
+        "url": f"https://example.com/uppercase-{unique_id}",
         "type": "RELATED",
     }
 
@@ -92,7 +92,7 @@ def test_create_related_link_invalid_type(
     unique_id = str(uuid.uuid4())[:8]
     data = {
         "name": f"Test Invalid Type {unique_id}",
-        "url": "https://example.com/invalid",
+        "url": f"https://example.com/invalid-{unique_id}",
         "type": "invalid_type",
     }
 
@@ -117,7 +117,7 @@ def test_read_related_links(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Link 1 {unique_id}",
-            url="https://example.com/1",
+            url=f"https://example.com/1-{unique_id}",
             type="knowledge_center",
         ),
     )
@@ -125,7 +125,7 @@ def test_read_related_links(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Link 2 {unique_id}",
-            url="https://example.com/2",
+            url=f"https://example.com/2-{unique_id}",
             type="related",
         ),
     )
@@ -158,7 +158,7 @@ def test_read_related_links_filter_by_type(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Knowledge {unique_id}",
-            url="https://example.com/knowledge",
+            url=f"https://example.com/knowledge-{unique_id}",
             type="knowledge_center",
         ),
     )
@@ -166,7 +166,7 @@ def test_read_related_links_filter_by_type(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Related {unique_id}",
-            url="https://example.com/related",
+            url=f"https://example.com/related-{unique_id}",
             type="related",
         ),
     )
@@ -203,7 +203,7 @@ def test_read_related_links_search(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test {search_term} Link",
-            url="https://example.com/normal",
+            url=f"https://example.com/normal-{unique_id}",
             type="related",
         ),
     )
@@ -211,7 +211,7 @@ def test_read_related_links_search(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Other Link {unique_id}",
-            url="https://example.com/other",
+            url=f"https://example.com/other-{unique_id}",
             type="related",
         ),
     )
@@ -237,7 +237,7 @@ def test_read_related_link_by_id(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Link {unique_id}",
-            url="https://example.com/test",
+            url=f"https://example.com/test-{unique_id}",
             type="knowledge_center",
         ),
     )
@@ -274,7 +274,7 @@ def test_update_related_link(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Original Name {unique_id}",
-            url="https://example.com/original",
+            url=f"https://example.com/original-{unique_id}",
             type="related",
         ),
     )
@@ -282,7 +282,7 @@ def test_update_related_link(
 
     update_data = {
         "name": f"Updated Name {unique_id}",
-        "url": "https://example.com/updated",
+        "url": f"https://example.com/updated-{unique_id}",
         "type": "knowledge_center",
     }
 
@@ -311,7 +311,7 @@ def test_update_related_link_partial(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Original Name {unique_id}",
-            url="https://example.com/original",
+            url=f"https://example.com/original-partial-{unique_id}",
             type="related",
         ),
     )
@@ -346,7 +346,7 @@ def test_delete_related_link(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"To Delete {unique_id}",
-            url="https://example.com/delete",
+            url=f"https://example.com/delete-{unique_id}",
             type="related",
         ),
     )
