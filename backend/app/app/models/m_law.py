@@ -1,5 +1,6 @@
 from sqlalchemy import Column, DateTime, Integer, String
 from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 from app.models.base_model import BaseModel
@@ -20,4 +21,12 @@ class MLaw(BaseModel):
         server_default=current_timestamp(),
         onupdate=current_timestamp(),
         nullable=False,
+    )
+
+    # Relationships
+    regulations = relationship("MRegulation", back_populates="law", lazy="select")
+    templates = relationship(
+        "DynamicListTemplate",
+        secondary="dynamic_list_template_law",
+        back_populates="laws"
     )

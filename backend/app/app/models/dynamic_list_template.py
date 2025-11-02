@@ -48,10 +48,10 @@ class DynamicListTemplate(BaseModel):
     laws = relationship(
         "MLaw",
         secondary="dynamic_list_template_law",
-        backref="templates"
+        back_populates="templates"
     )
     regulations = relationship(
         "MRegulation",
         secondary="dynamic_list_template_regulation",
-        backref="templates"
+        back_populates="templates"
     )
