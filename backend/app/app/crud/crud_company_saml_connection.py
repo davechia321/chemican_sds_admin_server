@@ -4,7 +4,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
-from app.models import CompanySamlConnection
+from app.models import CompanySamlConnection, User
 from app.schemas.company_saml_connection import (
     CompanySAMLConnectionCreate,
     CompanySAMLConnectionUpdate,
@@ -24,7 +24,21 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
             updated_at=datetime.now(timezone.utc),
         )
         db.add(obj_in_data)
+        (
+            db.query(User)
+            .filter(
+                User.company_id == obj_in.company_id,
+                User.is_active.is_(False),
+            )
+            .update(
+                {
+                    User.is_active: True,
+                    User.updated_at: datetime.now(timezone.utc),
+                },
+            )
+        )
         db.flush()
+
         return obj_in_data
 
     def update(
