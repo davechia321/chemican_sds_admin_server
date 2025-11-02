@@ -402,3 +402,103 @@ def test_pagination(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert len(content["items"]) == 2
+
+
+def test_create_duplicate_url(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test that creating a related link with duplicate URL fails."""
+    unique_id = str(uuid.uuid4())[:8]
+    url = f"https://example.com/unique-{unique_id}"
+
+    # Create first link
+    data1 = {
+        "name": f"First Link {unique_id}",
+        "url": url,
+        "type": "related",
+    }
+    r1 = client.post("/api/v1/admin/related-links", json=data1)
+    assert r1.status_code == status.HTTP_200_OK
+
+    # Try to create second link with same URL
+    data2 = {
+        "name": f"Second Link {unique_id}",
+        "url": url,  # Same URL as first link
+        "type": "knowledge_center",
+    }
+    r2 = client.post("/api/v1/admin/related-links", json=data2)
+    assert r2.status_code == status.HTTP_400_BAD_REQUEST
+    assert "detail" in r2.json()
+    # Error message should mention duplicate or unique constraint
+    detail = r2.json()["detail"].lower()
+    assert "duplicate" in detail or "unique" in detail or "already exists" in detail
+
+
+def test_update_to_duplicate_url(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test that updating a related link to a duplicate URL fails."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create first link
+    link1 = crud.related_link.create(
+        db=db,
+        obj_in=schemas.RelatedLinkCreate(
+            name=f"First Link {unique_id}",
+            url=f"https://example.com/first-{unique_id}",
+            type="related",
+        ),
+    )
+
+    # Create second link
+    link2 = crud.related_link.create(
+        db=db,
+        obj_in=schemas.RelatedLinkCreate(
+            name=f"Second Link {unique_id}",
+            url=f"https://example.com/second-{unique_id}",
+            type="related",
+        ),
+    )
+    db.commit()
+
+    # Try to update second link to have same URL as first
+    update_data = {
+        "url": link1.url,  # Try to use first link's URL
+    }
+    r = client.put(f"/api/v1/admin/related-links/{link2.id}", json=update_data)
+    assert r.status_code == status.HTTP_400_BAD_REQUEST
+    assert "detail" in r.json()
+
+
+def test_update_same_url_same_record(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test that updating a link with its own URL is allowed."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    link = crud.related_link.create(
+        db=db,
+        obj_in=schemas.RelatedLinkCreate(
+            name=f"Test Link {unique_id}",
+            url=f"https://example.com/test-{unique_id}",
+            type="related",
+        ),
+    )
+    db.commit()
+
+    # Update name but keep same URL (should succeed)
+    update_data = {
+        "name": f"Updated Name {unique_id}",
+        "url": link.url,  # Keep the same URL
+    }
+    r = client.put(f"/api/v1/admin/related-links/{link.id}", json=update_data)
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == update_data["name"]
+    assert content["url"] == link.url
