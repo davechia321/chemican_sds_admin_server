@@ -1,10 +1,15 @@
 from typing import Optional, List
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
 from app.crud.base import CRUDBase
 from app.models.m_regulation import MRegulation
 
 
 class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
+    def get_by_id(self, db: Session, *, id: int) -> Optional[MRegulation]:
+        """Get a regulation by ID."""
+        return db.query(MRegulation).filter(MRegulation.id == id).first()
+
     def get_multi(
         self,
         db: Session,
@@ -18,7 +23,16 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         query = db.query(MRegulation)
 
         if search:
-            query = query.filter(MRegulation.name.ilike(f"%{search}%"))
+            # Search in name, name_ja, name_en, and name_searchable
+            search_term = search.lower()
+            query = query.filter(
+                or_(
+                    MRegulation.name.ilike(f"%{search}%"),
+                    MRegulation.name_ja.ilike(f"%{search}%"),
+                    MRegulation.name_en.ilike(f"%{search}%"),
+                    MRegulation.name_searchable.ilike(f"%{search_term}%")
+                )
+            )
 
         if law_ids is not None and len(law_ids) > 0:
             query = query.filter(MRegulation.law_id.in_(law_ids))
@@ -38,7 +52,16 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         query = db.query(MRegulation)
 
         if search:
-            query = query.filter(MRegulation.name.ilike(f"%{search}%"))
+            # Search in name, name_ja, name_en, and name_searchable
+            search_term = search.lower()
+            query = query.filter(
+                or_(
+                    MRegulation.name.ilike(f"%{search}%"),
+                    MRegulation.name_ja.ilike(f"%{search}%"),
+                    MRegulation.name_en.ilike(f"%{search}%"),
+                    MRegulation.name_searchable.ilike(f"%{search_term}%")
+                )
+            )
 
         if law_ids is not None and len(law_ids) > 0:
             query = query.filter(MRegulation.law_id.in_(law_ids))

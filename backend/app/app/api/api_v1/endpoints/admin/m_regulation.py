@@ -2,6 +2,7 @@ from typing import Any, Optional, List
 
 from app import crud, models, schemas
 from app.api import deps
+from app.api.helpers import get_object_or_404
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
@@ -22,7 +23,17 @@ def read_regulations(
     is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
-    Retrieve regulations.
+    Retrieve regulations list.
+
+    Args:
+        skip: Number of records to skip (pagination)
+        limit: Maximum number of records to return
+        q: Search query (searches in name, name_ja, name_en)
+        law_id: Filter by single law ID
+        law_ids: Filter by multiple law IDs
+
+    Returns:
+        Total count and list of regulations
     """
     regulations = crud.m_regulation.get_multi(
         db,
@@ -45,9 +56,16 @@ def read_regulation(
 ) -> Any:
     """
     Get regulation by ID.
+
+    Args:
+        id: Regulation ID
+
+    Returns:
+        Regulation object
     """
-    regulation = db.query(models.MRegulation).filter(models.MRegulation.id == id).first()
-    if not regulation:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="Regulation not found")
-    return regulation
+    return get_object_or_404(
+        crud.m_regulation.get_by_id,
+        db,
+        id,
+        "Regulation not found"
+    )

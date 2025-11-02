@@ -2,6 +2,7 @@ from typing import Any, Optional
 
 from app import crud, models, schemas
 from app.api import deps
+from app.api.helpers import get_object_or_404
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -20,7 +21,15 @@ def read_laws(
     is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
-    Retrieve laws.
+    Retrieve laws list.
+
+    Args:
+        skip: Number of records to skip (pagination)
+        limit: Maximum number of records to return
+        q: Search query (searches in name, name_ja, name_en)
+
+    Returns:
+        Total count and list of laws
     """
     laws = crud.m_law.get_multi(
         db,
@@ -41,9 +50,16 @@ def read_law(
 ) -> Any:
     """
     Get law by ID.
+
+    Args:
+        id: Law ID
+
+    Returns:
+        Law object
     """
-    law = db.query(models.MLaw).filter(models.MLaw.id == id).first()
-    if not law:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="Law not found")
-    return law
+    return get_object_or_404(
+        crud.m_law.get_by_id,
+        db,
+        id,
+        "Law not found"
+    )
