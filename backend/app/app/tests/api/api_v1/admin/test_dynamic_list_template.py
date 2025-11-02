@@ -478,7 +478,7 @@ def test_related_links(db: Session):
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Knowledge Link {unique_id}",
-            url="https://example.com/knowledge",
+            url=f"https://example.com/knowledge-{unique_id}",
             type="knowledge_center",
         ),
     )
@@ -486,7 +486,7 @@ def test_related_links(db: Session):
         db=db,
         obj_in=schemas.RelatedLinkCreate(
             name=f"Test Related Link {unique_id}",
-            url="https://example.com/related",
+            url=f"https://example.com/related-{unique_id}",
             type="related",
         ),
     )

@@ -6,6 +6,7 @@ from app.api.helpers import get_object_or_404
 from app.constant.enum import RelatedLinkType
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 router = APIRouter()
 
@@ -44,6 +45,15 @@ def create_related_link(
         link = crud.related_link.create(db=db, obj_in=link_in)
         db.commit()
         return link
+    except IntegrityError as e:
+        db.rollback()
+        error_msg = str(e.orig)
+        if "uq_related_link_url" in error_msg or "duplicate key" in error_msg.lower():
+            raise HTTPException(
+                status_code=400,
+                detail=f"URL '{link_in.url}' は既に登録されています"
+            )
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -90,6 +100,16 @@ def update_related_link(
         return updated
     except HTTPException:
         raise
+    except IntegrityError as e:
+        db.rollback()
+        error_msg = str(e.orig)
+        if "uq_related_link_url" in error_msg or "duplicate key" in error_msg.lower():
+            url = link_in.url if link_in.url else "指定されたURL"
+            raise HTTPException(
+                status_code=400,
+                detail=f"URL '{url}' は既に登録されています"
+            )
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
