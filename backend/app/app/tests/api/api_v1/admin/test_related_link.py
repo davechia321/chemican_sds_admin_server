@@ -431,9 +431,9 @@ def test_create_duplicate_url(
     r2 = client.post("/api/v1/admin/related-links", json=data2)
     assert r2.status_code == status.HTTP_400_BAD_REQUEST
     assert "detail" in r2.json()
-    # Error message should mention duplicate or unique constraint
-    detail = r2.json()["detail"].lower()
-    assert "duplicate" in detail or "unique" in detail or "already exists" in detail
+    # Error message should mention duplicate or that URL is already registered
+    detail = r2.json()["detail"]
+    assert "既に登録されています" in detail or url in detail
 
 
 def test_update_to_duplicate_url(

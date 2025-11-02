@@ -51,7 +51,7 @@ def create_related_link(
         if "uq_related_link_url" in error_msg or "duplicate key" in error_msg.lower():
             raise HTTPException(
                 status_code=400,
-                detail=f"A related link with URL '{link_in.url}' already exists"
+                detail=f"URL '{link_in.url}' は既に登録されています"
             )
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -104,10 +104,10 @@ def update_related_link(
         db.rollback()
         error_msg = str(e.orig)
         if "uq_related_link_url" in error_msg or "duplicate key" in error_msg.lower():
-            url = link_in.url if link_in.url else "specified"
+            url = link_in.url if link_in.url else "指定されたURL"
             raise HTTPException(
                 status_code=400,
-                detail=f"A related link with URL '{url}' already exists"
+                detail=f"URL '{url}' は既に登録されています"
             )
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
