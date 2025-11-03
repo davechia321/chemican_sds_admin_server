@@ -23,16 +23,27 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         query = db.query(MRegulation)
 
         if search:
-            # Search in name, name_ja, name_en, and name_searchable
-            search_term = search.lower()
-            query = query.filter(
-                or_(
-                    MRegulation.name.ilike(f"%{search}%"),
-                    MRegulation.name_ja.ilike(f"%{search}%"),
-                    MRegulation.name_en.ilike(f"%{search}%"),
-                    MRegulation.name_searchable.ilike(f"%{search_term}%")
+            # Search in id, name, name_ja, and name_en
+            # Try to parse as integer for ID search
+            try:
+                search_id = int(search)
+                query = query.filter(
+                    or_(
+                        MRegulation.id == search_id,
+                        MRegulation.name.ilike(f"%{search}%"),
+                        MRegulation.name_ja.ilike(f"%{search}%"),
+                        MRegulation.name_en.ilike(f"%{search}%")
+                    )
                 )
-            )
+            except ValueError:
+                # If not a valid integer, just search in text fields
+                query = query.filter(
+                    or_(
+                        MRegulation.name.ilike(f"%{search}%"),
+                        MRegulation.name_ja.ilike(f"%{search}%"),
+                        MRegulation.name_en.ilike(f"%{search}%")
+                    )
+                )
 
         if law_ids is not None and len(law_ids) > 0:
             query = query.filter(MRegulation.law_id.in_(law_ids))
@@ -52,16 +63,27 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         query = db.query(MRegulation)
 
         if search:
-            # Search in name, name_ja, name_en, and name_searchable
-            search_term = search.lower()
-            query = query.filter(
-                or_(
-                    MRegulation.name.ilike(f"%{search}%"),
-                    MRegulation.name_ja.ilike(f"%{search}%"),
-                    MRegulation.name_en.ilike(f"%{search}%"),
-                    MRegulation.name_searchable.ilike(f"%{search_term}%")
+            # Search in id, name, name_ja, and name_en
+            # Try to parse as integer for ID search
+            try:
+                search_id = int(search)
+                query = query.filter(
+                    or_(
+                        MRegulation.id == search_id,
+                        MRegulation.name.ilike(f"%{search}%"),
+                        MRegulation.name_ja.ilike(f"%{search}%"),
+                        MRegulation.name_en.ilike(f"%{search}%")
+                    )
                 )
-            )
+            except ValueError:
+                # If not a valid integer, just search in text fields
+                query = query.filter(
+                    or_(
+                        MRegulation.name.ilike(f"%{search}%"),
+                        MRegulation.name_ja.ilike(f"%{search}%"),
+                        MRegulation.name_en.ilike(f"%{search}%")
+                    )
+                )
 
         if law_ids is not None and len(law_ids) > 0:
             query = query.filter(MRegulation.law_id.in_(law_ids))
@@ -69,6 +91,14 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
             query = query.filter(MRegulation.law_id == law_id)
 
         return query.count()
+
+    def remove(self, db: Session, *, id: int) -> Optional[MRegulation]:
+        """Delete a regulation by ID."""
+        obj = db.query(MRegulation).filter(MRegulation.id == id).first()
+        if obj:
+            db.delete(obj)
+            db.commit()
+        return obj
 
 
 m_regulation = CRUDMRegulation(MRegulation)

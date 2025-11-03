@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 from app.schemas.base import BaseSchema
 
 
@@ -7,6 +8,17 @@ class MRegulationBase(BaseSchema):
     name_ja: str
     name_en: str
     law_id: int
+
+
+class MRegulationCreate(MRegulationBase):
+    id: int
+
+
+class MRegulationUpdate(BaseSchema):
+    name: Optional[str] = None
+    name_ja: Optional[str] = None
+    name_en: Optional[str] = None
+    law_id: Optional[int] = None
 
 
 class MRegulation(MRegulationBase):

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 from app.schemas.base import BaseSchema
 
 
@@ -6,6 +7,16 @@ class MLawBase(BaseSchema):
     name: str
     name_ja: str
     name_en: str
+
+
+class MLawCreate(MLawBase):
+    id: int
+
+
+class MLawUpdate(BaseSchema):
+    name: Optional[str] = None
+    name_ja: Optional[str] = None
+    name_en: Optional[str] = None
 
 
 class MLaw(MLawBase):

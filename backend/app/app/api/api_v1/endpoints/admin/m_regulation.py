@@ -3,7 +3,7 @@ from typing import Any, Optional, List
 from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -69,3 +69,88 @@ def read_regulation(
         id,
         "Regulation not found"
     )
+
+
+@router.post("", response_model=schemas.MRegulation)
+def create_regulation(
+    *,
+    db: Session = Depends(deps.get_db),
+    regulation_in: schemas.MRegulationCreate,
+    is_admin: models.User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Create new regulation.
+
+    Args:
+        regulation_in: Regulation data
+
+    Returns:
+        Created regulation object
+    """
+    regulation = crud.m_regulation.create(db, obj_in=regulation_in)
+    return regulation
+
+
+@router.put("/{id}", response_model=schemas.MRegulation)
+def update_regulation(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+    regulation_in: schemas.MRegulationUpdate,
+    is_admin: models.User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Update regulation.
+
+    Args:
+        id: Regulation ID
+        regulation_in: Regulation update data
+
+    Returns:
+        Updated regulation object
+    """
+    regulation = crud.m_regulation.get_by_id(db, id=id)
+    if not regulation:
+        raise HTTPException(status_code=404, detail="Regulation not found")
+    regulation = crud.m_regulation.update(db, db_obj=regulation, obj_in=regulation_in)
+    return regulation
+
+
+@router.delete("/{id}", response_model=schemas.MRegulation)
+def delete_regulation(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+    is_admin: models.User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Delete regulation.
+
+    Args:
+        id: Regulation ID
+
+    Returns:
+        Deleted regulation object
+    """
+    regulation = crud.m_regulation.get_by_id(db, id=id)
+    if not regulation:
+        raise HTTPException(status_code=404, detail="Regulation not found")
+
+    # Check if regulation is referenced by sds_section15
+    from app.models.sds_section15 import SdsSection15
+    referenced_count = db.query(SdsSection15).filter(
+        (SdsSection15.regulation1_id == id) |
+        (SdsSection15.regulation2_id == id) |
+        (SdsSection15.regulation3_id == id) |
+        (SdsSection15.regulation4_id == id) |
+        (SdsSection15.regulation5_id == id)
+    ).count()
+
+    if referenced_count > 0:
+        raise HTTPException(
+            status_code=400,
+            detail=f"この規制は{referenced_count}件のSDSレコードに参照されているため削除できません。先に参照を削除してください。"
+        )
+
+    regulation = crud.m_regulation.remove(db, id=id)
+    return regulation
