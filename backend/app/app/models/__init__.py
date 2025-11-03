@@ -7,6 +7,7 @@ from .assistant_log_cross_check_comment import \
 from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
+from .company_custom_export_format import CompanyCustomExportFormat  # noqa
 from .company_feature_switch_schedule import CompanyFeatureSwitchSchedule  # noqa
 from .company_periodic_export_log import CompanyPeriodicExportLog # noqa
 from .company_periodic_export_setting import CompanyPeriodicExportSetting  # noqa
