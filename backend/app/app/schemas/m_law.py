@@ -11,7 +11,7 @@ class MLawBase(BaseSchema):
 
 
 class MLawCreate(MLawBase):
-    id: int = Field(..., ge=100000000, le=999999999, description="Law ID must be a 9-digit number")
+    id: int = Field(..., ge=1, le=2147483647, description="Law ID")
 
 
 class MLawUpdate(BaseSchema):

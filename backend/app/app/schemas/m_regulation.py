@@ -8,18 +8,18 @@ class MRegulationBase(BaseSchema):
     name: str
     name_ja: str
     name_en: str
-    law_id: int = Field(..., ge=100000000, le=999999999, description="Law ID must be a 9-digit number")
+    law_id: int = Field(..., ge=0, description="Law ID (0 means not assigned)")
 
 
 class MRegulationCreate(MRegulationBase):
-    id: int = Field(..., ge=200000000, le=299999999, description="Regulation ID must be a 9-digit number starting with 2")
+    id: int = Field(..., ge=1, le=2147483647, description="Regulation ID")
 
 
 class MRegulationUpdate(BaseSchema):
     name: Optional[str] = None
     name_ja: Optional[str] = None
     name_en: Optional[str] = None
-    law_id: Optional[int] = Field(None, ge=100000000, le=999999999, description="Law ID must be a 9-digit number")
+    law_id: Optional[int] = Field(None, ge=0, description="Law ID (0 means not assigned)")
 
 
 class MRegulation(MRegulationBase):
