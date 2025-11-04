@@ -42,7 +42,7 @@ def test_create_law_invalid_id_too_small(
 ) -> None:
     """Test creating a law with ID too small (validation should fail)."""
     data = {
-        "id": 99999999,  # Below minimum (100000000)
+        "id": 0,  # Below minimum (1)
         "name": "Test Law",
         "name_ja": "テスト法令",
         "name_en": "Test Law EN",
@@ -63,7 +63,7 @@ def test_create_law_invalid_id_too_large(
 ) -> None:
     """Test creating a law with ID too large (validation should fail)."""
     data = {
-        "id": 1000000000,  # Above maximum (999999999)
+        "id": 2147483648,  # Above maximum (2147483647)
         "name": "Test Law",
         "name_ja": "テスト法令",
         "name_en": "Test Law EN",
@@ -258,7 +258,7 @@ def test_delete_law_with_regulations(
     regulation = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000001,
+            id=200000019,
             name="Test Regulation",
             name_ja="テスト規制",
             name_en="Test Regulation EN",

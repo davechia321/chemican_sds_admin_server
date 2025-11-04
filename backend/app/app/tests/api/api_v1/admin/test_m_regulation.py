@@ -25,7 +25,7 @@ def test_create_regulation_success(
     db.commit()
 
     data = {
-        "id": 200000010,
+        "id": 200000020,
         "name": "Test Regulation",
         "name_ja": "テスト規制",
         "name_en": "Test Regulation EN",
@@ -55,7 +55,7 @@ def test_create_regulation_invalid_id_too_small(
 ) -> None:
     """Test creating a regulation with ID too small (validation should fail)."""
     data = {
-        "id": 199999999,  # Below minimum (200000000)
+        "id": 0,  # Below minimum (1)
         "name": "Test Regulation",
         "name_ja": "テスト規制",
         "name_en": "Test Regulation EN",
@@ -77,7 +77,7 @@ def test_create_regulation_invalid_id_too_large(
 ) -> None:
     """Test creating a regulation with ID too large (validation should fail)."""
     data = {
-        "id": 300000000,  # Above maximum (299999999)
+        "id": 2147483648,  # Above maximum (2147483647)
         "name": "Test Regulation",
         "name_ja": "テスト規制",
         "name_en": "Test Regulation EN",
@@ -179,7 +179,7 @@ def test_read_regulations_filter_by_law_id(
     regulation1 = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000012,
+            id=200000021,
             name="Regulation 1",
             name_ja="規制1",
             name_en="Regulation 1 EN",
@@ -189,7 +189,7 @@ def test_read_regulations_filter_by_law_id(
     regulation2 = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000013,
+            id=200000022,
             name="Regulation 2",
             name_ja="規制2",
             name_en="Regulation 2 EN",
@@ -236,7 +236,7 @@ def test_read_regulations_with_search(
     regulation = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000014,
+            id=200000023,
             name="Searchable Regulation",
             name_ja="検索可能規制",
             name_en="Searchable Regulation EN",
@@ -286,7 +286,7 @@ def test_read_regulation_by_id(
     regulation = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000015,
+            id=200000024,
             name="Test Regulation",
             name_ja="テスト規制",
             name_en="Test Regulation EN",
@@ -340,7 +340,7 @@ def test_update_regulation(
     regulation = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000016,
+            id=200000025,
             name="Original Regulation",
             name_ja="元の規制",
             name_en="Original Regulation EN",
@@ -394,7 +394,7 @@ def test_delete_regulation_success(
     regulation = crud.m_regulation.create(
         db,
         obj_in=schemas.MRegulationCreate(
-            id=200000017,
+            id=200000026,
             name="To Be Deleted",
             name_ja="削除される規制",
             name_en="To Be Deleted EN",
