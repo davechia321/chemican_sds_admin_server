@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Optional
+from pydantic import Field
 from app.schemas.base import BaseSchema
 
 
@@ -7,18 +8,18 @@ class MRegulationBase(BaseSchema):
     name: str
     name_ja: str
     name_en: str
-    law_id: int
+    law_id: int = Field(..., ge=100000000, le=999999999, description="Law ID must be a 9-digit number")
 
 
 class MRegulationCreate(MRegulationBase):
-    id: int
+    id: int = Field(..., ge=200000000, le=299999999, description="Regulation ID must be a 9-digit number starting with 2")
 
 
 class MRegulationUpdate(BaseSchema):
     name: Optional[str] = None
     name_ja: Optional[str] = None
     name_en: Optional[str] = None
-    law_id: Optional[int] = None
+    law_id: Optional[int] = Field(None, ge=100000000, le=999999999, description="Law ID must be a 9-digit number")
 
 
 class MRegulation(MRegulationBase):
