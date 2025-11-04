@@ -26,7 +26,8 @@ class MRegulation(BaseModel):
 
     # Relationships
     # Note: No ForeignKey constraint to allow law_id=0 (unassigned)
-    law = relationship("MLaw", foreign_keys=[law_id], primaryjoin="MRegulation.law_id==MLaw.id", back_populates="regulations", lazy="select")
+    # Using foreign() in primaryjoin to explicitly mark the foreign key side
+    law = relationship("MLaw", primaryjoin="foreign(MRegulation.law_id)==MLaw.id", back_populates="regulations", lazy="select")
     templates = relationship(
         "DynamicListTemplate",
         secondary="dynamic_list_template_regulation",
