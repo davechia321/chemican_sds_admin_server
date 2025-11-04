@@ -20,7 +20,7 @@ def test_create_law_success(
     }
 
     r = client.post(
-        "/api/v1/admin/m-laws",
+        "/api/v1/admin/laws",
         json=data,
     )
 
@@ -49,7 +49,7 @@ def test_create_law_invalid_id_too_small(
     }
 
     r = client.post(
-        "/api/v1/admin/m-laws",
+        "/api/v1/admin/laws",
         json=data,
     )
 
@@ -70,7 +70,7 @@ def test_create_law_invalid_id_too_large(
     }
 
     r = client.post(
-        "/api/v1/admin/m-laws",
+        "/api/v1/admin/laws",
         json=data,
     )
 
@@ -83,7 +83,7 @@ def test_read_laws_list(
     request_as_admin,
 ) -> None:
     """Test reading laws list."""
-    r = client.get("/api/v1/admin/m-laws")
+    r = client.get("/api/v1/admin/laws")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -111,14 +111,14 @@ def test_read_laws_with_search(
     db.commit()
 
     # Search by ID
-    r = client.get(f"/api/v1/admin/m-laws?q={law.id}")
+    r = client.get(f"/api/v1/admin/laws?q={law.id}")
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["total"] >= 1
     assert any(item["id"] == law.id for item in content["items"])
 
     # Search by name
-    r = client.get("/api/v1/admin/m-laws?q=Searchable")
+    r = client.get("/api/v1/admin/laws?q=Searchable")
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["total"] >= 1
@@ -146,7 +146,7 @@ def test_read_law_by_id(
     )
     db.commit()
 
-    r = client.get(f"/api/v1/admin/m-laws/{law.id}")
+    r = client.get(f"/api/v1/admin/laws/{law.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -163,7 +163,7 @@ def test_read_law_not_found(
     request_as_admin,
 ) -> None:
     """Test reading a non-existent law."""
-    r = client.get("/api/v1/admin/m-laws/999999999")
+    r = client.get("/api/v1/admin/laws/999999999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
 
@@ -193,7 +193,7 @@ def test_update_law(
     }
 
     r = client.put(
-        f"/api/v1/admin/m-laws/{law.id}",
+        f"/api/v1/admin/laws/{law.id}",
         json=update_data,
     )
 
@@ -225,14 +225,14 @@ def test_delete_law_success(
     )
     db.commit()
 
-    r = client.delete(f"/api/v1/admin/m-laws/{law.id}")
+    r = client.delete(f"/api/v1/admin/laws/{law.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == law.id
 
     # Verify deletion
-    r = client.get(f"/api/v1/admin/m-laws/{law.id}")
+    r = client.get(f"/api/v1/admin/laws/{law.id}")
     assert r.status_code == status.HTTP_404_NOT_FOUND
 
 
@@ -268,7 +268,7 @@ def test_delete_law_with_regulations(
     db.commit()
 
     # Try to delete the law
-    r = client.delete(f"/api/v1/admin/m-laws/{law.id}")
+    r = client.delete(f"/api/v1/admin/laws/{law.id}")
 
     assert r.status_code == status.HTTP_400_BAD_REQUEST
     assert "参照されている" in r.json()["detail"]

@@ -33,7 +33,7 @@ def test_create_regulation_success(
     }
 
     r = client.post(
-        "/api/v1/admin/m-regulations",
+        "/api/v1/admin/regulations",
         json=data,
     )
 
@@ -63,7 +63,7 @@ def test_create_regulation_invalid_id_too_small(
     }
 
     r = client.post(
-        "/api/v1/admin/m-regulations",
+        "/api/v1/admin/regulations",
         json=data,
     )
 
@@ -85,7 +85,7 @@ def test_create_regulation_invalid_id_too_large(
     }
 
     r = client.post(
-        "/api/v1/admin/m-regulations",
+        "/api/v1/admin/regulations",
         json=data,
     )
 
@@ -107,7 +107,7 @@ def test_create_regulation_invalid_law_id(
     }
 
     r = client.post(
-        "/api/v1/admin/m-regulations",
+        "/api/v1/admin/regulations",
         json=data,
     )
 
@@ -129,7 +129,7 @@ def test_create_regulation_with_unassigned_law(
     }
 
     r = client.post(
-        "/api/v1/admin/m-regulations",
+        "/api/v1/admin/regulations",
         json=data,
     )
 
@@ -148,7 +148,7 @@ def test_read_regulations_list(
     request_as_admin,
 ) -> None:
     """Test reading regulations list."""
-    r = client.get("/api/v1/admin/m-regulations")
+    r = client.get("/api/v1/admin/regulations")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -199,7 +199,7 @@ def test_read_regulations_filter_by_law_id(
     db.commit()
 
     # Filter by law_id
-    r = client.get(f"/api/v1/admin/m-regulations?law_id={law.id}")
+    r = client.get(f"/api/v1/admin/regulations?law_id={law.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -246,14 +246,14 @@ def test_read_regulations_with_search(
     db.commit()
 
     # Search by ID
-    r = client.get(f"/api/v1/admin/m-regulations?q={regulation.id}")
+    r = client.get(f"/api/v1/admin/regulations?q={regulation.id}")
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["total"] >= 1
     assert any(item["id"] == regulation.id for item in content["items"])
 
     # Search by name
-    r = client.get("/api/v1/admin/m-regulations?q=Searchable")
+    r = client.get("/api/v1/admin/regulations?q=Searchable")
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["total"] >= 1
@@ -295,7 +295,7 @@ def test_read_regulation_by_id(
     )
     db.commit()
 
-    r = client.get(f"/api/v1/admin/m-regulations/{regulation.id}")
+    r = client.get(f"/api/v1/admin/regulations/{regulation.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
@@ -313,7 +313,7 @@ def test_read_regulation_not_found(
     request_as_admin,
 ) -> None:
     """Test reading a non-existent regulation."""
-    r = client.get("/api/v1/admin/m-regulations/299999999")
+    r = client.get("/api/v1/admin/regulations/299999999")
 
     assert r.status_code == status.HTTP_404_NOT_FOUND
 
@@ -356,7 +356,7 @@ def test_update_regulation(
     }
 
     r = client.put(
-        f"/api/v1/admin/m-regulations/{regulation.id}",
+        f"/api/v1/admin/regulations/{regulation.id}",
         json=update_data,
     )
 
@@ -403,14 +403,14 @@ def test_delete_regulation_success(
     )
     db.commit()
 
-    r = client.delete(f"/api/v1/admin/m-regulations/{regulation.id}")
+    r = client.delete(f"/api/v1/admin/regulations/{regulation.id}")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == regulation.id
 
     # Verify deletion
-    r = client.get(f"/api/v1/admin/m-regulations/{regulation.id}")
+    r = client.get(f"/api/v1/admin/regulations/{regulation.id}")
     assert r.status_code == status.HTTP_404_NOT_FOUND
 
     # Clean up

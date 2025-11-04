@@ -15,7 +15,7 @@ class MRegulation(BaseModel):
     name = Column(String, index=True)
     name_ja = Column(String, nullable=False, server_default='-')
     name_en = Column(String, nullable=False, server_default='-')
-    law_id = Column(Integer, ForeignKey('m_law.id'), nullable=False, server_default='0')
+    law_id = Column(Integer, nullable=False, server_default='0')
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -25,7 +25,8 @@ class MRegulation(BaseModel):
     )
 
     # Relationships
-    law = relationship("MLaw", back_populates="regulations", lazy="select")
+    # Note: No ForeignKey constraint to allow law_id=0 (unassigned)
+    law = relationship("MLaw", foreign_keys=[law_id], primaryjoin="MRegulation.law_id==MLaw.id", back_populates="regulations", lazy="select")
     templates = relationship(
         "DynamicListTemplate",
         secondary="dynamic_list_template_regulation",
