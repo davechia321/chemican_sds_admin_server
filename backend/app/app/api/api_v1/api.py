@@ -31,6 +31,7 @@ from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.admin import tool as admin_tool
+from app.api.api_v1.endpoints.admin import custom_export as admin_custom_export
 from app.api.middleware.access_log import lifespan
 from fastapi import APIRouter
 
@@ -121,3 +122,6 @@ api_router.include_router(
     tags=["admin_assistant_log_reconfirmation"],
 )
 api_router.include_router(admin_tool.router, prefix="/admin/tool", tags=["tool"])
+api_router.include_router(
+    admin_custom_export.router, prefix="/admin/custom-export-formats", tags=["custom_export"]
+)
