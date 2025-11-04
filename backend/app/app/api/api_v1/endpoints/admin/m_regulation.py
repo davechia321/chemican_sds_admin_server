@@ -5,6 +5,7 @@ from app.api import deps
 from app.api.helpers import get_object_or_404
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
+from app.models.sds_section15 import SdsSection15
 
 router = APIRouter()
 
@@ -137,7 +138,6 @@ def delete_regulation(
         raise HTTPException(status_code=404, detail="Regulation not found")
 
     # Check if regulation is referenced by sds_section15
-    from app.models.sds_section15 import SdsSection15
     referenced_count = db.query(SdsSection15).filter(
         (SdsSection15.regulation1_id == id) |
         (SdsSection15.regulation2_id == id) |
