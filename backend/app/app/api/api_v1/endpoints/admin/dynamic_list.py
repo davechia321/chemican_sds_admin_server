@@ -14,6 +14,7 @@ from app.schemas.dynamic_list import (
     DynamicListsWithTotal,
     DynamicListUpdate,
     DynamicListResponse,
+    DynamicListInDBBase,
 )
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -82,6 +83,30 @@ def read_dynamic_lists(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
+
+@router.get("/{dynamic_list_id}", response_model=DynamicListInDBBase)
+def read_dynamic_list_by_id(
+    *,
+    dynamic_list_id: int,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        dynamic_list = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
+
+        if dynamic_list is None:
+            return JSONResponse(
+                content={"detail": "指定されたIDの動的リストが見つかりません"},
+                status_code=404
+            )
+
+        return JSONResponse(
+            content=jsonable_encoder(dynamic_list)
+        )
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request")
 
 @router.post("", response_model=DynamicListResponse)
 def create_dynamic_list(

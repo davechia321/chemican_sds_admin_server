@@ -70,6 +70,14 @@ from .dynamic_list_template import (
     DynamicListTemplateUpdate,
     DynamicListTemplatesWithTotal,
 )
+from .related_link import (
+    RelatedLink,
+    RelatedLinkCreate,
+    RelatedLinkUpdate,
+    RelatedLinksWithTotal,
+)
+from .m_law import MLaw, MLawCreate, MLawUpdate, MLawsWithTotal
+from .m_regulation import MRegulation, MRegulationCreate, MRegulationUpdate, MRegulationsWithTotal
 from .ip_address import IpAddress
 from .msg import Msg
 from .permission import PermissionBase
