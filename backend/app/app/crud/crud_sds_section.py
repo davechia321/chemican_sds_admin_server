@@ -13,8 +13,7 @@ from app.models import (Sds, SdsProduct, SdsSection1Importer,
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
-                        SdsSection15Material,
-                        SdsSection3ImpurityMaterial, SdsSection3ImpurityCas)
+                        SdsSection15Material)
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
 from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
@@ -30,7 +29,7 @@ from app.schemas.sds_section9 import (SdsSection9BoilingPointUpdate,
                                       SdsSection9Update)
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
-from sqlalchemy import Sequence
+from sqlalchemy import Sequence, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, subqueryload
 
@@ -69,6 +68,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 name=stmt.excluded.name,
+                recommended_use=stmt.excluded.recommended_use,
+                restriction=stmt.excluded.restriction,
+                recommended_use_restriction=stmt.excluded.recommended_use_restriction,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -83,6 +85,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=id,
                     sds_id=product.sds_id,
                     name=product.name,
+                    recommended_use=product.recommended_use,
+                    restriction=product.restriction,
+                    recommended_use_restriction=product.recommended_use_restriction,
                     deleted_at=product.deleted_at,
                 )
             )
@@ -95,6 +100,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 id=product["id"],
                 sds_id=sds_id,
                 name=product["name"],
+                recommended_use=product["recommended_use"],
+                restriction=product["restriction"],
+                recommended_use_restriction=product["recommended_use_restriction"],
                 sds_section2_label=None,
                 sds_section2_list=[],
                 sds_section1_manufacturers=[],
@@ -356,6 +364,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 health=stmt.excluded.health,
                 environment=stmt.excluded.environment,
                 signal_words=stmt.excluded.signal_words,
+                signal_word_id=stmt.excluded.signal_word_id,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -380,6 +389,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     health=label.health,
                     environment=label.environment,
                     signal_words=label.signal_words,
+                    signal_word_id=label.signal_word_id,
                     deleted_at=label.deleted_at,
                 )
             )
@@ -402,6 +412,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 health=label.health,
                 environment=label.environment,
                 signal_words=label.signal_words,
+                signal_word_id=label.signal_word_id,
                 deleted_at=label.deleted_at,
             )
             for label in obj_in
@@ -439,11 +450,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 sds_section3_id=stmt.excluded.sds_section3_id,
+                parent_material_id=stmt.excluded.parent_material_id,
                 material_name=stmt.excluded.material_name,
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
                 ishl_number=stmt.excluded.ishl_number,
                 is_stated=stmt.excluded.is_stated,
+                is_impurity=stmt.excluded.is_impurity,
                 concentration_inequality_sign=stmt.excluded.concentration_inequality_sign,  # noqa E501
                 concentration_unit=stmt.excluded.concentration_unit,
                 concentration_min=stmt.excluded.concentration_min,
@@ -463,41 +476,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
-        stmt_impurity_material = insert(SdsSection3ImpurityMaterial)
-        update_stmt_impurity_material = stmt_impurity_material.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt_impurity_material.excluded.sds_id,
-                sds_section3_id=stmt_impurity_material.excluded.sds_section3_id,
-                material_name=stmt_impurity_material.excluded.material_name,
-                concentration=stmt_impurity_material.excluded.concentration,
-                encs_number=stmt_impurity_material.excluded.encs_number,
-                ishl_number=stmt_impurity_material.excluded.ishl_number,
-                is_stated=stmt_impurity_material.excluded.is_stated,
-                concentration_inequality_sign=stmt_impurity_material.excluded.concentration_inequality_sign,
-                concentration_unit=stmt_impurity_material.excluded.concentration_unit,
-                concentration_min=stmt_impurity_material.excluded.concentration_min,
-                concentration_max=stmt_impurity_material.excluded.concentration_max,
-                deleted_at=stmt_impurity_material.excluded.deleted_at,
-            ),
-        )
-
-        stmt_impurity_cas = insert(SdsSection3ImpurityCas)
-        update_stmt_impurity_cas = stmt_impurity_cas.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt_impurity_cas.excluded.sds_id,
-                sds_section3_impurity_material_id=stmt_impurity_cas.excluded.sds_section3_impurity_material_id,
-                cas_number=stmt_impurity_cas.excluded.cas_number,
-                deleted_at=stmt_impurity_cas.excluded.deleted_at,
-            ),
-        )
 
         sds_section3_list = []
         sds_section3_material_list = []
         cas_list = []
-        sds_section3_impurity_material_list = []
-        impurity_cas_list = []
+
+        # Mappings for ID resolution
+        temp_uuid_to_id = {}
+        material_to_id = {}
+        material_resolved_parents = {}  # Track resolved parent IDs
 
         for section3 in obj_in:
             section3_id = section3.id
@@ -517,25 +504,42 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
 
+            # First pass: Generate IDs and build mappings
             for material in section3.material_list:
                 material_id = material.id
                 if material_id == 0:
                     seq_section3_material = Sequence(
                         "sds_section3_material_id_seq", start=1)
                     material_id = db.execute(seq_section3_material)
-                else :
-                    existing_material = db.query(SdsSection3Material).filter_by(id=material_id).first()
-                    material.is_stated = existing_material.is_stated    
+                
+                material_to_id[id(material)] = material_id  # Use object id as key
+                
+                # Build temp UUID mapping for new materials
+                if hasattr(material, 'temp_material_id') and material.temp_material_id:
+                    temp_uuid_to_id[material.temp_material_id] = material_id
+
+            # Second pass: Resolve parent relationships and build material list
+            for material in section3.material_list:
+                material_id = material_to_id.get(id(material), material.id)
+                
+                # Resolve parent_material_id
+                parent_id = getattr(material, 'parent_material_id', None)
+                if hasattr(material, 'temp_parent_material_id') and material.temp_parent_material_id:
+                    parent_id = temp_uuid_to_id.get(material.temp_parent_material_id, parent_id)
+                material_resolved_parents[material_id] = parent_id
+                
                 sds_section3_material_list.append(
                     dict(
                         id=material_id,
                         sds_id=sds_id,
                         sds_section3_id=section3_id,
+                        parent_material_id=parent_id,
                         material_name=material.material_name,
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
                         is_stated=material.is_stated,
+                        is_impurity=getattr(material, 'is_impurity', False),
                         concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
@@ -557,44 +561,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
 
-            for impurity in getattr(section3, 'impurity_list', []):
-                impurity_id = impurity.id
-                if impurity_id == 0:
-                    seq_impurity_material = Sequence(
-                        "sds_section3_impurity_material_id_seq", start=1)
-                    impurity_id = db.execute(seq_impurity_material)
-                else:
-                    existing_impurity = db.query(SdsSection3ImpurityMaterial).filter_by(id=impurity_id).first()
-                    impurity.is_stated = existing_impurity.is_stated
-                sds_section3_impurity_material_list.append(
-                    dict(
-                        id=impurity_id,
-                        sds_id=sds_id,
-                        sds_section3_id=section3_id,
-                        material_name=impurity.material_name,
-                        concentration=impurity.concentration,
-                        encs_number=impurity.encs_number,
-                        ishl_number=impurity.ishl_number,
-                        is_stated=impurity.is_stated,
-                        concentration_inequality_sign=impurity.concentration_inequality_sign,
-                        concentration_unit=impurity.concentration_unit,
-                        concentration_min=impurity.concentration_min,
-                        concentration_max=impurity.concentration_max,
-                        deleted_at=impurity.deleted_at,
-                    )
-                )
-                for cas in impurity.cas_list:
-                    seq_impurity_cas = Sequence("sds_section3_impurity_cas_id_seq", start=1)
-                    impurity_cas_id = db.execute(seq_impurity_cas)
-                    impurity_cas_list.append(
-                        dict(
-                            id=impurity_cas_id,
-                            sds_id=sds_id,
-                            sds_section3_impurity_material_id=impurity_id,
-                            cas_number=cas.cas_number,
-                            deleted_at=cas.deleted_at,
-                        )
-                    )
 
         if len(sds_section3_list) > 0:
             db.execute(update_stmt, sds_section3_list)
@@ -603,18 +569,34 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(sds_section3_material_list) > 0:
             db.execute(update_stmt_material, sds_section3_material_list)
             db.flush()
+            
+            # Clean up parent relationships for deleted materials
+            deleted_material_ids = []
+            for material in sds_section3_material_list:
+                # Check if material is being deleted (has deleted_at field set)
+                if material.get('deleted_at') is not None and material.get('id'):
+                    deleted_material_ids.append(material['id'])
+            
+            if deleted_material_ids:
+                # Clear parent_material_id for any materials that reference deleted materials
+                db.execute(
+                    update(SdsSection3Material)
+                    .where(SdsSection3Material.parent_material_id.in_(deleted_material_ids))
+                    .where(SdsSection3Material.sds_id == sds_id)
+                    .values(parent_material_id=None)
+                )
+                db.flush()
 
         if len(cas_list) > 0:
             db.execute(update_stmt_cas, cas_list)
             db.flush()
 
-        if len(sds_section3_impurity_material_list) > 0:
-            db.execute(update_stmt_impurity_material, sds_section3_impurity_material_list)
-            db.flush()
 
-        if len(impurity_cas_list) > 0:
-            db.execute(update_stmt_impurity_cas, impurity_cas_list)
-            db.flush()
+        # Collect deleted material IDs for cleanup in returned objects
+        deleted_material_ids = []
+        for material in sds_section3_material_list:
+            if material.get('deleted_at') is not None and material.get('id'):
+                deleted_material_ids.append(material['id'])
 
         section3_list = [
             SdsSection3(
@@ -628,13 +610,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 deleted_at=section3.deleted_at,
                 material_list=[
                     SdsSection3Material(
-                        id=material.id,
+                        id=material_to_id.get(id(material), material.id),
                         sds_id=sds_id,
                         sds_section3_id=material.sds_section3_id,
+                        parent_material_id=None if material_resolved_parents.get(material_to_id.get(id(material), material.id), material.parent_material_id) in deleted_material_ids else material_resolved_parents.get(material_to_id.get(id(material), material.id), material.parent_material_id),
                         material_name=material.material_name,
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
+                        is_impurity=getattr(material, 'is_impurity', False),
+                        is_stated=material.is_stated,
                         concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
@@ -653,84 +638,29 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for material in section3.material_list
                 ],
-                impurity_list=[
-                    SdsSection3ImpurityMaterial(
-                        id=impurity.id,
-                        sds_id=sds_id,
-                        sds_section3_id=impurity.sds_section3_id,
-                        material_name=impurity.material_name,
-                        concentration=impurity.concentration,
-                        encs_number=impurity.encs_number,
-                        ishl_number=impurity.ishl_number,
-                        is_stated=impurity.is_stated,
-                        concentration_inequality_sign=impurity.concentration_inequality_sign,
-                        concentration_unit=impurity.concentration_unit,
-                        concentration_min=impurity.concentration_min,
-                        concentration_max=impurity.concentration_max,
-                        deleted_at=impurity.deleted_at,
-                        cas_list=[
-                            SdsSection3ImpurityCas(
-                                id=ic.id,
-                                sds_id=sds_id,
-                                sds_section3_impurity_material_id=ic.sds_section3_impurity_material_id,
-                                cas_number=ic.cas_number,
-                                deleted_at=ic.deleted_at,
-                            )
-                            for ic in getattr(impurity, 'cas_list', []) or []
-                        ],
-                    )
-                    for impurity in getattr(section3, 'impurity_list', []) or []
-                ]
             )
             for section3 in obj_in
         ]
         return section3_list
 
     def update_section8(
-        self, db: Session, sds_id: str, obj_in: List[SdsSection8Update],
-    ) -> List[SdsSection8]:
-        if len(obj_in) == 0:
-            return []
+        self, db: Session, sds_id: str, obj_in: SdsSection8Update,
+    ) -> SdsSection8:
+        sds_section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == sds_id).first()
+        if sds_section8 is not None:
+            sds_section8.skin_protection = obj_in.skin_protection
+            sds_section8.protective_equipment_of_skin = obj_in.protective_equipment_of_skin
+            sds_section8.deleted_at = obj_in.deleted_at
+            db.add(sds_section8)
+            db.flush()
 
-        stmt = insert(SdsSection8)
-        update_stmt = stmt.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                skin_protection=stmt.excluded.skin_protection,
-                deleted_at=stmt.excluded.deleted_at,
-            ),
+        return SdsSection8(
+            id=obj_in.id,
+            sds_id=sds_id,
+            skin_protection=obj_in.skin_protection,
+            protective_equipment_of_skin=obj_in.protective_equipment_of_skin,
+            deleted_at=obj_in.deleted_at,
         )
-
-        sds_section8_list = []
-        for section8 in obj_in:
-            id = section8.id
-            if id == 0:
-                seq = Sequence("sds_section8_id_seq", start=1)
-                id = db.execute(seq)
-            sds_section8_list.append(
-                dict(
-                    id=id,
-                    sds_id=section8.sds_id,
-                    skin_protection=section8.skin_protection,
-                    deleted_at=section8.deleted_at,
-                )
-            )
-
-        db.execute(update_stmt, sds_section8_list)
-        db.flush()
-
-        sds_section8_list = [
-            SdsSection8(
-                id=section8.id,
-                sds_id=sds_id,
-                skin_protection=section8.skin_protection,
-                deleted_at=section8.deleted_at,
-            )
-            for section8 in obj_in
-        ]
-
-        return sds_section8_list
 
     def update_section8_acgih(
         self, db: Session, sds_id: str, obj_in: List[SdsSection8ACGIHUpdate],

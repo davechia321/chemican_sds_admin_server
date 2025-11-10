@@ -47,7 +47,9 @@ class SdsSection3MaterialBase(BaseSchema):
     concentration_unit: str
     concentration_min: Optional[float] = None
     concentration_max: Optional[float] = None
+    is_impurity: bool = False
     cas_list: List[SdsSection3CasBase]
+    parent_material_id: Optional[int] = None
     deleted_at: Optional[datetime] = None
 
 
@@ -66,6 +68,8 @@ class SdsSection3MaterialCreate(SdsSection3MaterialBase):
     id: Optional[int] = None
     sds_id: str
     sds_section3_id: Optional[int] = None
+    temp_material_id: Optional[str] = None  # Frontend-generated UUID for new materials
+    temp_parent_material_id: Optional[str] = None  # Reference to parent's temp_material_id
     cas_list: List[SdsSection3CasCreate]
     pass
 
@@ -75,73 +79,16 @@ class SdsSection3MaterialUpdate(SdsSection3MaterialBase):
     id: Optional[int] = None
     sds_id: str
     sds_section3_id: Optional[int] = None
+    temp_material_id: Optional[str] = None  # Frontend-generated UUID for new materials
+    temp_parent_material_id: Optional[str] = None  # Reference to parent's temp_material_id
     cas_list: List[SdsSection3CasUpdate]
     pass
 
-class SdsSection3ImpurityCasBase(BaseSchema):
-    cas_number: str
-    deleted_at: Optional[datetime] = None
-
-class SdsSection3ImpurityCasResponse(SdsSection3ImpurityCasBase):
-    id: Optional[int] = None
-    sds_id: Optional[str] = None
-    sds_section3_impurity_material_id: Optional[int] = None
-    created_at: datetime
-    updated_at: datetime
-
-class SdsSection3ImpurityCasCreate(SdsSection3ImpurityCasBase):
-    id: Optional[int] = None
-    sds_id: str
-    sds_section3_impurity_material_id: Optional[int] = None
-    pass
-
-class SdsSection3ImpurityCasUpdate(SdsSection3ImpurityCasBase):
-    id: Optional[int] = None
-    sds_id: str
-    sds_section3_impurity_material_id: Optional[int] = None
-    pass
-
-# Shared properties
-class SdsSection3ImpurityMaterialBase(BaseSchema):
-    material_name: str
-    concentration: str
-    encs_number: str
-    ishl_number: str
-    is_stated: bool
-    concentration_inequality_sign: int
-    concentration_unit: str
-    concentration_min: Optional[float] = None
-    concentration_max: Optional[float] = None
-    cas_list: List[SdsSection3ImpurityCasBase]
-    deleted_at: Optional[datetime] = None
-
-class SdsSection3ImpurityMaterialResponse(SdsSection3ImpurityMaterialBase):
-    id: int
-    sds_id: str
-    sds_section3_id: int
-    cas_list: List[SdsSection3ImpurityCasResponse]
-    created_at: datetime
-    updated_at: datetime
-
-class SdsSection3ImpurityMaterialCreate(SdsSection3ImpurityMaterialBase):
-    id: Optional[int] = None
-    sds_id: str
-    sds_section3_id: Optional[int] = None
-    cas_list: List[SdsSection3ImpurityCasCreate]
-    pass
-
-class SdsSection3ImpurityMaterialUpdate(SdsSection3ImpurityMaterialBase):
-    id: Optional[int] = None
-    sds_id: str
-    sds_section3_id: Optional[int] = None
-    cas_list: List[SdsSection3ImpurityCasUpdate]
-    pass
 
 # Shared properties
 class SdsSection3Base(BaseSchema):
     composition_id: int
     material_list: List[SdsSection3MaterialBase]
-    impurity_list: List[SdsSection3ImpurityMaterialBase]
     deleted_at: Optional[datetime] = None
 
 
@@ -152,7 +99,6 @@ class SdsSection3Response(SdsSection3Base):
     sds_product_id: int
     composition_id: int
     material_list: List[SdsSection3MaterialResponse]
-    impurity_list: List[SdsSection3ImpurityMaterialResponse]
     created_at: datetime
     updated_at: datetime
 
@@ -166,7 +112,6 @@ class SdsSection3Create(SdsSection3Base):
     synonyms: Optional[List[str]] = None
     chemical_properties: Optional[List[str]] = None
     material_list: List[SdsSection3MaterialCreate]
-    impurity_list: List[SdsSection3ImpurityMaterialCreate]
     pass
 
 
@@ -179,5 +124,4 @@ class SdsSection3Update(SdsSection3Base):
     synonyms: List[str]
     chemical_properties: List[str]
     material_list: List[SdsSection3MaterialUpdate]
-    impurity_list: List[SdsSection3ImpurityMaterialUpdate]
     pass

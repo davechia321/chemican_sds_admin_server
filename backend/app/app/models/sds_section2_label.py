@@ -5,6 +5,8 @@ from sqlalchemy.sql.functions import current_timestamp
 
 from app.models.base_model import BaseModel
 
+from app.constant.enum import SignalWordId
+
 
 class SdsSection2Label(BaseModel):
     @declared_attr
@@ -30,6 +32,7 @@ class SdsSection2Label(BaseModel):
     health = Column(Boolean, server_default="False", nullable=False)
     environment = Column(Boolean, server_default="False", nullable=False)
     signal_words = Column(String, server_default="", nullable=False)
+    signal_word_id = Column(String, server_default=SignalWordId.NONE.value, nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,

@@ -14,11 +14,24 @@ from app.api.api_v1.endpoints.admin import company_feature as admin_company_feat
 from app.api.api_v1.endpoints.admin import dynamic_list as admin_dynamic_list
 from app.api.api_v1.endpoints.admin import \
     dynamic_list_result as admin_dynamic_list_result
+from app.api.api_v1.endpoints.admin import (
+    dynamic_list_export as admin_dynamic_list_export,
+    dynamic_list_template_category as admin_dynamic_list_template_category
+)
+from app.api.api_v1.endpoints.admin import \
+    dynamic_list_label as admin_dynamic_list_label
+from app.api.api_v1.endpoints.admin import \
+    dynamic_list_template as admin_dynamic_list_template
+from app.api.api_v1.endpoints.admin import related_link as admin_related_link
+from app.api.api_v1.endpoints.admin import m_law as admin_m_law
+from app.api.api_v1.endpoints.admin import \
+    m_regulation as admin_m_regulation
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.admin import tool as admin_tool
+from app.api.api_v1.endpoints.admin import custom_export as admin_custom_export
 from app.api.middleware.access_log import lifespan
 from fastapi import APIRouter
 
@@ -44,6 +57,39 @@ api_router.include_router(
 )
 api_router.include_router(
     admin_dynamic_list_result.router, prefix="/admin/dynamic_list_results", tags=["dynamic_list_results"]
+)
+api_router.include_router(
+    admin_dynamic_list_export.router, prefix="/admin/dynamic_list_export", tags=["dynamic_list_export"]
+)
+api_router.include_router(
+    admin_dynamic_list_template_category.router,
+    prefix="/admin/dynamiclist-categories",
+    tags=["dynamiclist_categories"]
+)
+api_router.include_router(
+    admin_dynamic_list_label.router,
+    prefix="/admin/dynamiclist-labels",
+    tags=["dynamiclist_labels"]
+)
+api_router.include_router(
+    admin_dynamic_list_template.router,
+    prefix="/admin/dynamiclist-templates",
+    tags=["dynamiclist_templates"]
+)
+api_router.include_router(
+    admin_related_link.router,
+    prefix="/admin/related-links",
+    tags=["related_links"]
+)
+api_router.include_router(
+    admin_m_law.router,
+    prefix="/admin/laws",
+    tags=["laws"]
+)
+api_router.include_router(
+    admin_m_regulation.router,
+    prefix="/admin/regulations",
+    tags=["regulations"]
 )
 api_router.include_router(
     admin_assistant_log.router,
@@ -76,3 +122,6 @@ api_router.include_router(
     tags=["admin_assistant_log_reconfirmation"],
 )
 api_router.include_router(admin_tool.router, prefix="/admin/tool", tags=["tool"])
+api_router.include_router(
+    admin_custom_export.router, prefix="/admin/custom-export-formats", tags=["custom_export"]
+)

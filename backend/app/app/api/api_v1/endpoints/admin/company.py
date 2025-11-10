@@ -6,7 +6,7 @@ from typing import Any, List, Optional
 
 from app import crud, libs, schemas
 from app.api import deps
-from app.constant.enum import BlockType, CompanyFeatureId, PlanId, RoleId
+from app.constant.enum import CompanyFeatureId, PlanId, RoleId, CountryCode
 from app.core import auth
 from app.core.config import settings
 from app.models.user import User
@@ -236,6 +236,7 @@ def create_company(
     *,
     db: Session = Depends(deps.get_db),
     name: str = Body(...),
+    country_code: Optional[str] = Body(CountryCode.JP.value),
     plan_id: int = Body(...),
     subscribed_at: Optional[datetime] = Body(default=None),
     renewed_at: Optional[datetime] = Body(default=None),
@@ -252,6 +253,7 @@ def create_company(
             next_paid_at=None,
             subscribed_at=subscribed_at,
             renewed_at=renewed_at,
+            country_code=country_code,
             plan_id=plan_id,
             subscription_id="",
         )
@@ -388,6 +390,7 @@ def update_company(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     name: str = Body(...),
+    country_code: Optional[str] = Body(default=CountryCode.JP.value),
     plan_id: int = Body(...),
     attachment_limit_id: int = Body(...),
     subscribed_at: Optional[datetime] = Body(default=None),
@@ -426,6 +429,7 @@ def update_company(
             next_paid_at=None,
             subscribed_at=subscribed_at,
             renewed_at=renewed_at,
+            country_code=country_code,
             plan_id=plan_id,
             attachment_limit_id=attachment_limit_id,
             subscription_id="",

@@ -80,7 +80,7 @@ class Settings(BaseSettings):
         else:
             return PostgresDsn.build(
                 scheme="postgresql",
-                usenamer=values.data.get("SDS_SCAN_DB_USER_NAME"),
+                username=values.data.get("SDS_SCAN_DB_USER_NAME"),
                 password=values.data.get("SDS_SCAN_DB_PASSWORD"),
                 host=values.data.get("SDS_SCAN_DB_HOST"),
                 path=f"{values.data.get('SDS_SCAN_DB_DATABASE') or ''}",
@@ -102,6 +102,7 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_COMPANY_UUID: str
 
     SDS_GOLANG_API: str
+    SDS_EXPORT_CREATE_SIMPLE_API: str
 
     SLACK_WEBHOOK_URL_SDS: str
     SLACK_WEBHOOK_URL_REGISTRATION: str
@@ -177,6 +178,12 @@ class Settings(BaseSettings):
         elif isinstance(v, (list, str)):
             return v
         raise ValueError(v)
+    
+    # Cloud Function settings for dbt execution
+    DBT_PREVIEW_CLOUD_FUNCTION_URL: Optional[str] = None
+
+    # BigQuery settings
+    BIGQUERY_DESTINATION_DATASET_ID: Optional[str] = None
 
     class Config:
         case_sensitive = True

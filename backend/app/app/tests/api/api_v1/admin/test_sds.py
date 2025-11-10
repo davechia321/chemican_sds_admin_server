@@ -105,20 +105,13 @@ def test_update_sds(
             "un_number_list": ["1294", "1295"],
         },
         "updated_by": create_sds_first_check_processing_nodata.updated_by,
-        "sds_section8_list": [
-            {
-                "id": 0,
-                "sds_id": create_sds_first_check_processing_nodata.uuid,
-                "skin_protection": "0",
-                "deleted_at": None,
-            },
-            {
-                "id": 0,
-                "sds_id": create_sds_first_check_processing_nodata.uuid,
-                "skin_protection": "1",
-                "deleted_at": None,
-            },
-        ],
+        "sds_section8": {
+            "id": 0,
+            "sds_id": create_sds_first_check_processing_nodata.uuid,
+            "skin_protection": "-",
+            "protective_equipment_of_skin": "REQUIRED",
+            "deleted_at": None,
+        },
         "products": [
             {
                 "id": 0,
@@ -167,6 +160,7 @@ def test_update_sds(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "signal_word_id": "DANGER",
                     "deleted_at": None,
                 },
                 "sds_section2_list": [
@@ -209,6 +203,7 @@ def test_update_sds(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "is_stated": True,
+                            "is_impurity": False,
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
                             "deleted_at": None,
@@ -224,8 +219,7 @@ def test_update_sds(
                             ],
                         }
                         for j in range(3)
-                    ],
-                    "impurity_list": [
+                    ] + [
                         {
                             "id": 0,
                             "sds_id": create_sds_first_check_processing_nodata.uuid,
@@ -237,6 +231,7 @@ def test_update_sds(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "is_stated": True,
+                            "is_impurity": True,
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
                             "deleted_at": None,
@@ -244,7 +239,7 @@ def test_update_sds(
                                 {
                                     "id": 0,
                                     "sds_id": create_sds_first_check_processing_nodata.uuid,
-                                    "sds_section3_impurity_material_id": 0,
+                                    "sds_section3_material_id": 0,
                                     "cas_number": f"{i}{j}{k}",
                                     "deleted_at": None,
                                 }
@@ -505,10 +500,8 @@ def test_update_sds(
 
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
-    assert len(sds.sds_section8_list) == 2
-    sds.sds_section8_list.sort(key=lambda x: x.id)
-    for i, section8 in enumerate(sds.sds_section8_list):
-        assert section8.skin_protection == f"{i}"
+    assert sds.sds_section8.skin_protection == "-"
+    assert sds.sds_section8.protective_equipment_of_skin == "REQUIRED"
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)
@@ -543,9 +536,13 @@ def test_update_sds(
             else:
                 assert len(section2.sds_section2_hazard_list) == 0
 
-        assert len(product.sds_section3.material_list) == 3
-        product.sds_section3.material_list.sort(key=lambda x: x.material_name)
-        for j, material in enumerate(product.sds_section3.material_list):
+        assert len(product.sds_section3.material_list) == 6  # 3 regular + 3 impurities
+        product.sds_section3.material_list.sort(key=lambda x: (getattr(x, 'is_impurity', False), x.material_name))
+        
+        # Test regular materials (first 3)
+        regular_materials = [m for m in product.sds_section3.material_list if not getattr(m, 'is_impurity', False)]
+        assert len(regular_materials) == 3
+        for j, material in enumerate(regular_materials):
             assert material.material_name == f"{i}{j}"
             assert material.concentration == f"{i}{j}"
             assert material.encs_number == f"{i}{j}"
@@ -554,6 +551,26 @@ def test_update_sds(
             assert material.concentration_unit == "%"
             assert material.concentration_min == 9.5
             assert material.concentration_max == 80.5
+            assert getattr(material, 'is_impurity', False) is False
+
+            assert len(material.cas_list) == 3
+            material.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(material.cas_list):
+                assert cas.cas_number == f"{i}{j}{k}"
+        
+        # Test impurity materials (last 3)
+        impurity_materials = [m for m in product.sds_section3.material_list if getattr(m, 'is_impurity', False)]
+        assert len(impurity_materials) == 3
+        for j, material in enumerate(impurity_materials):
+            assert material.material_name == f"{i}{j}"
+            assert material.concentration == f"{i}{j}"
+            assert material.encs_number == f"{i}{j}"
+            assert material.ishl_number == f"{i}{j}"
+            assert material.concentration_inequality_sign == 9
+            assert material.concentration_unit == "%"
+            assert material.concentration_min == 9.5
+            assert material.concentration_max == 80.5
+            assert getattr(material, 'is_impurity', False) is True
 
             assert len(material.cas_list) == 3
             material.cas_list.sort(key=lambda x: x.cas_number)
@@ -757,20 +774,13 @@ def test_update_sds_by_status_id(
             "un_number_list": ["1294", "1295"],
         },
         "updated_by": create_sds_first_check_processing_nodata.updated_by,
-        "sds_section8_list": [
-            {
-                "id": 0,
-                "sds_id": create_sds_first_check_processing_nodata.uuid,
-                "skin_protection": "0",
-                "deleted_at": None,
-            },
-            {
-                "id": 0,
-                "sds_id": create_sds_first_check_processing_nodata.uuid,
-                "skin_protection": "1",
-                "deleted_at": None,
-            },
-        ],
+        "sds_section8": {
+            "id": 0,
+            "sds_id": create_sds_first_check_processing_nodata.uuid,
+            "skin_protection": "-",
+            "protective_equipment_of_skin": "REQUIRED",
+            "deleted_at": None,
+        },
         "products": [
             {
                 "id": 0,
@@ -819,6 +829,7 @@ def test_update_sds_by_status_id(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "signal_word_id": "DANGER",
                     "deleted_at": None,
                 },
                 "sds_section2_list": [
@@ -860,6 +871,7 @@ def test_update_sds_by_status_id(
                             "concentration_unit": "%",
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
+                            "is_impurity": False,
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
                             "is_stated": True,
@@ -876,8 +888,7 @@ def test_update_sds_by_status_id(
                             ],
                         }
                         for j in range(3)
-                    ],
-                    "impurity_list": [
+                    ] + [
                         {
                             "id": 0,
                             "sds_id": create_sds_first_check_processing_nodata.uuid,
@@ -888,6 +899,7 @@ def test_update_sds_by_status_id(
                             "concentration_unit": "%",
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
+                            "is_impurity": True,
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
                             "is_stated": True,
@@ -896,7 +908,7 @@ def test_update_sds_by_status_id(
                                 {
                                     "id": 0,
                                     "sds_id": create_sds_first_check_processing_nodata.uuid,
-                                    "sds_section3_impurity_material_id": 0,
+                                    "sds_section3_material_id": 0,
                                     "cas_number": f"{i}{j}{k}",
                                     "deleted_at": None,
                                 }
@@ -1157,10 +1169,8 @@ def test_update_sds_by_status_id(
     assert sds.sds_section14.un_number_list == ["1294", "1295"]
     assert sds.sds_section14.un_number == "1294|1295"
 
-    assert len(sds.sds_section8_list) == 2
-    sds.sds_section8_list.sort(key=lambda x: x.id)
-    for i, section8 in enumerate(sds.sds_section8_list):
-        assert section8.skin_protection == f"{i}"
+    assert sds.sds_section8.skin_protection == "-"
+    assert sds.sds_section8.protective_equipment_of_skin == "REQUIRED"
 
     assert len(sds.sds_products) == 3
     sds.sds_products.sort(key=lambda x: x.name)
@@ -1204,13 +1214,27 @@ def test_update_sds_by_status_id(
         assert product.sds_section3.chemical_properties[0] == "a"
         assert product.sds_section3.chemical_properties[1] == "b"
 
-        assert len(product.sds_section3.material_list) == 3
-        product.sds_section3.material_list.sort(key=lambda x: x.material_name)
-        for j, material in enumerate(product.sds_section3.material_list):
+        assert len(product.sds_section3.material_list) == 6  # 3 regular + 3 impurities
+        
+        # Test regular materials (first 3)
+        regular_materials = [m for m in product.sds_section3.material_list if not getattr(m, 'is_impurity', False)]
+        assert len(regular_materials) == 3
+        for j, material in enumerate(regular_materials):
             assert material.material_name == f"{i}{j}"
             assert material.concentration == f"{i}{j}"
             assert material.encs_number == f"{i}{j}"
             assert material.ishl_number == f"{i}{j}"
+            assert getattr(material, 'is_impurity', False) is False
+        
+        # Test impurity materials (last 3)
+        impurity_materials = [m for m in product.sds_section3.material_list if getattr(m, 'is_impurity', False)]
+        assert len(impurity_materials) == 3
+        for j, material in enumerate(impurity_materials):
+            assert material.material_name == f"{i}{j}"
+            assert material.concentration == f"{i}{j}"
+            assert material.encs_number == f"{i}{j}"
+            assert material.ishl_number == f"{i}{j}"
+            assert getattr(material, 'is_impurity', False) is True
             assert material.concentration_inequality_sign == 9
             assert material.concentration_unit == "%"
             assert material.concentration_min == 9.5

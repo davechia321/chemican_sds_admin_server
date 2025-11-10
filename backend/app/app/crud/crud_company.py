@@ -6,11 +6,11 @@ from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.company_plan_schedule import CompanyPlanSchedule
 from app.models.user import User
-from app.schemas.company import (CompanyCreate, CompanySummaryResponse,
-                                 CompanyUpdate)
+from app.constant.enum import CountryCode
+from app.schemas.company import CompanyCreate, CompanySummaryResponse, CompanyUpdate
 from app.schemas.user import UserCreate
 from sqlalchemy import and_, bindparam, or_
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
@@ -33,8 +33,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             )
 
         return (
-            query
-            .filter(Company.deleted_at.is_(None))
+            query.filter(Company.deleted_at.is_(None))
             .order_by(Company.created_at.asc())
             .offset(skip)
             .limit(limit)
@@ -62,7 +61,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             )
             .filter(Company.deleted_at.is_(None))
         )
-        
+
         if searchQuery is not None and len(searchQuery) > 0:
             query = query.filter(
                 or_(
@@ -70,8 +69,10 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                     Company.uuid.ilike(f"%%{searchQuery}%%"),
                 )
             )
-        
-        companies = query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+
+        companies = (
+            query.order_by(Company.created_at.asc()).offset(skip).limit(limit).all()
+        )
 
         return [
             CompanySummaryResponse(
@@ -81,8 +82,22 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
                 subscribed_at=company.subscribed_at,
                 renewed_at=company.renewed_at,
                 created_at=company.created_at,
-                scheduled_at=next((schedule.scheduled_at for schedule in company.company_plan_schedules if schedule.deleted_at is None), None),
-                next_plan_id=next((schedule.next_plan_id for schedule in company.company_plan_schedules if schedule.deleted_at is None), None),
+                scheduled_at=next(
+                    (
+                        schedule.scheduled_at
+                        for schedule in company.company_plan_schedules
+                        if schedule.deleted_at is None
+                    ),
+                    None,
+                ),
+                next_plan_id=next(
+                    (
+                        schedule.next_plan_id
+                        for schedule in company.company_plan_schedules
+                        if schedule.deleted_at is None
+                    ),
+                    None,
+                ),
                 contact_name=company.contact_name,
                 contact_email=company.contact_email,
             )
@@ -106,6 +121,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return (
             db.query(Company)
+            .options(selectinload(Company.company_active_features))
             .filter(Company.uuid == uuid)
             .filter(Company.deleted_at.is_(None))
             .first()
@@ -183,6 +199,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             phone=obj_in.phone,
             customer_id=obj_in.customer_id,
             subscription_id=obj_in.subscription_id,
+            country_code=obj_in.country_code,
             plan_id=obj_in.plan_id,
             next_paid_at=obj_in.next_paid_at,
             renewed_at=obj_in.renewed_at,
@@ -241,15 +258,20 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         db_schedule = company.company_plan_schedules
         if obj_in.company_plan_schedule is not None:
-            db_schedule.append(CompanyPlanSchedule(
-                company_id=obj_in.company_plan_schedule.company_id,
-                next_plan_id=obj_in.company_plan_schedule.next_plan_id,
-                next_attachment_limit_id=obj_in.company_plan_schedule.next_attachment_limit_id,
-                scheduled_at=obj_in.company_plan_schedule.scheduled_at,
-                migrate_sds=obj_in.company_plan_schedule.migrate_sds,
-                migrate_user=obj_in.company_plan_schedule.migrate_user,
-                convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
-            ))
+            db_schedule.append(
+                CompanyPlanSchedule(
+                    company_id=obj_in.company_plan_schedule.company_id,
+                    next_plan_id=obj_in.company_plan_schedule.next_plan_id,
+                    next_attachment_limit_id=obj_in.company_plan_schedule.next_attachment_limit_id,
+                    scheduled_at=obj_in.company_plan_schedule.scheduled_at,
+                    migrate_sds=obj_in.company_plan_schedule.migrate_sds,
+                    migrate_user=obj_in.company_plan_schedule.migrate_user,
+                    convert_company_uuids=obj_in.company_plan_schedule.convert_company_uuids,
+                )
+            )
+        if obj_in.country_code:
+            company.country_code = obj_in.country_code
+
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name
@@ -270,7 +292,13 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return company
 
     def scheduled_plan_change(
-        self, db: Session, *, uuid: str, plan_id: int, attachment_limit_id: int, deleted_at: datetime
+        self,
+        db: Session,
+        *,
+        uuid: str,
+        plan_id: int,
+        attachment_limit_id: int,
+        deleted_at: datetime,
     ) -> Company:
         company = (
             db.query(Company)

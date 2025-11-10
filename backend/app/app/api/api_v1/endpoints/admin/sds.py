@@ -327,7 +327,7 @@ async def update_sds(
     supplier_confirmed_at: date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=None),
-    sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[]),  # noqa E501
+    sds_section8: schemas.sds_section8.SdsSection8Update = Body(default=""),  # noqa E501
     products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
     supervisor: User = Depends(deps.is_assistant_and_more),
     okta_user=Depends(deps.get_okta_user),
@@ -392,7 +392,13 @@ async def update_sds(
                 status_id=status_id,
                 note=note,
                 admin_note=admin_note,
-                sds_section8_list=[],
+                sds_section8=schemas.SdsSection8Update(
+                    id=prev_sds.sds_section8.id,
+                    sds_id=sds_id,
+                    skin_protection=sds_section8.skin_protection,
+                    protective_equipment_of_skin=sds_section8.protective_equipment_of_skin,
+                    deleted_at=prev_sds.sds_section8.deleted_at,
+                ),
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
                     sds_id=sds_id,
@@ -414,6 +420,9 @@ async def update_sds(
                     id=product.id,
                     sds_id=sds_id,
                     name=product.name,
+                    recommended_use=product.recommended_use,
+                    restriction=product.restriction,
+                    recommended_use_restriction=product.recommended_use_restriction,
                     sds_section15_list=[],
                     sds_section1_importers=[],
                     sds_section1_manufacturers=[],
@@ -432,6 +441,7 @@ async def update_sds(
                         health=product.sds_section2_label.health,
                         environment=product.sds_section2_label.environment,
                         signal_words=product.sds_section2_label.signal_words,
+                        signal_word_id=product.sds_section2_label.signal_word_id,
                         deleted_at=product.sds_section2_label.deleted_at,
                     ),
                     sds_section3=schemas.SdsSection3Update(
@@ -443,7 +453,6 @@ async def update_sds(
                         aliases=product.sds_section3.aliases,
                         chemical_properties=product.sds_section3.chemical_properties,
                         material_list=[],
-                        impurity_list=[],
                         deleted_at=product.sds_section3.deleted_at,
                     ),
                     sds_section8_jsoh_list=[],
@@ -540,6 +549,7 @@ async def update_sds(
                     health=product.sds_section2_label.health,
                     environment=product.sds_section2_label.environment,
                     signal_words=product.sds_section2_label.signal_words,
+                    signal_word_id=product.sds_section2_label.signal_word_id,
                     deleted_at=product.sds_section2_label.deleted_at,
                 )
                 for i, product in enumerate(products)
@@ -564,11 +574,15 @@ async def update_sds(
                             id=material.id,
                             sds_id=sds_id,
                             sds_section3_id=material.sds_section3_id,
+                            parent_material_id=getattr(material, 'parent_material_id', None),
+                            temp_material_id=getattr(material, 'temp_material_id', None),
+                            temp_parent_material_id=getattr(material, 'temp_parent_material_id', None),
                             material_name=material.material_name,
                             concentration=material.concentration,
                             encs_number=material.encs_number,
                             ishl_number=material.ishl_number,
                             is_stated=material.is_stated,
+                            is_impurity=getattr(material, 'is_impurity', False),
                             concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                             concentration_unit=material.concentration_unit,
                             concentration_min=material.concentration_min,
@@ -587,34 +601,6 @@ async def update_sds(
                         )
                         for material in product.sds_section3.material_list
                     ],
-                    impurity_list=[
-                        schemas.SdsSection3ImpurityMaterialUpdate(
-                            id=impurity.id,
-                            sds_id=sds_id,
-                            sds_section3_id=impurity.sds_section3_id,
-                            material_name=impurity.material_name,
-                            concentration=impurity.concentration,
-                            concentration_inequality_sign=impurity.concentration_inequality_sign,  # noqa E501
-                            concentration_unit=impurity.concentration_unit,
-                            concentration_min=impurity.concentration_min,
-                            concentration_max=impurity.concentration_max,
-                            deleted_at=impurity.deleted_at,
-                            encs_number=impurity.encs_number,
-                            ishl_number=impurity.ishl_number,
-                            is_stated=impurity.is_stated,
-                            cas_list=[
-                                schemas.SdsSection3ImpurityCasUpdate(
-                                    id=None,
-                                    sds_id=sds_id,
-                                    sds_section3_impurity_material_id=cas.sds_section3_impurity_material_id,  # noqa E501
-                                    cas_number=cas.cas_number,
-                                    deleted_at=cas.deleted_at,
-                                )
-                                for cas in getattr(impurity, 'cas_list', []) or []
-                            ],
-                        )
-                        for impurity in getattr(product.sds_section3, 'impurity_list', []) or []
-                    ],
                 )
                 for i, product in enumerate(products)
             ],
@@ -623,15 +609,13 @@ async def update_sds(
         crud.sds_section.update_section8(
             db=db,
             sds_id=sds_id,
-            obj_in=[
-                schemas.SdsSection8Update(
-                    id=section8.id,
-                    sds_id=sds_id,
-                    skin_protection=section8.skin_protection,
-                    deleted_at=section8.deleted_at,
-                )
-                for section8 in sds_section8_list
-            ],
+            obj_in=schemas.SdsSection8Update(
+                id=sds_section8.id,
+                sds_id=sds_id,
+                skin_protection=sds_section8.skin_protection,
+                protective_equipment_of_skin=sds_section8.protective_equipment_of_skin,
+                deleted_at=sds_section8.deleted_at,
+            ),
         )
 
         crud.sds_section.update_section8_acgih(
