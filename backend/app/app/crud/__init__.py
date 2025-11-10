@@ -11,6 +11,7 @@ from .crud_bulk_upload_queue import bulk_upload_queue
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_feature import company_feature
+from .crud_company_feature_enforce_2fa import company_feature_enforce_2fa
 from .crud_company_feature_switch_schedule import company_feature_switch_schedule
 from .crud_company_periodic_export_setting import company_periodic_export_setting
 from .crud_department import department

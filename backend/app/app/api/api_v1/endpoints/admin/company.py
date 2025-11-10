@@ -821,6 +821,12 @@ def update_company_features(
     if CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value not in company_features:
         crud.user_search_criteria.delete_by_company_id(
             db=db, company_id=company_id)
+    
+    # 2段階認証を強制設定を削除する
+    if CompanyFeatureId.MANAGE_2FA_ENFORCEMENT.value not in company_features:
+        crud.company_feature_enforce_2fa.disable_feature(
+            db=db, company_id=company_id)
+        
 
     # Delete all Clerk sessions related to this company
     user_ids = crud.company.get_company_users(db=db, company_id=company_id)
