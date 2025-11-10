@@ -4,10 +4,10 @@ from sqlalchemy.ext.declarative import declared_attr
 from app.models.base_model import BaseModel
 
 
-class ComnayFeatureEnforce2FA(BaseModel):
+class CompanyFeatureEnforce2FA(BaseModel):
     @declared_attr
     def __tablename__(cls):
-        return "company_active_feature_enforce_2fa"
+        return "company_feature_enforce_2fa"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
