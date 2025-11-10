@@ -73,3 +73,6 @@ export PDF_ANALYSIS_EXECUTION_URL=$(gcloud secrets versions access latest --secr
 
 # 2025 05-12 added
 export CLERK_SECRET_KEY=mocked
+
+# 2025 11-01 added
+export SDS_EXPORT_CREATE_SIMPLE_API=$(gcloud secrets versions access latest --secret="SDS_EXPORT_CREATE_SIMPLE_API_STG")

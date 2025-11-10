@@ -18,13 +18,20 @@ from app.api.api_v1.endpoints.admin import (
     dynamic_list_export as admin_dynamic_list_export,
     dynamic_list_template_category as admin_dynamic_list_template_category
 )
-from app.api.api_v1.endpoints.admin import dynamic_list_label as admin_dynamic_list_label
-from app.api.api_v1.endpoints.admin import dynamic_list_template as admin_dynamic_list_template
+from app.api.api_v1.endpoints.admin import \
+    dynamic_list_label as admin_dynamic_list_label
+from app.api.api_v1.endpoints.admin import \
+    dynamic_list_template as admin_dynamic_list_template
+from app.api.api_v1.endpoints.admin import related_link as admin_related_link
+from app.api.api_v1.endpoints.admin import m_law as admin_m_law
+from app.api.api_v1.endpoints.admin import \
+    m_regulation as admin_m_regulation
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.admin import tool as admin_tool
+from app.api.api_v1.endpoints.admin import custom_export as admin_custom_export
 from app.api.middleware.access_log import lifespan
 from fastapi import APIRouter
 
@@ -70,6 +77,21 @@ api_router.include_router(
     tags=["dynamiclist_templates"]
 )
 api_router.include_router(
+    admin_related_link.router,
+    prefix="/admin/related-links",
+    tags=["related_links"]
+)
+api_router.include_router(
+    admin_m_law.router,
+    prefix="/admin/laws",
+    tags=["laws"]
+)
+api_router.include_router(
+    admin_m_regulation.router,
+    prefix="/admin/regulations",
+    tags=["regulations"]
+)
+api_router.include_router(
     admin_assistant_log.router,
     prefix="/admin/assistant/logs",
     tags=["admin_assistant_logs"],
@@ -100,3 +122,6 @@ api_router.include_router(
     tags=["admin_assistant_log_reconfirmation"],
 )
 api_router.include_router(admin_tool.router, prefix="/admin/tool", tags=["tool"])
+api_router.include_router(
+    admin_custom_export.router, prefix="/admin/custom-export-formats", tags=["custom_export"]
+)

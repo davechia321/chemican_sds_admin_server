@@ -8,5 +8,6 @@ cookiecutter-config-file.yml
 
 .vscode/
 .claude/
+.serena
 
 **/.DS_Store
