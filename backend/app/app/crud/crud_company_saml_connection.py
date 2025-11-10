@@ -29,11 +29,11 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
             .filter(
                 User.company_id == obj_in.company_id,
                 User.is_active.is_(False),
+                User.deleted_at.is_(None)
             )
             .update(
                 {
-                    User.is_active: True,
-                    User.updated_at: datetime.now(timezone.utc),
+                    User.is_active: True
                 },
             )
         )
