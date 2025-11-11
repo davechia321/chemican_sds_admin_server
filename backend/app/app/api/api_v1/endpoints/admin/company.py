@@ -827,7 +827,7 @@ def update_company_features(
             db=db, company_id=company_id)
     
     # 2段階認証を強制設定を削除する
-    if CompanyFeatureId.MANAGE_2FA_ENFORCEMENT.value not in company_features:
+    if CompanyFeatureId.ENFORCE_2FA.value not in company_features:
         crud.company_feature_enforce_2fa.disable_feature(
             db=db, company_id=company_id)
         
