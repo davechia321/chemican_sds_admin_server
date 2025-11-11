@@ -55,6 +55,10 @@ async def get_assistant_files(
                 status_code=403, content={"message": "Not Authenticated"},
             )
 
+        # Convert None to default list
+        if status_id_list is None:
+            status_id_list = StatusId.to_list()
+
         # Get assistant logs from both tables
         assistant_log_list = crud.assistant_log.get_by_user_id(
             db=db,

@@ -378,7 +378,7 @@ async def update_sds(
     note: str = Body(default=""),
     admin_note: str = Body(default=""),
     name: str = Body(default=""),
-    status_id: int = Body(default=""),
+    status_id: Optional[int] = Body(default=None),
     published_at: date = Body(default=None),
     revised_at: date = Body(default=None),
     supplier_confirmed_at: date = Body(default=None),
@@ -436,6 +436,9 @@ async def update_sds(
         if is_admin is False:
             status_id = prev_sds.status_id
             name = prev_sds.name
+        # Handle None status_id for admin users
+        if status_id is None:
+            status_id = prev_sds.status_id
 
         crud.sds_section.update_section0(
             db=db,
