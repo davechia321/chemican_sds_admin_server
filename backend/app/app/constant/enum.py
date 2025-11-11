@@ -3594,3 +3594,7 @@ class SignalWordId(str, Enum):
 class CountryCode(Enum):
     JP = 'JP'
     US = 'US'
+
+class RelatedLinkType(str, Enum):
+    KNOWLEDGE_CENTER = "knowledge_center"
+    RELATED = "related"

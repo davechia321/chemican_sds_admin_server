@@ -1,5 +1,6 @@
 from app.models.base_model import BaseModel
 from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
 
 
@@ -17,3 +18,10 @@ class DynamicListCategory(BaseModel):
     name = Column(String(100), unique=True, nullable=False)
     description = Column(Text, nullable=True)
     display_order = Column(Integer, nullable=False, default=0)
+
+    # Relationships
+    templates = relationship(
+        "DynamicListTemplate",
+        secondary="dynamic_list_template_category",
+        back_populates="categories"
+    )
