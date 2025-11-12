@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.constant.enum import PlanId
-from app.models import Company, CompanyActiveFeature, CompanyFeatureSwitchSchedule, ComnayFeatureEnforce2FA
+from app.models import Company, CompanyActiveFeature, CompanyFeatureSwitchSchedule, CompanyFeatureEnforce2FA
 from app.schemas import CompanyCreate, CompanyFeatureSwitchScheduleCreate
 from app.tests.utils.utils import random_lower_string
 
@@ -50,7 +50,7 @@ def configure_enforce_2fa(
     db: Session,
     company: Company,
 ) -> None:
-    enforce2fa = ComnayFeatureEnforce2FA(
+    enforce2fa = CompanyFeatureEnforce2FA(
         company_id=company.uuid,
         enabled=True,
     )
