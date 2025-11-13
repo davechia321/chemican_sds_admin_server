@@ -1,5 +1,8 @@
 from app.models.base_model import BaseModel
-from sqlalchemy import ARRAY, Boolean, Column, ForeignKey, Integer, String, Text, CHAR, Index
+from app.constant.enum import TemplateType
+from sqlalchemy import (
+    ARRAY, Column, Integer, String, Text, CHAR, Index, Enum
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
 
@@ -11,8 +14,12 @@ class DynamicListTemplate(BaseModel):
 
     __table_args__ = (
         Index('idx_dynamic_list_template_country_code', 'country_code'),
-        Index('idx_dynamic_list_template_is_free', 'is_free'),
-        Index('idx_dynamic_list_template_dbt_types', 'dbt_types', postgresql_using='gin'),
+        Index('idx_dynamic_list_template_template_type', 'template_type'),
+        Index(
+            'idx_dynamic_list_template_dbt_types',
+            'dbt_types',
+            postgresql_using='gin'
+        ),
     )
 
     id = Column(
@@ -23,7 +30,14 @@ class DynamicListTemplate(BaseModel):
     )
     name = Column(String(255), nullable=False)
     overview = Column(Text, nullable=True)
-    is_free = Column(Boolean, nullable=False, server_default='true')
+    template_type = Column(
+        Enum(
+            TemplateType,
+            values_callable=lambda x: [e.value for e in x]
+        ),
+        nullable=False,
+        server_default='free'
+    )
     country_code = Column(CHAR(2), nullable=False, server_default='JP')
     dbt_types = Column(ARRAY(Text), nullable=True, server_default='{}')
     display_order = Column(Integer, nullable=False, default=0)

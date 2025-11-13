@@ -249,7 +249,7 @@ class CRUDDynamicListTemplate(
         skip: int = 0,
         limit: int = 100,
         category_id: Optional[int] = None,
-        is_free: Optional[bool] = None,
+        template_type: Optional[str] = None,
         country_code: Optional[str] = None,
     ) -> list[DynamicListTemplate]:
         query = (
@@ -268,8 +268,8 @@ class CRUDDynamicListTemplate(
                 DynamicListTemplate.id == DynamicListTemplateCategoryAssociation.template_id
             ).filter(DynamicListTemplateCategoryAssociation.category_id == category_id)
 
-        if is_free is not None:
-            query = query.filter(DynamicListTemplate.is_free == is_free)
+        if template_type is not None:
+            query = query.filter(DynamicListTemplate.template_type == template_type)
 
         if country_code:
             query = query.filter(DynamicListTemplate.country_code == country_code)
@@ -281,7 +281,7 @@ class CRUDDynamicListTemplate(
         db: Session,
         *,
         category_id: Optional[int] = None,
-        is_free: Optional[bool] = None,
+        template_type: Optional[str] = None,
         country_code: Optional[str] = None,
     ) -> int:
         query = db.query(DynamicListTemplate)
@@ -293,8 +293,8 @@ class CRUDDynamicListTemplate(
                 DynamicListTemplate.id == DynamicListTemplateCategoryAssociation.template_id
             ).filter(DynamicListTemplateCategoryAssociation.category_id == category_id)
 
-        if is_free is not None:
-            query = query.filter(DynamicListTemplate.is_free == is_free)
+        if template_type is not None:
+            query = query.filter(DynamicListTemplate.template_type == template_type)
 
         if country_code:
             query = query.filter(DynamicListTemplate.country_code == country_code)
