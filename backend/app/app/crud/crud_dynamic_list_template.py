@@ -7,11 +7,14 @@ from app.models.dynamic_list_template_related_link import DynamicListTemplateRel
 from app.models.dynamic_list_template_category_association import DynamicListTemplateCategoryAssociation
 from app.models.dynamic_list_template_law import DynamicListTemplateLaw
 from app.models.dynamic_list_template_regulation import DynamicListTemplateRegulation
+from app.models.dynamic_list_template_category import DynamicListCategory
+from app.models.dynamic_list_label import DynamicListLabel
 from app.schemas.dynamic_list_template import (
     DynamicListTemplateCreate,
     DynamicListTemplateUpdate,
 )
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import or_
 
 
 class CRUDDynamicListTemplate(
@@ -251,6 +254,7 @@ class CRUDDynamicListTemplate(
         category_id: Optional[int] = None,
         template_type: Optional[str] = None,
         country_code: Optional[str] = None,
+        q: Optional[str] = None,
     ) -> list[DynamicListTemplate]:
         query = (
             db.query(DynamicListTemplate)
@@ -274,6 +278,30 @@ class CRUDDynamicListTemplate(
         if country_code:
             query = query.filter(DynamicListTemplate.country_code == country_code)
 
+        if q:
+            # Search in name, overview, category names, and label names
+            search_term = f"%{q}%"
+            query = query.outerjoin(
+                DynamicListTemplateCategoryAssociation,
+                DynamicListTemplate.id == DynamicListTemplateCategoryAssociation.template_id
+            ).outerjoin(
+                DynamicListCategory,
+                DynamicListTemplateCategoryAssociation.category_id == DynamicListCategory.id
+            ).outerjoin(
+                DynamicListTemplateLabel,
+                DynamicListTemplate.id == DynamicListTemplateLabel.template_id
+            ).outerjoin(
+                DynamicListLabel,
+                DynamicListTemplateLabel.label_id == DynamicListLabel.id
+            ).filter(
+                or_(
+                    DynamicListTemplate.name.ilike(search_term),
+                    DynamicListTemplate.overview.ilike(search_term),
+                    DynamicListCategory.name.ilike(search_term),
+                    DynamicListLabel.name.ilike(search_term),
+                )
+            ).distinct()
+
         return query.order_by(DynamicListTemplate.display_order).offset(skip).limit(limit).all()
 
     def count(
@@ -283,6 +311,7 @@ class CRUDDynamicListTemplate(
         category_id: Optional[int] = None,
         template_type: Optional[str] = None,
         country_code: Optional[str] = None,
+        q: Optional[str] = None,
     ) -> int:
         query = db.query(DynamicListTemplate)
 
@@ -298,6 +327,30 @@ class CRUDDynamicListTemplate(
 
         if country_code:
             query = query.filter(DynamicListTemplate.country_code == country_code)
+
+        if q:
+            # Search in name, overview, category names, and label names
+            search_term = f"%{q}%"
+            query = query.outerjoin(
+                DynamicListTemplateCategoryAssociation,
+                DynamicListTemplate.id == DynamicListTemplateCategoryAssociation.template_id
+            ).outerjoin(
+                DynamicListCategory,
+                DynamicListTemplateCategoryAssociation.category_id == DynamicListCategory.id
+            ).outerjoin(
+                DynamicListTemplateLabel,
+                DynamicListTemplate.id == DynamicListTemplateLabel.template_id
+            ).outerjoin(
+                DynamicListLabel,
+                DynamicListTemplateLabel.label_id == DynamicListLabel.id
+            ).filter(
+                or_(
+                    DynamicListTemplate.name.ilike(search_term),
+                    DynamicListTemplate.overview.ilike(search_term),
+                    DynamicListCategory.name.ilike(search_term),
+                    DynamicListLabel.name.ilike(search_term),
+                )
+            ).distinct()
 
         return query.count()
 

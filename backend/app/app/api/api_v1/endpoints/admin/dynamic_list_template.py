@@ -20,12 +20,14 @@ def read_templates(
     category_id: Optional[int] = None,
     template_type: Optional[str] = None,
     country_code: Optional[str] = None,
+    q: Optional[str] = None,
     is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Retrieve dynamic list templates.
 
     Args:
+        q: Search query for name, overview, category, and label
         template_type: Filter by template type (free_default, free, paid)
         country_code: Filter by country code (e.g., JP, US)
         category_id: Filter by category ID
@@ -42,12 +44,14 @@ def read_templates(
         category_id=category_id,
         template_type=template_type,
         country_code=country_code,
+        q=q,
     )
     total = crud.dynamic_list_template.count(
         db,
         category_id=category_id,
         template_type=template_type,
-        country_code=country_code
+        country_code=country_code,
+        q=q,
     )
     # Convert templates using from_orm
     templates_converted = [
