@@ -3,14 +3,14 @@ from typing import Optional, List
 
 from app.schemas.base import BaseSchema
 from app.schemas.related_link import RelatedLink
-from pydantic import computed_field
+from app.constant.enum import TemplateType
 
 
 # Shared properties
 class DynamicListTemplateBase(BaseSchema):
     name: str
     overview: Optional[str] = None
-    is_free: bool = True
+    template_type: TemplateType = TemplateType.FREE
     country_code: str = "JP"
     category_ids: list[int] = []
     law_ids: Optional[list[int]] = []
@@ -29,7 +29,7 @@ class DynamicListTemplateCreate(DynamicListTemplateBase):
 class DynamicListTemplateUpdate(BaseSchema):
     name: Optional[str] = None
     overview: Optional[str] = None
-    is_free: Optional[bool] = None
+    template_type: Optional[TemplateType] = None
     country_code: Optional[str] = None
     category_ids: Optional[list[int]] = None
     law_ids: Optional[list[int]] = None
@@ -91,14 +91,22 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
             ]
 
         # Extract law and regulation IDs from relationships
-        law_ids_list = [law.id for law in obj.laws] if hasattr(obj, 'laws') and obj.laws else []
-        regulation_ids_list = [reg.id for reg in obj.regulations] if hasattr(obj, 'regulations') and obj.regulations else []
+        law_ids_list = (
+            [law.id for law in obj.laws]
+            if hasattr(obj, 'laws') and obj.laws
+            else []
+        )
+        regulation_ids_list = (
+            [reg.id for reg in obj.regulations]
+            if hasattr(obj, 'regulations') and obj.regulations
+            else []
+        )
 
         return cls(
             id=obj.id,
             name=obj.name,
             overview=obj.overview,
-            is_free=obj.is_free,
+            template_type=obj.template_type,
             country_code=obj.country_code,
             category_ids=category_ids,
             law_ids=law_ids_list,

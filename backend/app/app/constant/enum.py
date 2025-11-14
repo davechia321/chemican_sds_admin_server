@@ -3598,3 +3598,8 @@ class CountryCode(Enum):
 class RelatedLinkType(str, Enum):
     KNOWLEDGE_CENTER = "knowledge_center"
     RELATED = "related"
+
+class TemplateType(str, Enum):
+    FREE_DEFAULT = "free_default"  # 無料・デフォルト
+    FREE = "free"  # 無料・非デフォルト
+    PAID = "paid"  # 有料
