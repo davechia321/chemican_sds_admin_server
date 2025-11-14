@@ -193,6 +193,8 @@ async def is_manager_and_more(
         raise HTTPException(status_code=403, detail="Not Authorized Role")
 
     user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
     return user
 
 
@@ -210,6 +212,8 @@ async def is_admin(
         raise HTTPException(status_code=403, detail="Not Authorized Role")
 
     user = crud.admin_user.get_by_email(db, email=claims.get("sub", ""))
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
     return user
 
 

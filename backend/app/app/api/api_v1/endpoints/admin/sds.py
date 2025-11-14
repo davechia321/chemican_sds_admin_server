@@ -202,14 +202,20 @@ def get_sds(
             has_sds_type=True,
         )
         if sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=404, 
+                content={"detail": f"SDS with UUID {sds_uuid} not found"}
+            )
 
         return JSONResponse(content=jsonable_encoder({"sds": sds}))
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(
+            status_code=400, 
+            content={"detail": f"Error retrieving SDS: {str(e)}"}
+        )
 
 
 @router.put(
