@@ -1413,7 +1413,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     regulation5_id=section15.regulation5_id,
                     text=section15.text,
                     applicable_id=section15.applicable_id,
-                    applicable=True if section15.applicable_id == 1 else False,
+                    applicable=False if section15.applicable_id == 2 else True,
                     deleted_at=section15.deleted_at,
                 )
             )
@@ -1469,7 +1469,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 regulation4_id=section15.regulation4_id,
                 regulation5_id=section15.regulation5_id,
                 applicable_id=section15.applicable_id,
-                applicable=True if section15.applicable_id == 1 else False,
+                applicable=False if section15.applicable_id == 2 else True,
                 text=section15.text,
                 deleted_at=section15.deleted_at,
                 material_list=[
