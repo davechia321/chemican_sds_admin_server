@@ -1,4 +1,5 @@
 import uuid
+from typing import Optional
 
 import pytest
 from fastapi import status
@@ -22,10 +23,14 @@ def _create_company(db: Session):
 def _create_custom_export_format(
     db: Session,
     company_id: str,
-    export_format: str = "format-1",
+    export_format: Optional[str] = None,
     sort: str = "1-01",
-    custom_format_key: str = "CustomFormatter",
+    custom_format_key: Optional[str] = None,
 ):
+    if export_format is None:
+        export_format = f"format-{uuid.uuid4()}"
+    if custom_format_key is None:
+        custom_format_key = f"CustomFormatter-{uuid.uuid4().hex}"
     entity = crud.company_custom_export_format.create_with_validation(
         db=db,
         obj_in=schemas.CustomExportFormatCreate(
@@ -47,12 +52,14 @@ def test_create_custom_export_format_success(
     request_as_admin,
 ) -> None:
     company = _create_company(db)
+    export_format = f"カスタム-{uuid.uuid4()}"
+    custom_format_key = f"DainihonToryoGenryoCustomCsv-{uuid.uuid4().hex}"
     payload = {
         "company_id": company.uuid,
         "file_format": "カスタムCSV",
-        "export_format": "カスタム（原料マップ用）",
+        "export_format": export_format,
         "sort": "1-01",
-        "custom_format_key": "DainihonToryoGenryoCustomCsv",
+        "custom_format_key": custom_format_key,
     }
 
     response = client.post(
@@ -86,12 +93,14 @@ def test_create_custom_export_format_duplicate_returns_conflict(
     request_as_admin,
 ) -> None:
     company = _create_company(db)
+    duplicate_export_format = f"format-duplicate-{uuid.uuid4()}"
+    duplicate_custom_key = f"CustomFormatter-{uuid.uuid4().hex}"
     _create_custom_export_format(
         db=db,
         company_id=company.uuid,
-        export_format="format-duplicate",
+        export_format=duplicate_export_format,
         sort="1-01",
-        custom_format_key="CustomFormatter",
+        custom_format_key=duplicate_custom_key,
     )
 
     response = client.post(
@@ -99,9 +108,9 @@ def test_create_custom_export_format_duplicate_returns_conflict(
         json={
             "company_id": company.uuid,
             "file_format": "カスタムCSV",
-            "export_format": "format-duplicate",
+            "export_format": duplicate_export_format,
             "sort": "2-02",
-            "custom_format_key": "CustomFormatter",
+            "custom_format_key": duplicate_custom_key,
         },
     )
 
@@ -115,12 +124,14 @@ def test_create_custom_export_format_after_soft_delete(
     request_as_admin,
 ) -> None:
     company = _create_company(db)
+    reusable_key = f"ReusableKey-{uuid.uuid4().hex}"
+    initial_format = f"format-to-reuse-{uuid.uuid4()}"
     entity = _create_custom_export_format(
         db=db,
         company_id=company.uuid,
-        export_format="format-to-reuse",
+        export_format=initial_format,
         sort="1-01",
-        custom_format_key="ReusableKey",
+        custom_format_key=reusable_key,
     )
 
     composite_id = f"{entity.company_id}_{entity.custom_format_key}"
@@ -134,7 +145,7 @@ def test_create_custom_export_format_after_soft_delete(
         "file_format": "カスタムCSV",
         "export_format": "format-restored",
         "sort": "2-02",
-        "custom_format_key": "ReusableKey",
+        "custom_format_key": reusable_key,
     }
     recreate_response = client.post(
         "/api/v1/admin/custom-export-formats/create",
@@ -145,10 +156,11 @@ def test_create_custom_export_format_after_soft_delete(
     data = recreate_response.json()
     assert data["export_format"] == recreate_payload["export_format"]
     assert data["sort"] == recreate_payload["sort"]
+    db.expire_all()
     stored = crud.company_custom_export_format.get_by_company_id_and_custom_format_key(
         db=db,
         company_id=company.uuid,
-        custom_format_key="ReusableKey",
+        custom_format_key=reusable_key,
         include_deleted=True,
     )
     assert stored is not None
@@ -211,6 +223,7 @@ def test_delete_custom_export_format_success(
 
     assert response.status_code == status.HTTP_204_NO_CONTENT
 
+    db.expire_all()
     deleted = crud.company_custom_export_format.get_by_company_id_and_custom_format_key(
         db=db,
         company_id=entity.company_id,
