@@ -4,12 +4,20 @@ from typing import Optional
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.tests.utils.creator import create_company_v2
 
 DUPLICATE_ERROR_MESSAGE = "同じ会社と識別子の組み合わせは既に登録されています。"
+
+
+@pytest.fixture(autouse=True)
+def cleanup_company_custom_export_formats(db: Session):
+    yield
+    db.execute(text("TRUNCATE company_custom_export_format RESTART IDENTITY"))
+    db.commit()
 
 
 def _create_company(db: Session):
