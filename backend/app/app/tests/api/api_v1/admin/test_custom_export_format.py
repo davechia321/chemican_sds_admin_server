@@ -1,5 +1,6 @@
 import uuid
 from typing import Optional
+from types import SimpleNamespace
 
 import pytest
 from fastapi import status
@@ -260,7 +261,16 @@ def test_delete_custom_export_format_requires_permission(
     client: TestClient,
     db: Session,
     request_as_assistant,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [SimpleNamespace(id="00g1nu6trlu0qpN8k1d8")],
+            None,
+            None,
+        ),
+    )
     invalid_id = f"{uuid.uuid4()}_nonexistent"
     response = client.delete(
         f"/api/v1/admin/custom-export-formats/{invalid_id}",
