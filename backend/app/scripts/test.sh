@@ -12,8 +12,8 @@ fi
 gcloud config set project sds-scan
 
 # 環境変数を読み込む
-source ./config/load_env.sh
-source ./config/load_env_test.sh
+source ../config/load_env.sh
+source ../config/load_env_test.sh
 
 set -e
 set -x
