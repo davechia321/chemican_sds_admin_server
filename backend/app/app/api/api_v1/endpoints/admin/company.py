@@ -864,6 +864,12 @@ def update_active_company_feature(
     current_user: User = Depends(deps.is_admin),
     background_tasks: BackgroundTasks,
 ):
+    if CompanyFeatureId.ENFORCE_2FA.value in body.company_features and CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value not in body.company_features:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"detail": "2要素認証とSAML認証は同時に有効化できません。"},
+        )
+    
     try:
         # 予約の場合はスケジュールのみを登録する
         if body.scheduled_at is not None:

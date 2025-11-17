@@ -47,6 +47,9 @@ class Company(BaseModel):
         uselist=True,
         lazy="noload"
     )
+    enforce_2fa = relationship(
+        "CompanyFeatureEnforce2FA", back_populates="company", uselist=False, lazy="noload"
+    )
     company_feature_switch_schedules = relationship(
         "CompanyFeatureSwitchSchedule", back_populates="company", lazy="noload"
     )
