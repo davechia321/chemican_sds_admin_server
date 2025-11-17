@@ -171,6 +171,7 @@ def test_read_law_not_found(
 def test_update_law(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test updating a law."""
@@ -239,6 +240,7 @@ def test_delete_law_success(
 def test_delete_law_with_regulations(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test deleting a law that has associated regulations (should fail)."""

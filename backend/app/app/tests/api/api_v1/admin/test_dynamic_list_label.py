@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 def test_create_label(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test creating a dynamic list label."""
@@ -38,6 +39,7 @@ def test_create_label(
 def test_read_labels(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test reading dynamic list labels."""
@@ -79,6 +81,7 @@ def test_read_labels(
 def test_read_label_by_id(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test reading a specific label by ID."""
@@ -106,6 +109,7 @@ def test_read_label_by_id(
 def test_read_label_not_found(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test reading a non-existent label returns 404."""
@@ -118,6 +122,7 @@ def test_read_label_not_found(
 def test_update_label(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test updating a dynamic list label."""
@@ -157,6 +162,7 @@ def test_update_label(
 def test_update_label_not_found(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test updating a non-existent label returns 404."""
@@ -177,6 +183,7 @@ def test_update_label_not_found(
 def test_delete_label(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test deleting a dynamic list label."""
@@ -204,6 +211,7 @@ def test_delete_label(
 def test_delete_label_not_found(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test deleting a non-existent label returns 404."""
@@ -216,6 +224,7 @@ def test_delete_label_not_found(
 def test_filter_labels_by_type(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test filtering labels by type."""
@@ -248,6 +257,7 @@ def test_filter_labels_by_type(
 def test_search_labels(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test searching labels by name or description."""
@@ -283,6 +293,7 @@ def test_search_labels(
 def test_pagination(
     client: TestClient,
     db: Session,
+    create_superuser,
     request_as_admin,
 ) -> None:
     """Test pagination of labels."""
