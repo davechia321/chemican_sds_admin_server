@@ -537,6 +537,7 @@ def execute_scheduled_plan_changes(
     *,
     authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     db: Session = Depends(deps.get_db),
+    background_tasks: BackgroundTasks,
 ) -> Any:
     try:
         access_payload = {
@@ -596,6 +597,7 @@ def execute_scheduled_plan_changes(
                     schedule.migrate_user,
                     from_company_id=from_uuid,
                     to_company_id=schedule.company_id,
+                    background_tasks=background_tasks,
                 )
 
             now = datetime.now()

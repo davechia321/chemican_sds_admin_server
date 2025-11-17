@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from app.schemas.base import BaseSchema
+from pydantic import model_validator
 
 
 # Shared properties
@@ -52,6 +53,31 @@ class SdsSection3MaterialBase(BaseSchema):
     parent_material_id: Optional[int] = None
     deleted_at: Optional[datetime] = None
 
+    @model_validator(mode='after')
+    def normalize_concentration_values(self):
+        """concentration_inequality_signに基づいてconcentration_min/maxを正規化"""
+
+        if self.concentration_inequality_sign == 0:
+            # 不等号なし → 両方null
+            self.concentration_min = None
+            self.concentration_max = None
+        
+        elif self.concentration_inequality_sign == 1:
+            # 等号 → min = max
+            if self.concentration_min is not None:
+                self.concentration_max = self.concentration_min
+            elif self.concentration_max is not None:
+                self.concentration_min = self.concentration_max
+        
+        elif self.concentration_inequality_sign in [2, 3]:
+            # < or <= → max = 100
+            self.concentration_max = 100
+        
+        elif self.concentration_inequality_sign in [4, 5]:
+            # > or >= → min = 0
+            self.concentration_min = 0
+        
+        return self
 
 # Shared properties
 class SdsSection3MaterialResponse(SdsSection3MaterialBase):
