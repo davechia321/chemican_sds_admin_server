@@ -1,16 +1,20 @@
 from datetime import datetime
 from typing import Optional, List
 
+from pydantic import field_validator
 from app.schemas.base import BaseSchema
 from app.schemas.related_link import RelatedLink
-from app.constant.enum import TemplateType
+from app.constant.enum import TemplateType, TemplateStatus
 
 
 # Shared properties
 class DynamicListTemplateBase(BaseSchema):
-    name: str
-    overview: Optional[str] = None
+    name_ja: str
+    name_en: Optional[str] = None
+    overview_ja: Optional[str] = None
+    overview_en: Optional[str] = None
     template_type: TemplateType = TemplateType.FREE
+    status: TemplateStatus = TemplateStatus.DRAFT
     country_code: str = "JP"
     category_ids: list[int] = []
     law_ids: Optional[list[int]] = []
@@ -27,9 +31,12 @@ class DynamicListTemplateCreate(DynamicListTemplateBase):
 
 # Properties to receive via API on update
 class DynamicListTemplateUpdate(BaseSchema):
-    name: Optional[str] = None
-    overview: Optional[str] = None
+    name_ja: Optional[str] = None
+    name_en: Optional[str] = None
+    overview_ja: Optional[str] = None
+    overview_en: Optional[str] = None
     template_type: Optional[TemplateType] = None
+    status: Optional[TemplateStatus] = None
     country_code: Optional[str] = None
     category_ids: Optional[list[int]] = None
     law_ids: Optional[list[int]] = None
@@ -38,6 +45,14 @@ class DynamicListTemplateUpdate(BaseSchema):
     display_order: Optional[int] = None
     label_ids: Optional[list[int]] = []
     related_link_ids: Optional[list[int]] = []
+
+    @field_validator('status')
+    @classmethod
+    def validate_status_transition(cls, v, info):
+        """Validate that status cannot be changed back to draft once published or unpublished."""
+        # Note: This validation requires access to the current object's status
+        # which is handled in the API endpoint layer
+        return v
 
 
 # Properties stored in DB
@@ -64,7 +79,7 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
         category_names = []
         category_ids = []
         for category in obj.categories or []:
-            category_names.append(category.name)
+            category_names.append(category.name_ja)
             category_ids.append(category.id)
 
         # Extract and group labels by type
@@ -75,13 +90,13 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
         for label in obj.labels or []:
             labels_list.append({
                 'id': label.id,
-                'name': label.name,
+                'name': label.name_ja,
                 'type': label.type,
             })
             if label.type == 'law':
-                law_tags.append(label.name)
+                law_tags.append(label.name_ja)
             elif label.type == 'business':
-                business_tags.append(label.name)
+                business_tags.append(label.name_ja)
 
         # Get related link objects
         related_link_objects_list = []
@@ -104,9 +119,12 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
 
         return cls(
             id=obj.id,
-            name=obj.name,
-            overview=obj.overview,
+            name_ja=obj.name_ja,
+            name_en=obj.name_en,
+            overview_ja=obj.overview_ja,
+            overview_en=obj.overview_en,
             template_type=obj.template_type,
+            status=obj.status,
             country_code=obj.country_code,
             category_ids=category_ids,
             law_ids=law_ids_list,

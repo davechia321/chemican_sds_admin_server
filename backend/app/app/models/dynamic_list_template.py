@@ -1,5 +1,5 @@
 from app.models.base_model import BaseModel
-from app.constant.enum import TemplateType
+from app.constant.enum import TemplateType, TemplateStatus
 from sqlalchemy import (
     ARRAY, Column, Integer, String, Text, CHAR, Index, Enum
 )
@@ -15,6 +15,7 @@ class DynamicListTemplate(BaseModel):
     __table_args__ = (
         Index('idx_dynamic_list_template_country_code', 'country_code'),
         Index('idx_dynamic_list_template_template_type', 'template_type'),
+        Index('idx_dynamic_list_template_status', 'status'),
         Index(
             'idx_dynamic_list_template_dbt_types',
             'dbt_types',
@@ -28,8 +29,10 @@ class DynamicListTemplate(BaseModel):
         primary_key=True,
         nullable=False,
     )
-    name = Column(String(255), nullable=False)
-    overview = Column(Text, nullable=True)
+    name_ja = Column(String(255), nullable=False)
+    name_en = Column(String(255), nullable=True)
+    overview_ja = Column(Text, nullable=True)
+    overview_en = Column(Text, nullable=True)
     template_type = Column(
         Enum(
             TemplateType,
@@ -37,6 +40,14 @@ class DynamicListTemplate(BaseModel):
         ),
         nullable=False,
         server_default='free'
+    )
+    status = Column(
+        Enum(
+            TemplateStatus,
+            values_callable=lambda x: [e.value for e in x]
+        ),
+        nullable=False,
+        server_default='draft'
     )
     country_code = Column(CHAR(2), nullable=False, server_default='JP')
     dbt_types = Column(ARRAY(Text), nullable=True, server_default='{}')
