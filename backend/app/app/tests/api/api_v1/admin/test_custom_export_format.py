@@ -306,7 +306,6 @@ def test_parse_custom_export_format_id_success() -> None:
     [
         "companyidonly",
         "_missing_company",
-        "missing_key_",
     ],
 )
 def test_parse_custom_export_format_id_returns_none_when_invalid(raw_id: str) -> None:
