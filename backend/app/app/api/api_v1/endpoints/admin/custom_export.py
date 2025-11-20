@@ -31,14 +31,14 @@ class CustomExportRequest(BaseModel):
     language: str = "ja"
 
 
-def _parse_custom_export_format_id(raw_id: str) -> tuple[str, str]:
-    parts = raw_id.split("_", 1)
-    if len(parts) != 2 or not all(parts):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="invalid_custom_export_format_id",
-        )
-    return parts[0], parts[1]
+def _parse_custom_export_format_id(raw_id: str) -> Optional[tuple[str, str]]:
+    try:
+        company_id, custom_format_key = raw_id.split("_", 1)
+        if not company_id or not custom_format_key:
+            raise ValueError("missing component")
+    except ValueError:
+        return None
+    return company_id, custom_format_key
 
 
 def request_custom_export_api(
@@ -251,7 +251,13 @@ def delete_custom_export_format(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Response:
-    company_id, custom_format_key = _parse_custom_export_format_id(custom_export_format_id)
+    parsed = _parse_custom_export_format_id(custom_export_format_id)
+    if parsed is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="invalid_custom_export_format_id",
+        )
+    company_id, custom_format_key = parsed
     entity = crud.company_custom_export_format.get_by_company_id_and_custom_format_key(
         db=db,
         company_id=company_id,

@@ -9,6 +9,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
+from app.api.api_v1.endpoints.admin.custom_export import (
+    _parse_custom_export_format_id,
+)
 from app.tests.utils.creator import create_company_v2
 
 DUPLICATE_ERROR_MESSAGE = "同じ会社と識別子の組み合わせは既に登録されています。"
@@ -257,6 +260,19 @@ def test_delete_custom_export_format_not_found(
     assert response.json()["detail"] == "custom_export_format_not_found"
 
 
+def test_delete_custom_export_format_invalid_identifier_returns_bad_request(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    response = client.delete(
+        "/api/v1/admin/custom-export-formats/invalid",
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["detail"] == "invalid_custom_export_format_id"
+
+
 def test_delete_custom_export_format_requires_permission(
     client: TestClient,
     db: Session,
@@ -277,3 +293,21 @@ def test_delete_custom_export_format_requires_permission(
     )
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_parse_custom_export_format_id_success() -> None:
+    result = _parse_custom_export_format_id("company_customFmtKey")
+
+    assert result == ("company", "customFmtKey")
+
+
+@pytest.mark.parametrize(
+    "raw_id",
+    [
+        "companyidonly",
+        "_missing_company",
+        "missing_key_",
+    ],
+)
+def test_parse_custom_export_format_id_returns_none_when_invalid(raw_id: str) -> None:
+    assert _parse_custom_export_format_id(raw_id) is None
