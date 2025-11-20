@@ -126,7 +126,7 @@ def create_custom_export_format(
     *,
     db: Session = Depends(deps.get_db),
     body: schemas.CustomExportFormatCreate,
-    current_user: User = Depends(deps.is_manager_and_more),
+    current_user: User = Depends(deps.is_admin),
 ) -> schemas.CustomExportFormatResponse:
     company = crud.company.get_by_uuid(db=db, uuid=body.company_id)
     if not company:
