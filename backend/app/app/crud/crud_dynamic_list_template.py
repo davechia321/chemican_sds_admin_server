@@ -373,5 +373,67 @@ class CRUDDynamicListTemplate(
             db.flush()
         return obj
 
+    def check_duplicate_conditions(
+        self,
+        db: Session,
+        *,
+        country_code: str,
+        law_ids: list[int],
+        regulation_ids: list[int],
+        dbt_types: list[str],
+        exclude_id: Optional[int] = None,
+    ) -> Optional[DynamicListTemplate]:
+        """
+        Check if a template with the same extraction conditions already exists.
+
+        Args:
+            country_code: Country code to check
+            law_ids: List of law IDs to check
+            regulation_ids: List of regulation IDs to check
+            dbt_types: List of DBT types to check
+            exclude_id: Template ID to exclude from the check (for updates)
+
+        Returns:
+            The duplicate template if found, None otherwise
+        """
+        # Sort arrays for consistent comparison
+        sorted_law_ids = sorted(law_ids or [])
+        sorted_regulation_ids = sorted(regulation_ids or [])
+        sorted_dbt_types = sorted(dbt_types or [])
+
+        # Get all templates with the same country_code
+        query = db.query(DynamicListTemplate).filter(
+            DynamicListTemplate.country_code == country_code
+        )
+
+        # Exclude the current template if updating
+        if exclude_id is not None:
+            query = query.filter(DynamicListTemplate.id != exclude_id)
+
+        templates = query.all()
+
+        # Check each template for exact match of all conditions
+        for template in templates:
+            # Get law IDs for this template
+            template_law_ids = sorted([law.id for law in template.laws])
+
+            # Get regulation IDs for this template
+            template_regulation_ids = sorted(
+                [reg.id for reg in template.regulations]
+            )
+
+            # Get DBT types for this template
+            template_dbt_types = sorted(template.dbt_types or [])
+
+            # Check if all conditions match
+            if (
+                template_law_ids == sorted_law_ids
+                and template_regulation_ids == sorted_regulation_ids
+                and template_dbt_types == sorted_dbt_types
+            ):
+                return template
+
+        return None
+
 
 dynamic_list_template = CRUDDynamicListTemplate(DynamicListTemplate)
