@@ -76,9 +76,26 @@ def create_template(
     Create new dynamic list template.
     """
     try:
+        # Check for duplicate extraction conditions
+        duplicate = crud.dynamic_list_template.check_duplicate_conditions(
+            db,
+            country_code=template_in.country_code,
+            law_ids=template_in.law_ids or [],
+            regulation_ids=template_in.regulation_ids or [],
+            dbt_types=template_in.dbt_types or [],
+        )
+
+        if duplicate:
+            raise HTTPException(
+                status_code=400,
+                detail="抽出条件が全く同じテンプレートが既に存在します。"
+            )
+
         template = crud.dynamic_list_template.create(db=db, obj_in=template_in)
         db.commit()
         return schemas.DynamicListTemplate.from_orm(template)
+    except HTTPException:
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -144,6 +161,44 @@ def update_template(
                         "once published or unpublished"
                     )
                 )
+
+        # Check for duplicate extraction conditions
+        # Get the values to check (use existing values if not provided in update)
+        check_country_code = (
+            template_in.country_code
+            if template_in.country_code is not None
+            else template.country_code
+        )
+        check_law_ids = (
+            template_in.law_ids
+            if template_in.law_ids is not None
+            else [law.id for law in template.laws]
+        )
+        check_regulation_ids = (
+            template_in.regulation_ids
+            if template_in.regulation_ids is not None
+            else [reg.id for reg in template.regulations]
+        )
+        check_dbt_types = (
+            template_in.dbt_types
+            if template_in.dbt_types is not None
+            else template.dbt_types or []
+        )
+
+        duplicate = crud.dynamic_list_template.check_duplicate_conditions(
+            db,
+            country_code=check_country_code,
+            law_ids=check_law_ids,
+            regulation_ids=check_regulation_ids,
+            dbt_types=check_dbt_types,
+            exclude_id=id,
+        )
+
+        if duplicate:
+            raise HTTPException(
+                status_code=400,
+                detail="抽出条件が全く同じテンプレートが既に存在します。"
+            )
 
         # Preserve law_ids, regulation_ids, and dbt_types
         # when status is published/unpublished
