@@ -35,13 +35,19 @@ class CRUDDynamicListCategory(
     ) -> list[DynamicListCategory]:
         query = db.query(DynamicListCategory)
         if q:
-            query = query.filter(DynamicListCategory.name.ilike(f"%{q}%"))
+            query = query.filter(
+                (DynamicListCategory.name_ja.ilike(f"%{q}%")) |
+                (DynamicListCategory.name_en.ilike(f"%{q}%"))
+            )
         return query.order_by(DynamicListCategory.display_order).offset(skip).limit(limit).all()
 
     def count(self, db: Session, q: Optional[str] = None) -> int:
         query = db.query(DynamicListCategory)
         if q:
-            query = query.filter(DynamicListCategory.name.ilike(f"%{q}%"))
+            query = query.filter(
+                (DynamicListCategory.name_ja.ilike(f"%{q}%")) |
+                (DynamicListCategory.name_en.ilike(f"%{q}%"))
+            )
         return query.count()
 
     def remove(self, db: Session, *, id: int) -> DynamicListCategory:

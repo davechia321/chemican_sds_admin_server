@@ -253,6 +253,7 @@ class CRUDDynamicListTemplate(
         limit: int = 100,
         category_id: Optional[int] = None,
         template_type: Optional[str] = None,
+        status: Optional[str] = None,
         country_code: Optional[str] = None,
         q: Optional[str] = None,
     ) -> list[DynamicListTemplate]:
@@ -275,6 +276,9 @@ class CRUDDynamicListTemplate(
         if template_type is not None:
             query = query.filter(DynamicListTemplate.template_type == template_type)
 
+        if status is not None:
+            query = query.filter(DynamicListTemplate.status == status)
+
         if country_code:
             query = query.filter(DynamicListTemplate.country_code == country_code)
 
@@ -295,10 +299,12 @@ class CRUDDynamicListTemplate(
                 DynamicListTemplateLabel.label_id == DynamicListLabel.id
             ).filter(
                 or_(
-                    DynamicListTemplate.name.ilike(search_term),
-                    DynamicListTemplate.overview.ilike(search_term),
-                    DynamicListCategory.name.ilike(search_term),
-                    DynamicListLabel.name.ilike(search_term),
+                    DynamicListTemplate.name_ja.ilike(search_term),
+                    DynamicListTemplate.name_en.ilike(search_term),
+                    DynamicListTemplate.overview_ja.ilike(search_term),
+                    DynamicListTemplate.overview_en.ilike(search_term),
+                    DynamicListCategory.name_ja.ilike(search_term),
+                    DynamicListLabel.name_ja.ilike(search_term),
                 )
             ).distinct()
 
@@ -310,6 +316,7 @@ class CRUDDynamicListTemplate(
         *,
         category_id: Optional[int] = None,
         template_type: Optional[str] = None,
+        status: Optional[str] = None,
         country_code: Optional[str] = None,
         q: Optional[str] = None,
     ) -> int:
@@ -325,6 +332,9 @@ class CRUDDynamicListTemplate(
         if template_type is not None:
             query = query.filter(DynamicListTemplate.template_type == template_type)
 
+        if status is not None:
+            query = query.filter(DynamicListTemplate.status == status)
+
         if country_code:
             query = query.filter(DynamicListTemplate.country_code == country_code)
 
@@ -345,10 +355,12 @@ class CRUDDynamicListTemplate(
                 DynamicListTemplateLabel.label_id == DynamicListLabel.id
             ).filter(
                 or_(
-                    DynamicListTemplate.name.ilike(search_term),
-                    DynamicListTemplate.overview.ilike(search_term),
-                    DynamicListCategory.name.ilike(search_term),
-                    DynamicListLabel.name.ilike(search_term),
+                    DynamicListTemplate.name_ja.ilike(search_term),
+                    DynamicListTemplate.name_en.ilike(search_term),
+                    DynamicListTemplate.overview_ja.ilike(search_term),
+                    DynamicListTemplate.overview_en.ilike(search_term),
+                    DynamicListCategory.name_ja.ilike(search_term),
+                    DynamicListLabel.name_ja.ilike(search_term),
                 )
             ).distinct()
 

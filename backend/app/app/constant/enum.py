@@ -3591,3 +3591,9 @@ class TemplateType(str, Enum):
     FREE_DEFAULT = "free_default"  # 無料・デフォルト
     FREE = "free"  # 無料・非デフォルト
     PAID = "paid"  # 有料
+
+
+class TemplateStatus(str, Enum):
+    DRAFT = "draft"  # 下書き
+    PUBLISHED = "published"  # 公開
+    UNPUBLISHED = "unpublished"  # 非公開

@@ -10,7 +10,7 @@ class DynamicListLabel(BaseModel):
         return "dynamic_list_label"
 
     __table_args__ = (
-        UniqueConstraint('name', 'type', name='uq_dynamic_list_label_name_type'),
+        UniqueConstraint('name_ja', 'type', name='uq_dynamic_list_label_name_type'),
         CheckConstraint("type IN ('law', 'business')", name='ck_dynamic_list_label_type'),
         Index('idx_dynamic_list_label_type', 'type'),
     )
@@ -21,7 +21,8 @@ class DynamicListLabel(BaseModel):
         primary_key=True,
         nullable=False,
     )
-    name = Column(String(100), nullable=False)
+    name_ja = Column(String(255), nullable=False)
+    name_en = Column(String(255), nullable=True)
     type = Column(String(20), nullable=False)
     description = Column(Text, nullable=True)
     display_order = Column(Integer, nullable=False, default=0)

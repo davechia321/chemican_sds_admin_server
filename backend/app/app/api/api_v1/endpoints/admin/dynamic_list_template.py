@@ -3,6 +3,7 @@ from typing import Any, Optional
 from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
+from app.constant.enum import TemplateStatus
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -19,6 +20,7 @@ def read_templates(
     limit: int = 100,
     category_id: Optional[int] = None,
     template_type: Optional[str] = None,
+    status: Optional[str] = None,
     country_code: Optional[str] = None,
     q: Optional[str] = None,
     is_admin: models.User = Depends(deps.is_admin),
@@ -29,6 +31,7 @@ def read_templates(
     Args:
         q: Search query for name, overview, category, and label
         template_type: Filter by template type (free_default, free, paid)
+        status: Filter by status (draft, published, unpublished)
         country_code: Filter by country code (e.g., JP, US)
         category_id: Filter by category ID
         skip: Number of items to skip for pagination
@@ -43,6 +46,7 @@ def read_templates(
         limit=limit,
         category_id=category_id,
         template_type=template_type,
+        status=status,
         country_code=country_code,
         q=q,
     )
@@ -50,6 +54,7 @@ def read_templates(
         db,
         category_id=category_id,
         template_type=template_type,
+        status=status,
         country_code=country_code,
         q=q,
     )
@@ -108,6 +113,9 @@ def update_template(
 ) -> Any:
     """
     Update a dynamic list template.
+
+    Note: Status cannot be changed back to 'draft' once it's been set
+    to 'published' or 'unpublished'.
     """
     try:
         template = get_object_or_404(
@@ -116,6 +124,62 @@ def update_template(
             id,
             "Template not found"
         )
+
+        # Validate status transition
+        # Cannot go back to draft once published/unpublished
+        if template_in.status is not None:
+            current_status = template.status
+            new_status = template_in.status
+
+            if (
+                current_status in [
+                    TemplateStatus.PUBLISHED,
+                    TemplateStatus.UNPUBLISHED
+                ] and new_status == TemplateStatus.DRAFT
+            ):
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        "Cannot change status back to 'draft' "
+                        "once published or unpublished"
+                    )
+                )
+
+        # Preserve law_ids, regulation_ids, and dbt_types
+        # when status is published/unpublished
+        # These fields cannot be modified once published or unpublished
+        if template.status in [
+            TemplateStatus.PUBLISHED,
+            TemplateStatus.UNPUBLISHED
+        ]:
+            # Preserve existing law_ids if trying to modify
+            if template_in.law_ids is not None:
+                current_law_ids = sorted(
+                    [law.id for law in template.laws]
+                )
+                new_law_ids = sorted(template_in.law_ids)
+                if current_law_ids != new_law_ids:
+                    # Ignore the modification and keep existing values
+                    template_in.law_ids = current_law_ids
+
+            # Preserve existing regulation_ids if trying to modify
+            if template_in.regulation_ids is not None:
+                current_regulation_ids = sorted(
+                    [reg.id for reg in template.regulations]
+                )
+                new_regulation_ids = sorted(template_in.regulation_ids)
+                if current_regulation_ids != new_regulation_ids:
+                    # Ignore the modification and keep existing values
+                    template_in.regulation_ids = current_regulation_ids
+
+            # Preserve existing dbt_types if trying to modify
+            if template_in.dbt_types is not None:
+                current_dbt_types = sorted(template.dbt_types or [])
+                new_dbt_types = sorted(template_in.dbt_types)
+                if current_dbt_types != new_dbt_types:
+                    # Ignore the modification and keep existing values
+                    template_in.dbt_types = template.dbt_types
+
         template = crud.dynamic_list_template.update(
             db=db, db_obj=template, obj_in=template_in
         )
