@@ -1617,7 +1617,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             SELECT s.id AS sds_id,
                 s.uuid AS sds_uuid,
                     STRING_AGG(
-                        CONCAT(sm.name, sp.name),
+                        DISTINCT CONCAT(sm.name, sp.name),
                         ''
                         ORDER BY CONCAT(sm.name, sp.name)
                     ) AS sorted_pairs
@@ -1651,7 +1651,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     s.uuid AS uuid,
                     s.revision_group_uuid AS revision_group_uuid,
                     STRING_AGG(
-                        CONCAT(sm.name, sp.name),
+                        DISTINCT CONCAT(sm.name, sp.name),
                         ''
                         ORDER BY CONCAT(sm.name, sp.name)
                     ) AS concatenated_pairs
