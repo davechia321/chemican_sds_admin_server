@@ -154,6 +154,9 @@ class CreateCompnaySAMLSettingRequest(BaseModel):
         ..., title="SAML設定を適用するドメインリスト", example=["example.com"]
     )
     saml_type: str = Field(..., title="SAMLタイプ", example="azure")
+    auto_provisioning_enabled: bool = Field(
+        False, title="JIT Provisioning有効化", example=False
+    )
 
 
 @router.get("/{company_id}/saml/setting")
@@ -194,6 +197,9 @@ def get_company_saml_setting(
                     "clerk_org_id": saml_connection.clerk_org_id,
                     "domain_list": saml_connection.domains,
                     "saml_type": saml_connection.saml_type,
+                    "auto_provisioning_enabled": (
+                        saml_connection.auto_provisioning_enabled
+                    ),
                     "created_at": (
                         saml_connection.created_at.isoformat()
                         if saml_connection.created_at
@@ -300,6 +306,7 @@ def create_company_saml_setting(
                 clerk_org_id=body.clerk_org_id,
                 domains=body.domains,
                 saml_type=body.saml_type,
+                auto_provisioning_enabled=body.auto_provisioning_enabled,
             )
         )
         company_saml_connection = crud.company_saml_connection.create(
@@ -343,6 +350,9 @@ def create_company_saml_setting(
                     "clerk_org_id": company_saml_connection.clerk_org_id,
                     "domain_list": company_saml_connection.domains,
                     "saml_type": company_saml_connection.saml_type,
+                    "auto_provisioning_enabled": (
+                        company_saml_connection.auto_provisioning_enabled
+                    ),
                     "created_at": (
                         company_saml_connection.created_at.isoformat()
                         if company_saml_connection.created_at
@@ -358,6 +368,9 @@ def create_company_saml_setting(
             status_code=200,
         )
 
+    except HTTPException as he:
+        db.rollback()
+        return JSONResponse(content={"detail": he.detail}, status_code=he.status_code)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -429,6 +442,9 @@ def update_company_saml_setting(
                     "clerk_org_id": updated.clerk_org_id,
                     "domain_list": updated.domains,
                     "saml_type": updated.saml_type,
+                    "auto_provisioning_enabled": (
+                        updated.auto_provisioning_enabled
+                    ),
                     "created_at": (
                         updated.created_at.isoformat() if updated.created_at else None
                     ),
@@ -439,6 +455,9 @@ def update_company_saml_setting(
             },
             status_code=200,
         )
+    except HTTPException as he:
+        db.rollback()
+        return JSONResponse(content={"detail": he.detail}, status_code=he.status_code)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)

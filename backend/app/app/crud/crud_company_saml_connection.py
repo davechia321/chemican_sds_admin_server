@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
@@ -12,14 +13,63 @@ from app.schemas.company_saml_connection import (
 
 
 class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
+    def check_domain_conflicts(
+        self, db: Session, *, company_id: str, domains: List[str], auto_provisioning_enabled: bool
+    ) -> Optional[List[str]]:
+        """
+        Check if any domains conflict with other companies' JIT-enabled SAML settings.
+        Returns list of conflicting domains if found, None otherwise.
+        """
+        # Only check if JIT Provisioning is enabled
+        if not auto_provisioning_enabled:
+            return None
+
+        # Find other companies with JIT enabled and overlapping domains
+        conflicts = (
+            db.query(CompanySamlConnection)
+            .filter(
+                CompanySamlConnection.company_id != company_id,
+                CompanySamlConnection.auto_provisioning_enabled == True,
+                CompanySamlConnection.domains.overlap(domains)
+            )
+            .all()
+        )
+
+        if not conflicts:
+            return None
+
+        # Collect conflicting domains
+        conflicting_domains = []
+        for conflict in conflicts:
+            for domain in domains:
+                if domain in conflict.domains:
+                    conflicting_domains.append(domain)
+
+        return list(set(conflicting_domains))  # Remove duplicates
+
     def create(
         self, db: Session, *, obj_in: CompanySAMLConnectionCreate
     ) -> Optional[CompanySamlConnection]:
+        # Check for domain conflicts
+        conflicting_domains = self.check_domain_conflicts(
+            db,
+            company_id=obj_in.company_id,
+            domains=obj_in.domains,
+            auto_provisioning_enabled=obj_in.auto_provisioning_enabled
+        )
+
+        if conflicting_domains:
+            raise HTTPException(
+                status_code=409,
+                detail=f"以下のドメインは既に他社のJIT Provisioning有効なSAML設定で使用されています: {', '.join(conflicting_domains)}"
+            )
+
         obj_in_data = CompanySamlConnection(
             company_id=obj_in.company_id,
             clerk_org_id=obj_in.clerk_org_id,
             domains=obj_in.domains,
             saml_type=obj_in.saml_type,
+            auto_provisioning_enabled=obj_in.auto_provisioning_enabled,
             created_at=datetime.now(timezone.utc),
             updated_at=datetime.now(timezone.utc),
         )
@@ -47,7 +97,28 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
         db_obj: CompanySamlConnection,
         obj_in: CompanySAMLConnectionUpdate,
     ):
-        for field, value in obj_in.dict(exclude_unset=True).items():
+        # Check for domain conflicts if updating domains or auto_provisioning_enabled
+        update_dict = obj_in.dict(exclude_unset=True)
+
+        # Get the values that will be used for conflict check
+        domains = update_dict.get('domains', db_obj.domains)
+        auto_provisioning = update_dict.get('auto_provisioning_enabled', db_obj.auto_provisioning_enabled)
+
+        # Check for conflicts
+        conflicting_domains = self.check_domain_conflicts(
+            db,
+            company_id=db_obj.company_id,
+            domains=domains,
+            auto_provisioning_enabled=auto_provisioning
+        )
+
+        if conflicting_domains:
+            raise HTTPException(
+                status_code=409,
+                detail=f"以下のドメインは既に他社のJIT Provisioning有効なSAML設定で使用されています: {', '.join(conflicting_domains)}"
+            )
+
+        for field, value in update_dict.items():
             setattr(db_obj, field, value)
         db.add(db_obj)
         db.flush()
