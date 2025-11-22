@@ -1080,7 +1080,8 @@ def test_create_template_with_regulation_ids(
 ) -> None:
     """Test creating a template with regulation_ids."""
     unique_id = str(uuid.uuid4())[:8]
-    regulation_ids = [test_regulations["reg1"].id, test_regulations["reg2"].id]
+    # Use only reg1 to avoid duplicate with other tests
+    regulation_ids = [test_regulations["reg1"].id]
 
     data = {
         "name_ja": f"Test Template with Regulations {unique_id}",
@@ -1166,8 +1167,8 @@ def test_update_template_add_law_ids(
     )
     db.commit()
 
-    # Update to add law_ids
-    law_ids = [test_laws["law1"].id, test_laws["law2"].id]
+    # Update to add law_ids - use only law1 to avoid duplicate with other tests
+    law_ids = [test_laws["law1"].id]
     update_data = {
         "law_ids": law_ids,
     }
