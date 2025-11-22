@@ -401,6 +401,11 @@ class CRUDDynamicListTemplate(
         sorted_regulation_ids = sorted(regulation_ids or [])
         sorted_dbt_types = sorted(dbt_types or [])
 
+        # Skip duplicate check if all extraction conditions are empty
+        # Templates without any extraction conditions are considered unique
+        if not sorted_law_ids and not sorted_regulation_ids and not sorted_dbt_types:
+            return None
+
         # Get all templates with the same country_code
         query = db.query(DynamicListTemplate).filter(
             DynamicListTemplate.country_code == country_code
