@@ -305,7 +305,6 @@ def create_company_saml_setting(
             db,
             company_id=company_id,
             domains=body.domains,
-            auto_provisioning_enabled=body.auto_provisioning_enabled,
         )
         if conflicting_domains:
             return JSONResponse(
@@ -426,19 +425,13 @@ def update_company_saml_setting(
             )
 
         # Check for domain conflicts
-        # Use updated values if provided, otherwise use existing values
-        updated_auto_provisioning = (
-            body.auto_provisioning_enabled
-            if body.auto_provisioning_enabled is not None
-            else saml_connection.auto_provisioning_enabled
-        )
+        # Use updated domains if provided, otherwise use existing domains
         updated_domains = body.domains if body.domains is not None else saml_connection.domains
 
         conflicting_domains = crud.company_saml_connection.check_domain_conflicts(
             db,
             company_id=company_id,
             domains=updated_domains,
-            auto_provisioning_enabled=updated_auto_provisioning,
         )
         if conflicting_domains:
             return JSONResponse(
