@@ -13,4 +13,4 @@ class CompanyFeatureEnforce2FA(BaseModel):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
     enabled = Column(Boolean, nullable=False, default=False)
-    company = relationship("Company", back_populates="company_feature_enforce_2fa", lazy="noload")
+    company = relationship("Company", back_populates="enforce_2fa", lazy="noload")
