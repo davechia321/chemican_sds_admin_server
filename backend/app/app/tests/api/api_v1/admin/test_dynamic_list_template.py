@@ -2,6 +2,7 @@ import uuid
 
 import pytest
 from app import crud, schemas
+from app.constant.enum import TemplateType
 from fastapi.testclient import TestClient
 from fastapi import status
 from sqlalchemy.orm import Session
@@ -83,7 +84,7 @@ def test_create_template(
         "category_ids": [test_category.id],
         "label_ids": [test_labels["law"].id, test_labels["business"].id],
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -98,7 +99,7 @@ def test_create_template(
     assert content["overview"] == data["overview"]
     assert content["category_ids"] == data["category_ids"]
     assert content["country_code"] == data["country_code"]
-    assert content["is_free"] == data["is_free"]
+    assert content["template_type"] == data["template_type"]
     assert content["display_order"] == data["display_order"]
     assert "id" in content
     assert "law_tags" in content
@@ -124,7 +125,7 @@ def test_read_templates(
             category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=2,
         ),
     )
@@ -136,7 +137,7 @@ def test_read_templates(
             category_ids=[test_category.id],
             label_ids=[test_labels["business"].id],
             country_code="US",
-            is_free=False,
+            template_type=TemplateType.PAID,
             display_order=1,
         ),
     )
@@ -172,7 +173,7 @@ def test_read_template_by_id(
             category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -218,7 +219,7 @@ def test_update_template(
             category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -230,7 +231,7 @@ def test_update_template(
         "category_ids": [test_category.id],
         "label_ids": [test_labels["business"].id],
         "country_code": "US",
-        "is_free": False,
+        "template_type": "paid",
         "display_order": 5,
     }
 
@@ -245,7 +246,7 @@ def test_update_template(
     assert content["name"] == data["name"]
     assert content["overview"] == data["overview"]
     assert content["country_code"] == data["country_code"]
-    assert content["is_free"] == data["is_free"]
+    assert content["template_type"] == data["template_type"]
     assert content["display_order"] == data["display_order"]
     # Verify from_orm is working by checking custom fields
     assert "law_tags" in content
@@ -290,7 +291,7 @@ def test_delete_template(
             category_ids=[test_category.id],
             label_ids=[test_labels["law"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -361,13 +362,13 @@ def test_filter_templates_by_category(
     assert all(test_category.id in item["category_ids"] for item in content["items"])
 
 
-def test_filter_templates_by_is_free(
+def test_filter_templates_by_template_type(
     client: TestClient,
     db: Session,
     test_category,
     request_as_admin,
 ) -> None:
-    """Test filtering templates by is_free flag."""
+    """Test filtering templates by template_type."""
     unique_id = str(uuid.uuid4())[:8]
     crud.dynamic_list_template.create(
         db=db,
@@ -375,7 +376,7 @@ def test_filter_templates_by_is_free(
             name=f"Free Template {unique_id}",
             category_ids=[test_category.id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -385,17 +386,17 @@ def test_filter_templates_by_is_free(
             name=f"Paid Template {unique_id}",
             category_ids=[test_category.id],
             country_code="JP",
-            is_free=False,
+            template_type=TemplateType.PAID,
             display_order=2,
         ),
     )
     db.commit()
 
-    r = client.get("/api/v1/admin/dynamiclist-templates?is_free=true")
+    r = client.get("/api/v1/admin/dynamiclist-templates?template_type=free")
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert all(item["is_free"] is True for item in content["items"])
+    assert all(item["template_type"] == "free" for item in content["items"])
 
 
 def test_filter_templates_by_country_code(
@@ -535,7 +536,7 @@ def test_create_template_with_related_links(
         "category_ids": [test_category.id],
         "related_link_ids": [test_related_links["knowledge"].id, test_related_links["related"].id],
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -573,7 +574,7 @@ def test_create_template_with_multiple_categories(
         "category_ids": category_ids,
         "label_ids": [test_labels["law"].id],
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -608,7 +609,7 @@ def test_update_template_add_related_links(
             overview="Test overview",
             category_ids=[test_category.id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -691,7 +692,7 @@ def test_update_template_replace_related_links(
             category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -775,7 +776,7 @@ def test_update_template_remove_related_links(
             category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id, test_related_links["related"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -857,7 +858,7 @@ def test_read_template_with_related_links(
             category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -900,7 +901,7 @@ def test_delete_template_removes_junction_records(
             category_ids=[test_category.id],
             related_link_ids=[test_related_links["knowledge"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -985,7 +986,7 @@ def test_template_with_empty_categories(
         "category_ids": [],
         "label_ids": [test_labels["law"].id],
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -1019,7 +1020,7 @@ def test_read_template_with_multiple_categories(
             category_ids=category_ids,
             label_ids=[test_labels["law"].id, test_labels["business"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1054,7 +1055,7 @@ def test_create_template_with_law_ids(
         "category_ids": [test_category.id],
         "law_ids": law_ids,
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -1087,7 +1088,7 @@ def test_create_template_with_regulation_ids(
         "category_ids": [test_category.id],
         "regulation_ids": regulation_ids,
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -1123,7 +1124,7 @@ def test_create_template_with_laws_and_regulations(
         "law_ids": law_ids,
         "regulation_ids": regulation_ids,
         "country_code": "JP",
-        "is_free": True,
+        "template_type": "free",
         "display_order": 1,
     }
 
@@ -1159,7 +1160,7 @@ def test_update_template_add_law_ids(
             overview="Test overview",
             category_ids=[test_category.id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1201,7 +1202,7 @@ def test_update_template_replace_law_ids(
             category_ids=[test_category.id],
             law_ids=[test_laws["law1"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1243,7 +1244,7 @@ def test_update_template_add_regulation_ids(
             overview="Test overview",
             category_ids=[test_category.id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1285,7 +1286,7 @@ def test_update_template_remove_law_ids(
             category_ids=[test_category.id],
             law_ids=[test_laws["law1"].id, test_laws["law2"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1326,7 +1327,7 @@ def test_update_template_remove_regulation_ids(
             category_ids=[test_category.id],
             regulation_ids=[test_regulations["reg1"].id, test_regulations["reg2"].id],
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1372,7 +1373,7 @@ def test_read_template_with_laws_and_regulations(
             law_ids=law_ids,
             regulation_ids=regulation_ids,
             country_code="JP",
-            is_free=True,
+            template_type=TemplateType.FREE,
             display_order=1,
         ),
     )
@@ -1387,3 +1388,330 @@ def test_read_template_with_laws_and_regulations(
     assert "regulation_ids" in content
     assert set(content["law_ids"]) == set(law_ids)
     assert set(content["regulation_ids"]) == set(regulation_ids)
+
+
+# ====== Template Type Tests ======
+
+
+def test_create_template_with_free_default_type(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test creating a template with free_default type."""
+    unique_id = str(uuid.uuid4())[:8]
+    data = {
+        "name": f"Free Default Template {unique_id}",
+        "overview": "Free default template",
+        "category_ids": [test_category.id],
+        "country_code": "JP",
+        "template_type": "free_default",
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert content["template_type"] == "free_default"
+    assert "id" in content
+
+
+def test_create_template_with_paid_type(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test creating a template with paid type."""
+    unique_id = str(uuid.uuid4())[:8]
+    data = {
+        "name": f"Paid Template {unique_id}",
+        "overview": "Paid template",
+        "category_ids": [test_category.id],
+        "country_code": "JP",
+        "template_type": "paid",
+        "display_order": 1,
+    }
+
+    r = client.post(
+        "/api/v1/admin/dynamiclist-templates",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["name"] == data["name"]
+    assert content["template_type"] == "paid"
+    assert "id" in content
+
+
+def test_filter_templates_by_free_default_type(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test filtering templates by free_default type."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create templates with different types
+    crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Free Default Template {unique_id}",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.FREE_DEFAULT,
+            display_order=1,
+        ),
+    )
+    crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Free Template {unique_id}",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.FREE,
+            display_order=2,
+        ),
+    )
+    crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Paid Template {unique_id}",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.PAID,
+            display_order=3,
+        ),
+    )
+    db.commit()
+
+    r = client.get("/api/v1/admin/dynamiclist-templates?template_type=free_default")
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    # All returned items should be free_default type
+    assert all(item["template_type"] == "free_default" for item in content["items"])
+
+
+def test_filter_templates_by_paid_type(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test filtering templates by paid type."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create templates with different types
+    crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Free Default Template {unique_id}",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.FREE_DEFAULT,
+            display_order=1,
+        ),
+    )
+    crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Paid Template {unique_id}",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.PAID,
+            display_order=2,
+        ),
+    )
+    db.commit()
+
+    r = client.get("/api/v1/admin/dynamiclist-templates?template_type=paid")
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    # All returned items should be paid type
+    assert all(item["template_type"] == "paid" for item in content["items"])
+
+
+def test_update_template_change_type_to_free_default(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test updating a template to change its type to free_default."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create a free template
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Free Template {unique_id}",
+            overview="Original overview",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.FREE,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to free_default type
+    data = {
+        "template_type": "free_default",
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["id"] == template.id
+    assert content["template_type"] == "free_default"
+
+
+def test_update_template_change_type_to_paid(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test updating a template to change its type to paid."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create a free template
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Free Template {unique_id}",
+            overview="Original overview",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.FREE,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to paid type
+    data = {
+        "template_type": "paid",
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["id"] == template.id
+    assert content["template_type"] == "paid"
+
+
+def test_update_template_change_type_from_paid_to_free_default(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test updating a paid template to free_default type."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create a paid template
+    template = crud.dynamic_list_template.create(
+        db=db,
+        obj_in=schemas.DynamicListTemplateCreate(
+            name=f"Paid Template {unique_id}",
+            overview="Paid overview",
+            category_ids=[test_category.id],
+            country_code="JP",
+            template_type=TemplateType.PAID,
+            display_order=1,
+        ),
+    )
+    db.commit()
+
+    # Update to free_default type
+    data = {
+        "template_type": "free_default",
+    }
+
+    r = client.put(
+        f"/api/v1/admin/dynamiclist-templates/{template.id}",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_200_OK
+    content = r.json()
+    assert content["id"] == template.id
+    assert content["template_type"] == "free_default"
+
+
+def test_create_all_template_types(
+    client: TestClient,
+    db: Session,
+    test_category,
+    request_as_admin,
+) -> None:
+    """Test creating templates with all three types and verify they can coexist."""
+    unique_id = str(uuid.uuid4())[:8]
+
+    # Create free_default template
+    data_free_default = {
+        "name": f"Free Default Template {unique_id}",
+        "overview": "Free default",
+        "category_ids": [test_category.id],
+        "country_code": "JP",
+        "template_type": "free_default",
+        "display_order": 1,
+    }
+    r1 = client.post("/api/v1/admin/dynamiclist-templates", json=data_free_default)
+    assert r1.status_code == status.HTTP_200_OK
+    assert r1.json()["template_type"] == "free_default"
+
+    # Create free template
+    data_free = {
+        "name": f"Free Template {unique_id}",
+        "overview": "Free",
+        "category_ids": [test_category.id],
+        "country_code": "JP",
+        "template_type": "free",
+        "display_order": 2,
+    }
+    r2 = client.post("/api/v1/admin/dynamiclist-templates", json=data_free)
+    assert r2.status_code == status.HTTP_200_OK
+    assert r2.json()["template_type"] == "free"
+
+    # Create paid template
+    data_paid = {
+        "name": f"Paid Template {unique_id}",
+        "overview": "Paid",
+        "category_ids": [test_category.id],
+        "country_code": "JP",
+        "template_type": "paid",
+        "display_order": 3,
+    }
+    r3 = client.post("/api/v1/admin/dynamiclist-templates", json=data_paid)
+    assert r3.status_code == status.HTTP_200_OK
+    assert r3.json()["template_type"] == "paid"
+
+    # Verify all three templates exist
+    r_all = client.get("/api/v1/admin/dynamiclist-templates")
+    assert r_all.status_code == status.HTTP_200_OK
+    all_content = r_all.json()
+
+    template_types = [item["template_type"] for item in all_content["items"]]
+    assert "free_default" in template_types
+    assert "free" in template_types
+    assert "paid" in template_types

@@ -18,26 +18,45 @@ def read_templates(
     skip: int = 0,
     limit: int = 100,
     category_id: Optional[int] = None,
-    is_free: Optional[bool] = None,
+    template_type: Optional[str] = None,
     country_code: Optional[str] = None,
+    q: Optional[str] = None,
     is_admin: models.User = Depends(deps.is_admin),
 ) -> Any:
     """
     Retrieve dynamic list templates.
+
+    Args:
+        q: Search query for name, overview, category, and label
+        template_type: Filter by template type (free_default, free, paid)
+        country_code: Filter by country code (e.g., JP, US)
+        category_id: Filter by category ID
+        skip: Number of items to skip for pagination
+        limit: Maximum number of items to return
+
+    Returns:
+        DynamicListTemplatesWithTotal: List of templates with total count
     """
     templates = crud.dynamic_list_template.get_multi(
         db,
         skip=skip,
         limit=limit,
         category_id=category_id,
-        is_free=is_free,
+        template_type=template_type,
         country_code=country_code,
+        q=q,
     )
     total = crud.dynamic_list_template.count(
-        db, category_id=category_id, is_free=is_free, country_code=country_code
+        db,
+        category_id=category_id,
+        template_type=template_type,
+        country_code=country_code,
+        q=q,
     )
     # Convert templates using from_orm
-    templates_converted = [schemas.DynamicListTemplate.from_orm(t) for t in templates]
+    templates_converted = [
+        schemas.DynamicListTemplate.from_orm(t) for t in templates
+    ]
     return {"total": total, "items": templates_converted}
 
 
