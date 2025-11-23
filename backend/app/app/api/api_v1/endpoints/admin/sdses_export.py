@@ -16,7 +16,6 @@ cloud_logger = CloudLogger()
 def request_sds_export_api(
     url: str,
     sds_uuid_list: list[str],
-    user_id: str,
     company_id: str,
     user_email: str,
     language: Optional[str] = None,
@@ -27,38 +26,35 @@ def request_sds_export_api(
     Args:
         url: エクスポートAPIのエンドポイントURL
         sds_uuid_list: エクスポート対象のSDS UUIDリスト
-        user_id: リクエストユーザーのUUID
         company_id: 企業のUUID
         user_email: リクエストユーザーのメールアドレス
         language: エクスポート言語 (ja or en)
     """
-    logger = CloudLogger()
-    logger.log(
+    cloud_logger.log(
         "info",
         f"request_sds_export_api: {url}, sds_uuid_list count: {len(sds_uuid_list)}, "
-        f"user_id: {user_id}, company_id: {company_id}, user_email: {user_email}, language: {language}",
+        f"company_id: {company_id}, user_email: {user_email}, language: {language}",
     )
     try:
         response = requests.post(
             url,
             headers={"Content-Type": "application/json"},
             json={
-                "sds_uuid_list": sds_uuid_list,
-                "user_id": user_id,
                 "company_id": company_id,
+                "sds_uuid_list": sds_uuid_list,
                 "user_email": user_email,
                 "language": language,
             },
             timeout=30,
         )
         response.raise_for_status()
-        logger.log("info", f"SDS Excel export request successful for company: {company_id}")
+        cloud_logger.log("info", f"SDS Excel export request successful for company: {company_id}")
     except requests.exceptions.Timeout:
-        logger.log("error", f"Excel export request timeout for company: {company_id}")
+        cloud_logger.log("error", f"Excel export request timeout for company: {company_id}")
     except requests.exceptions.RequestException as e:
-        logger.log("error", f"Excel export request failed for company {company_id}: {e}")
+        cloud_logger.log("error", f"Excel export request failed for company {company_id}: {e}")
     except Exception as e:
-        logger.log("error", f"Unexpected error in Excel export request for company {company_id}: {e}")
+        cloud_logger.log("error", f"Unexpected error in Excel export request for company {company_id}: {e}")
 
 
 @router.post("/{company_id}/sdses/export", response_model=dict)
@@ -116,13 +112,12 @@ async def export_company_sdses(
         )
 
         # sds_scan_export APIに非同期でエクスポートリクエストを送信
-        export_url = f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export"
+        export_url = f"{settings.SDS_GOLANG_API}/admin/companies/{company_id}/sds/export"
         
         background_tasks.add_task(
             request_sds_export_api,
             export_url,
             sds_uuid_list,
-            current_user.uuid,
             company_id,
             user_email,
             language,
@@ -137,7 +132,6 @@ async def export_company_sdses(
         )
 
     except Exception as e:
-        db.rollback()
         cloud_logger.log_exception(e)
         cloud_logger.log(
             "error",
