@@ -14,10 +14,14 @@ from app.schemas.company_saml_connection import (
 
 class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
     def check_domain_conflicts(
-        self, db: Session, *, company_id: str, domains: List[str]
+        self, db: Session, *, company_id: str, domains: List[str], auto_provisioning_enabled: bool
     ) -> Optional[List[str]]:
         """
         Check if any domains conflict with other companies' SAML settings.
+        Conflict occurs when:
+        - Either the new setting OR existing setting has JIT Provisioning enabled
+        - Both share the same domain(s)
+
         Returns list of conflicting domains if found, None otherwise.
         """
         # Find other companies with overlapping domains
@@ -33,12 +37,17 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
         if not conflicts:
             return None
 
-        # Collect conflicting domains
+        # Collect conflicting domains where at least one side has JIT enabled
         conflicting_domains = []
         for conflict in conflicts:
-            for domain in domains:
-                if domain in conflict.domains:
-                    conflicting_domains.append(domain)
+            # Conflict only if either side has JIT Provisioning enabled
+            if auto_provisioning_enabled or conflict.auto_provisioning_enabled:
+                for domain in domains:
+                    if domain in conflict.domains:
+                        conflicting_domains.append(domain)
+
+        if not conflicting_domains:
+            return None
 
         return list(set(conflicting_domains))  # Remove duplicates
 
@@ -57,6 +66,7 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
             db,
             company_id=obj_in.company_id,
             domains=obj_in.domains,
+            auto_provisioning_enabled=obj_in.auto_provisioning_enabled,
         )
 
         if conflicting_domains:
@@ -95,17 +105,19 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
         db_obj: CompanySamlConnection,
         obj_in: CompanySAMLConnectionUpdate,
     ):
-        # Check for domain conflicts if updating domains
+        # Check for domain conflicts if updating domains or auto_provisioning_enabled
         update_dict = obj_in.dict(exclude_unset=True)
 
-        # Get the domains that will be used for conflict check
+        # Get the values that will be used for conflict check
         domains = update_dict.get('domains', db_obj.domains)
+        auto_provisioning = update_dict.get('auto_provisioning_enabled', db_obj.auto_provisioning_enabled)
 
         # Check for conflicts
         conflicting_domains = self.check_domain_conflicts(
             db,
             company_id=db_obj.company_id,
             domains=domains,
+            auto_provisioning_enabled=auto_provisioning,
         )
 
         if conflicting_domains:
