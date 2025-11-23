@@ -99,7 +99,9 @@ def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_pass
         }))
     except models.ClerkErrors as e:
         # Check if error is due to email already existing
-        if any(error.get("code") == "form_identifier_exists" for error in e.errors):
+        # ClerkErrors.data is a dict with 'errors' key containing list of error objects
+        errors = e.data.get('errors', []) if hasattr(e, 'data') and isinstance(e.data, dict) else []
+        if any(error.get("code") == "form_identifier_exists" for error in errors):
             logger.log("warning", f"Email {email} already exists in Clerk. Attempting to delete existing user and retry.")
             try:
                 # Delete existing Clerk user by email
