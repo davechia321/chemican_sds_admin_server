@@ -408,6 +408,32 @@ def update_company_saml_setting(
             return JSONResponse(
                 content={"detail": "SAML設定が見つかりません"}, status_code=404
             )
+
+        # Check for domain conflicts when enabling JIT provisioning
+        # Use updated values if provided, otherwise use existing values
+        updated_auto_provisioning = (
+            body.auto_provisioning_enabled
+            if body.auto_provisioning_enabled is not None
+            else saml_connection.auto_provisioning_enabled
+        )
+        updated_domains = body.domains if body.domains is not None else saml_connection.domains
+
+        if updated_auto_provisioning:
+            conflicting_domains = crud.company_saml_connection.check_domain_conflicts(
+                db,
+                company_id=company_id,
+                domains=updated_domains,
+                auto_provisioning_enabled=True,
+            )
+            if conflicting_domains:
+                return JSONResponse(
+                    content={
+                        "detail": "以下のドメインは、JIT provisioningが有効な他のテナントで既に使用されています",
+                        "conflicting_domains": conflicting_domains,
+                    },
+                    status_code=409,
+                )
+
         updated = crud.company_saml_connection.update(
             db, db_obj=saml_connection, obj_in=body
         )
