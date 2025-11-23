@@ -17,19 +17,14 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
         self, db: Session, *, company_id: str, domains: List[str], auto_provisioning_enabled: bool
     ) -> Optional[List[str]]:
         """
-        Check if any domains conflict with other companies' JIT-enabled SAML settings.
+        Check if any domains conflict with other companies' SAML settings.
         Returns list of conflicting domains if found, None otherwise.
         """
-        # Only check if JIT Provisioning is enabled
-        if not auto_provisioning_enabled:
-            return None
-
-        # Find other companies with JIT enabled and overlapping domains
+        # Find other companies with overlapping domains
         conflicts = (
             db.query(CompanySamlConnection)
             .filter(
                 CompanySamlConnection.company_id != company_id,
-                CompanySamlConnection.auto_provisioning_enabled == True,
                 CompanySamlConnection.domains.overlap(domains)
             )
             .all()
@@ -61,7 +56,7 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
         if conflicting_domains:
             raise HTTPException(
                 status_code=409,
-                detail=f"以下のドメインは既に他社のJIT Provisioning有効なSAML設定で使用されています: {', '.join(conflicting_domains)}"
+                detail=f"以下のドメインは既に他社のSAML設定で使用されています: {', '.join(conflicting_domains)}"
             )
 
         obj_in_data = CompanySamlConnection(
@@ -115,7 +110,7 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
         if conflicting_domains:
             raise HTTPException(
                 status_code=409,
-                detail=f"以下のドメインは既に他社のJIT Provisioning有効なSAML設定で使用されています: {', '.join(conflicting_domains)}"
+                detail=f"以下のドメインは既に他社のSAML設定で使用されています: {', '.join(conflicting_domains)}"
             )
 
         for field, value in update_dict.items():
