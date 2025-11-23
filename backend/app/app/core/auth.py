@@ -82,6 +82,7 @@ def update_clerk_user_company_id(user_uuid: str, company_uuid: str):
 def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_password: str):
     """
     Creates a new Clerk user with the given user UUID, email, and hashed password.
+    If a user with the same email already exists in Clerk, deletes it first and retries.
 
     Args:
         user_uuid (str): The UUID of the user to be created.
@@ -96,6 +97,27 @@ def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_pass
             "password_hasher": "bcrypt",
             "public_metadata": {"company_id": company_uuid},
         }))
+    except models.ClerkErrors as e:
+        # Check if error is due to email already existing
+        if any(error.get("code") == "form_identifier_exists" for error in e.errors):
+            logger.log("warning", f"Email {email} already exists in Clerk. Attempting to delete existing user and retry.")
+            try:
+                # Delete existing Clerk user by email
+                delete_clerk_user_by_email(email)
+                # Retry creating the user
+                return with_backoff(lambda: clerk.users.create(request={
+                    "external_id": user_uuid,
+                    "email_address": [email],
+                    "password_digest": hashed_password,
+                    "password_hasher": "bcrypt",
+                    "public_metadata": {"company_id": company_uuid},
+                }))
+            except Exception as retry_error:
+                logger.log_exception(retry_error)
+                raise
+        else:
+            logger.log_exception(e)
+            raise
     except Exception as e:
         logger.log_exception(e)
         raise
@@ -118,6 +140,35 @@ def delete_clerk_user(user_uuid: str):
                 return None
             clerk_user = clerk_users[0]
             return with_backoff(lambda: clerk.users.delete(user_id=clerk_user.id))
+
+        return with_backoff(delete)
+    except Exception as e:
+        logger.log_exception(e)
+        raise
+
+
+def delete_clerk_user_by_email(email: str):
+    """
+    Deletes the Clerk user with the given email address.
+    Used to clean up orphaned Clerk users that don't have corresponding database records.
+
+    Args:
+        email (str): The email address of the user to be deleted.
+    """
+    try:
+        def delete():
+            # Search for user by email
+            clerk_users = with_backoff(lambda: clerk.users.list(
+                request={"email_address": [email]}))
+            if not clerk_users:
+                logger.log(
+                    "info", f"No Clerk user found with email: {email}")
+                return None
+            # Delete all users with this email (should typically be just one)
+            for clerk_user in clerk_users:
+                logger.log("info", f"Deleting Clerk user {clerk_user.id} with email {email}")
+                with_backoff(lambda: clerk.users.delete(user_id=clerk_user.id))
+            return None
 
         return with_backoff(delete)
     except Exception as e:
