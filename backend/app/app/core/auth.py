@@ -12,6 +12,9 @@ logger = CloudLogger()
 def with_backoff(func, attempts=0, max_attempts=5):
     try:
         return func()
+    except models.ClerkErrors as e:
+        # Re-raise ClerkErrors without wrapping so they can be caught by callers
+        raise
     except models.SDKError as e:
         if e.status_code == 429 and attempts < max_attempts:
             retry_after = 10
