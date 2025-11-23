@@ -300,6 +300,23 @@ def create_company_saml_setting(
                 content={"detail": ve.detail}, status_code=ve.status_code
             )
 
+        # Check for domain conflicts when enabling JIT provisioning
+        if body.auto_provisioning_enabled:
+            conflicting_domains = crud.company_saml_connection.check_domain_conflicts(
+                db,
+                company_id=company_id,
+                domains=body.domains,
+                auto_provisioning_enabled=True,
+            )
+            if conflicting_domains:
+                return JSONResponse(
+                    content={
+                        "detail": "以下のドメインは、JIT provisioningが有効な他のテナントで既に使用されています",
+                        "conflicting_domains": conflicting_domains,
+                    },
+                    status_code=409,
+                )
+
         obj_in_saml_connection = (
             schemas.company_saml_connection.CompanySAMLConnectionCreate(
                 company_id=company_id,
