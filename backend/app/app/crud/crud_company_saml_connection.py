@@ -14,7 +14,12 @@ from app.schemas.company_saml_connection import (
 
 class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
     def check_domain_conflicts(
-        self, db: Session, *, company_id: str, domains: List[str], auto_provisioning_enabled: bool
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        domains: List[str],
+        auto_provisioning_enabled: bool
     ) -> Optional[List[str]]:
         """
         Check if any domains conflict with other companies' SAML settings.
@@ -53,9 +58,15 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
 
     def _raise_domain_conflict_error(self, conflicting_domains: List[str]) -> None:
         """Raise HTTPException for domain conflicts."""
+        domains_str = ', '.join(conflicting_domains)
         raise HTTPException(
             status_code=409,
-            detail=f"以下のドメインは既に他社のSAML設定で使用されています: {', '.join(conflicting_domains)}"
+            detail=(
+                f"以下のドメインは他のテナントで既に使用されています。"
+                f"JIT Provisioningを有効にするには、"
+                f"他のテナントがこのドメインを使用していない必要があります: "
+                f"{domains_str}"
+            )
         )
 
     def create(
@@ -110,7 +121,10 @@ class CRUDCompanySamlConnection(CRUDBase[CompanySamlConnection, None, None]):
 
         # Get the values that will be used for conflict check
         domains = update_dict.get('domains', db_obj.domains)
-        auto_provisioning = update_dict.get('auto_provisioning_enabled', db_obj.auto_provisioning_enabled)
+        auto_provisioning = update_dict.get(
+            'auto_provisioning_enabled',
+            db_obj.auto_provisioning_enabled
+        )
 
         # Check for conflicts
         conflicting_domains = self.check_domain_conflicts(
