@@ -827,6 +827,12 @@ def update_company_features(
     if CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value not in company_features:
         crud.user_search_criteria.delete_by_company_id(
             db=db, company_id=company_id)
+    
+    # 2段階認証を強制設定を削除する
+    if CompanyFeatureId.ENFORCE_2FA.value not in company_features:
+        crud.company_feature_enforce_2fa.disable_feature(
+            db=db, company_id=company_id)
+        
 
     # Delete all Clerk sessions related to this company
     user_ids = crud.company.get_company_users(db=db, company_id=company_id)
@@ -860,6 +866,12 @@ def update_active_company_feature(
     current_user: User = Depends(deps.is_admin),
     background_tasks: BackgroundTasks,
 ):
+    if CompanyFeatureId.ENFORCE_2FA.value in body.company_features and CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value not in body.company_features:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"detail": "2要素認証とSAML認証は同時に有効化できません。"},
+        )
+    
     try:
         # 予約の場合はスケジュールのみを登録する
         if body.scheduled_at is not None:
