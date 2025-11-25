@@ -308,9 +308,15 @@ def create_company_saml_setting(
             auto_provisioning_enabled=body.auto_provisioning_enabled,
         )
         if conflicting_domains:
+            domains_str = ', '.join(conflicting_domains)
             return JSONResponse(
                 content={
-                    "detail": "以下のドメインは、JIT provisioningが有効な他のテナントで既に使用されています",
+                    "detail": (
+                        f"以下のドメインは他のテナントで既に使用されています。"
+                        f"JIT Provisioningを有効にするには、"
+                        f"他のテナントがこのドメインを使用していない必要があります: "
+                        f"{domains_str}"
+                    ),
                     "conflicting_domains": conflicting_domains,
                 },
                 status_code=409,
@@ -441,9 +447,15 @@ def update_company_saml_setting(
             auto_provisioning_enabled=updated_auto_provisioning,
         )
         if conflicting_domains:
+            domains_str = ', '.join(conflicting_domains)
             return JSONResponse(
                 content={
-                    "detail": "以下のドメインは、JIT provisioningが有効な他のテナントで既に使用されています",
+                    "detail": (
+                        f"以下のドメインは他のテナントで既に使用されています。"
+                        f"JIT Provisioningを有効にするには、"
+                        f"他のテナントがこのドメインを使用していない必要があります: "
+                        f"{domains_str}"
+                    ),
                     "conflicting_domains": conflicting_domains,
                 },
                 status_code=409,
