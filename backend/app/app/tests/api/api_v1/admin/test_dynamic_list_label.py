@@ -15,7 +15,7 @@ def test_create_label(
     """Test creating a dynamic list label."""
     unique_id = str(uuid.uuid4())[:8]
     data = {
-        "name": f"Test Label {unique_id}",
+        "name_ja": f"Test Label {unique_id}",
         "type": "law",
         "description": "Test description",
         "display_order": 1,
@@ -28,7 +28,7 @@ def test_create_label(
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert content["name"] == data["name"]
+    assert content["name_ja"] == data["name_ja"]
     assert content["type"] == data["type"]
     assert content["description"] == data["description"]
     assert content["display_order"] == data["display_order"]
@@ -46,7 +46,7 @@ def test_read_labels(
     label1 = crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Label 1 {unique_id}",
+            name_ja=f"Label 1 {unique_id}",
             type="law",
             description="Description 1",
             display_order=2,
@@ -55,7 +55,7 @@ def test_read_labels(
     label2 = crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Label 2 {unique_id}",
+            name_ja=f"Label 2 {unique_id}",
             type="business",
             description="Description 2",
             display_order=1,
@@ -86,7 +86,7 @@ def test_read_label_by_id(
     label = crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Test Label {unique_id}",
+            name_ja=f"Test Label {unique_id}",
             type="law",
             description="Test description",
             display_order=1,
@@ -99,7 +99,7 @@ def test_read_label_by_id(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == label.id
-    assert content["name"] == label.name
+    assert content["name_ja"] == label.name_ja
     assert content["type"] == label.type
 
 
@@ -125,7 +125,7 @@ def test_update_label(
     label = crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Original Label {unique_id}",
+            name_ja=f"Original Label {unique_id}",
             type="law",
             description="Original description",
             display_order=1,
@@ -134,7 +134,7 @@ def test_update_label(
     db.commit()
 
     data = {
-        "name": f"Updated Label {unique_id}",
+        "name_ja": f"Updated Label {unique_id}",
         "type": "business",
         "description": "Updated description",
         "display_order": 5,
@@ -148,7 +148,7 @@ def test_update_label(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == label.id
-    assert content["name"] == data["name"]
+    assert content["name_ja"] == data["name_ja"]
     assert content["type"] == data["type"]
     assert content["description"] == data["description"]
     assert content["display_order"] == data["display_order"]
@@ -161,7 +161,7 @@ def test_update_label_not_found(
 ) -> None:
     """Test updating a non-existent label returns 404."""
     data = {
-        "name": "Updated Label",
+        "name_ja": "Updated Label",
         "type": "law",
     }
 
@@ -184,7 +184,7 @@ def test_delete_label(
     label = crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Test Label {unique_id}",
+            name_ja=f"Test Label {unique_id}",
             type="law",
             description="Test description",
             display_order=1,
@@ -223,7 +223,7 @@ def test_filter_labels_by_type(
     crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Law Label {unique_id}",
+            name_ja=f"Law Label {unique_id}",
             type="law",
             display_order=1,
         ),
@@ -231,7 +231,7 @@ def test_filter_labels_by_type(
     crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Business Label {unique_id}",
+            name_ja=f"Business Label {unique_id}",
             type="business",
             display_order=2,
         ),
@@ -255,7 +255,7 @@ def test_search_labels(
     crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Searchable Label {unique_id}",
+            name_ja=f"Searchable Label {unique_id}",
             type="law",
             description="Unique description",
             display_order=1,
@@ -264,7 +264,7 @@ def test_search_labels(
     crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Other Label {unique_id}",
+            name_ja=f"Other Label {unique_id}",
             type="business",
             description="Other description",
             display_order=2,
@@ -277,7 +277,7 @@ def test_search_labels(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["total"] >= 1
-    assert any("Searchable" in item["name"] for item in content["items"])
+    assert any("Searchable" in item["name_ja"] for item in content["items"])
 
 
 def test_pagination(
@@ -292,7 +292,7 @@ def test_pagination(
         crud.dynamic_list_label.create(
             db=db,
             obj_in=schemas.DynamicListLabelCreate(
-                name=f"Label {i} {unique_id}",
+                name_ja=f"Label {i} {unique_id}",
                 type="law" if i % 2 == 0 else "business",
                 description=f"Description {i}",
                 display_order=i,

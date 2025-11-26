@@ -12,6 +12,7 @@ from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_custom_export_format import company_custom_export_format
 from .crud_company_feature import company_feature
+from .crud_company_feature_enforce_2fa import company_feature_enforce_2fa
 from .crud_company_feature_switch_schedule import company_feature_switch_schedule
 from .crud_company_periodic_export_setting import company_periodic_export_setting
 from .crud_company_saml_connection import company_saml_connection

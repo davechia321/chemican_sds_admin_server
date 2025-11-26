@@ -11,7 +11,7 @@ from app.models.user import User
 from app.tests.constant.seed import (customer_company_other_user_phone,
                                      customer_company_other_user_position)
 from app.tests.utils.utils import random_email
-from app.tests.utils.creator import create_company_feature_switch_schedule, create_company_v2
+from app.tests.utils.creator import create_company_feature_switch_schedule, create_company_v2, configure_enforce_2fa
 
 import pytest
 from fastapi import status
@@ -851,6 +851,7 @@ def test_get_company_feature_switch_schedule(
     )
 
     company = create_company_v2(db=db)
+
     schedule = create_company_feature_switch_schedule(
         db=db,
         company_id=company.uuid,
@@ -897,7 +898,9 @@ def test_update_company_active_features(
     )
     mocker.patch('app.core.auth.logout_clerk_users',
                  return_value=True)
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.ENFORCE_2FA.value])
+    configure_enforce_2fa(db=db, company=company)
+    
     data = {
         "company_features": [CompanyFeatureId.CREATE_CHECKLIST.value],
     }

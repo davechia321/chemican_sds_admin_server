@@ -15,7 +15,8 @@ class DynamicListCategory(BaseModel):
         primary_key=True,
         nullable=False,
     )
-    name = Column(String(100), unique=True, nullable=False)
+    name_ja = Column(String(255), nullable=False)
+    name_en = Column(String(255), nullable=True)
     description = Column(Text, nullable=True)
     display_order = Column(Integer, nullable=False, default=0)
 
