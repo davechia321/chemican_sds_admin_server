@@ -6,7 +6,8 @@ from app.schemas.base import BaseSchema
 
 # Shared properties
 class DynamicListCategoryBase(BaseSchema):
-    name: str
+    name_ja: str
+    name_en: Optional[str] = None
     description: Optional[str] = None
     display_order: Optional[int] = None
 

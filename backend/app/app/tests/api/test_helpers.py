@@ -14,7 +14,7 @@ def test_get_object_or_404_found(db: Session) -> None:
     label = crud.dynamic_list_label.create(
         db=db,
         obj_in=schemas.DynamicListLabelCreate(
-            name=f"Test Label {unique_id}",
+            name_ja=f"Test Label {unique_id}",
             type="law",
             description="Test description",
             display_order=1,
@@ -32,7 +32,7 @@ def test_get_object_or_404_found(db: Session) -> None:
 
     assert result is not None
     assert result.id == label.id
-    assert result.name == label.name
+    assert result.name_ja == label.name_ja
 
 
 def test_get_object_or_404_not_found(db: Session) -> None:
@@ -73,7 +73,7 @@ def test_get_object_or_404_with_category(db: Session) -> None:
     category = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Test Category {unique_id}",
+            name_ja=f"Test Category {unique_id}",
             description="Test description",
             display_order=1,
         ),
@@ -90,7 +90,7 @@ def test_get_object_or_404_with_category(db: Session) -> None:
 
     assert result is not None
     assert result.id == category.id
-    assert result.name == category.name
+    assert result.name_ja == category.name_ja
 
 
 def test_get_object_or_404_with_template(db: Session) -> None:
@@ -100,7 +100,7 @@ def test_get_object_or_404_with_template(db: Session) -> None:
     category = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Test Category {unique_id}",
+            name_ja=f"Test Category {unique_id}",
             display_order=1,
         ),
     )
@@ -110,8 +110,8 @@ def test_get_object_or_404_with_template(db: Session) -> None:
     template = crud.dynamic_list_template.create(
         db=db,
         obj_in=schemas.DynamicListTemplateCreate(
-            name=f"Test Template {unique_id}",
-            category_id=category.id,
+            name_ja=f"Test Template {unique_id}",
+            category_ids=[category.id],
             country_code="JP",
             display_order=1,
         ),
@@ -128,7 +128,7 @@ def test_get_object_or_404_with_template(db: Session) -> None:
 
     assert result is not None
     assert result.id == template.id
-    assert result.name == template.name
+    assert result.name_ja == template.name_ja
 
 
 def test_get_object_or_404_default_error_message(db: Session) -> None:

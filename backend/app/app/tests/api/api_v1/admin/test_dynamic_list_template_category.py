@@ -15,7 +15,7 @@ def test_create_category(
     """Test creating a dynamic list category."""
     unique_id = str(uuid.uuid4())[:8]
     data = {
-        "name": f"Test Category {unique_id}",
+        "name_ja": f"Test Category {unique_id}",
         "description": "Test description",
         "display_order": 1,
     }
@@ -27,7 +27,7 @@ def test_create_category(
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert content["name"] == data["name"]
+    assert content["name_ja"] == data["name_ja"]
     assert content["description"] == data["description"]
     assert content["display_order"] == data["display_order"]
     assert "id" in content
@@ -44,7 +44,7 @@ def test_read_categories(
     category1 = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Category 1 {unique_id}",
+            name_ja=f"Category 1 {unique_id}",
             description="Description 1",
             display_order=2,
         ),
@@ -52,7 +52,7 @@ def test_read_categories(
     category2 = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Category 2 {unique_id}",
+            name_ja=f"Category 2 {unique_id}",
             description="Description 2",
             display_order=1,
         ),
@@ -82,7 +82,7 @@ def test_read_category_by_id(
     category = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Test Category {unique_id}",
+            name_ja=f"Test Category {unique_id}",
             description="Test description",
             display_order=1,
         ),
@@ -94,7 +94,7 @@ def test_read_category_by_id(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == category.id
-    assert content["name"] == category.name
+    assert content["name_ja"] == category.name_ja
     assert content["description"] == category.description
 
 
@@ -120,7 +120,7 @@ def test_update_category(
     category = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Original Category {unique_id}",
+            name_ja=f"Original Category {unique_id}",
             description="Original description",
             display_order=1,
         ),
@@ -128,7 +128,7 @@ def test_update_category(
     db.commit()
 
     data = {
-        "name": f"Updated Category {unique_id}",
+        "name_ja": f"Updated Category {unique_id}",
         "description": "Updated description",
         "display_order": 5,
     }
@@ -141,7 +141,7 @@ def test_update_category(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == category.id
-    assert content["name"] == data["name"]
+    assert content["name_ja"] == data["name_ja"]
     assert content["description"] == data["description"]
     assert content["display_order"] == data["display_order"]
 
@@ -153,7 +153,7 @@ def test_update_category_not_found(
 ) -> None:
     """Test updating a non-existent category returns 404."""
     data = {
-        "name": "Updated Category",
+        "name_ja": "Updated Category",
         "description": "Updated description",
     }
 
@@ -176,7 +176,7 @@ def test_delete_category(
     category = crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Test Category {unique_id}",
+            name_ja=f"Test Category {unique_id}",
             description="Test description",
             display_order=1,
         ),
@@ -214,7 +214,7 @@ def test_search_categories(
     crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Searchable Category {unique_id}",
+            name_ja=f"Searchable Category {unique_id}",
             description="Unique description",
             display_order=1,
         ),
@@ -222,7 +222,7 @@ def test_search_categories(
     crud.dynamic_list_category.create(
         db=db,
         obj_in=schemas.DynamicListCategoryCreate(
-            name=f"Other Category {unique_id}",
+            name_ja=f"Other Category {unique_id}",
             description="Other description",
             display_order=2,
         ),
@@ -234,7 +234,7 @@ def test_search_categories(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["total"] >= 1
-    assert any("Searchable" in item["name"] for item in content["items"])
+    assert any("Searchable" in item["name_ja"] for item in content["items"])
 
 
 def test_pagination(
@@ -249,7 +249,7 @@ def test_pagination(
         crud.dynamic_list_category.create(
             db=db,
             obj_in=schemas.DynamicListCategoryCreate(
-                name=f"Category {i} {unique_id}",
+                name_ja=f"Category {i} {unique_id}",
                 description=f"Description {i}",
                 display_order=i,
             ),

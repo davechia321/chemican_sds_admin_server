@@ -34,7 +34,9 @@ class CRUDRelatedLink(CRUDBase[RelatedLink, RelatedLinkCreate, RelatedLinkUpdate
 
         if q:
             query = query.filter(
-                (RelatedLink.name.ilike(f"%{q}%")) | (RelatedLink.url.ilike(f"%{q}%"))
+                (RelatedLink.name_ja.ilike(f"%{q}%")) |
+                (RelatedLink.name_en.ilike(f"%{q}%")) |
+                (RelatedLink.url.ilike(f"%{q}%"))
             )
 
         return query.order_by(RelatedLink.created_at.desc()).offset(skip).limit(limit).all()
@@ -49,7 +51,9 @@ class CRUDRelatedLink(CRUDBase[RelatedLink, RelatedLinkCreate, RelatedLinkUpdate
 
         if q:
             query = query.filter(
-                (RelatedLink.name.ilike(f"%{q}%")) | (RelatedLink.url.ilike(f"%{q}%"))
+                (RelatedLink.name_ja.ilike(f"%{q}%")) |
+                (RelatedLink.name_en.ilike(f"%{q}%")) |
+                (RelatedLink.url.ilike(f"%{q}%"))
             )
 
         return query.count()

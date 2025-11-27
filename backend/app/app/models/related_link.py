@@ -24,7 +24,8 @@ class RelatedLink(BaseModel):
         primary_key=True,
         nullable=False,
     )
-    name = Column(String(255), nullable=False)
+    name_ja = Column(String(255), nullable=False)
+    name_en = Column(String(255), nullable=True)
     url = Column(Text, nullable=False)
     type = Column(
         SQLAlchemyEnum(

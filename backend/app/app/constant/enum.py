@@ -217,6 +217,7 @@ class CompanyFeatureId(Enum):
     MANAGE_PERIODIC_EXPORT = "MANAGE_PERIODIC_EXPORT"
     MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
     MANAGE_SDS_EDIT_HISTORY = "MANAGE_SDS_EDIT_HISTORY"
+    ENFORCE_2FA = "ENFORCE_2FA"
 
     @classmethod
     def get_values(self) -> List[str]:
@@ -228,7 +229,8 @@ class CompanyFeatureId(Enum):
             self.MANAGE_SAML_AUTHENTICATION.value,
             self.MANAGE_PERIODIC_EXPORT.value,
             self.MANAGE_SEARCH_CRITERIA.value,
-            self.MANAGE_SDS_EDIT_HISTORY.value
+            self.MANAGE_SDS_EDIT_HISTORY.value,
+            self.ENFORCE_2FA.value,
         ]
 
 
@@ -3603,3 +3605,9 @@ class TemplateType(str, Enum):
     FREE_DEFAULT = "free_default"  # 無料・デフォルト
     FREE = "free"  # 無料・非デフォルト
     PAID = "paid"  # 有料
+
+
+class TemplateStatus(str, Enum):
+    DRAFT = "draft"  # 下書き
+    PUBLISHED = "published"  # 公開
+    UNPUBLISHED = "unpublished"  # 非公開

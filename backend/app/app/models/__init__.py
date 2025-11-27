@@ -9,6 +9,7 @@ from .assistant_log_reconfirmation import AssistantLogReconfirmation  # noqa
 from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
+from .company_feature_enforce_2fa import CompanyFeatureEnforce2FA  # noqa
 from .company_custom_export_format import CompanyCustomExportFormat  # noqa
 from .company_feature_switch_schedule import CompanyFeatureSwitchSchedule  # noqa
 from .company_periodic_export_log import CompanyPeriodicExportLog # noqa

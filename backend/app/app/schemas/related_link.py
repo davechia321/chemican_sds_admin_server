@@ -5,7 +5,8 @@ from app.constant.enum import RelatedLinkType
 
 
 class RelatedLinkBase(BaseModel):
-    name: str = Field(..., max_length=255)
+    name_ja: str = Field(..., max_length=255)
+    name_en: Optional[str] = Field(None, max_length=255)
     url: str
     type: RelatedLinkType
 
@@ -33,7 +34,8 @@ class RelatedLinkCreate(RelatedLinkBase):
 
 
 class RelatedLinkUpdate(BaseModel):
-    name: Optional[str] = Field(None, max_length=255)
+    name_ja: Optional[str] = Field(None, max_length=255)
+    name_en: Optional[str] = Field(None, max_length=255)
     url: Optional[str] = None
     type: Optional[RelatedLinkType] = None
 

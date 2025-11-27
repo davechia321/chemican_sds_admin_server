@@ -15,7 +15,7 @@ def test_create_related_link_knowledge_center(
     """Test creating a related link with type knowledge_center."""
     unique_id = str(uuid.uuid4())[:8]
     data = {
-        "name": f"Test Knowledge Center {unique_id}",
+        "name_ja": f"Test Knowledge Center {unique_id}",
         "url": f"https://example.com/knowledge-{unique_id}",
         "type": "knowledge_center",
     }
@@ -27,7 +27,7 @@ def test_create_related_link_knowledge_center(
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert content["name"] == data["name"]
+    assert content["name_ja"] == data["name_ja"]
     assert content["url"] == data["url"]
     assert content["type"] == data["type"]
     assert "id" in content
@@ -43,7 +43,7 @@ def test_create_related_link_related(
     """Test creating a related link with type related."""
     unique_id = str(uuid.uuid4())[:8]
     data = {
-        "name": f"Test Related Link {unique_id}",
+        "name_ja": f"Test Related Link {unique_id}",
         "url": f"https://example.com/related-{unique_id}",
         "type": "related",
     }
@@ -55,7 +55,7 @@ def test_create_related_link_related(
 
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert content["name"] == data["name"]
+    assert content["name_ja"] == data["name_ja"]
     assert content["url"] == data["url"]
     assert content["type"] == data["type"]
 
@@ -68,7 +68,7 @@ def test_create_related_link_uppercase_type(
     """Test creating a related link with uppercase type (should be converted to lowercase)."""
     unique_id = str(uuid.uuid4())[:8]
     data = {
-        "name": f"Test Related Link Uppercase {unique_id}",
+        "name_ja": f"Test Related Link Uppercase {unique_id}",
         "url": f"https://example.com/uppercase-{unique_id}",
         "type": "RELATED",
     }
@@ -91,7 +91,7 @@ def test_create_related_link_invalid_type(
     """Test creating a related link with invalid type."""
     unique_id = str(uuid.uuid4())[:8]
     data = {
-        "name": f"Test Invalid Type {unique_id}",
+        "name_ja": f"Test Invalid Type {unique_id}",
         "url": f"https://example.com/invalid-{unique_id}",
         "type": "invalid_type",
     }
@@ -116,7 +116,7 @@ def test_read_related_links(
     link1 = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test Link 1 {unique_id}",
+            name_ja=f"Test Link 1 {unique_id}",
             url=f"https://example.com/1-{unique_id}",
             type="knowledge_center",
         ),
@@ -124,7 +124,7 @@ def test_read_related_links(
     link2 = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test Link 2 {unique_id}",
+            name_ja=f"Test Link 2 {unique_id}",
             url=f"https://example.com/2-{unique_id}",
             type="related",
         ),
@@ -157,7 +157,7 @@ def test_read_related_links_filter_by_type(
     knowledge_link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test Knowledge {unique_id}",
+            name_ja=f"Test Knowledge {unique_id}",
             url=f"https://example.com/knowledge-{unique_id}",
             type="knowledge_center",
         ),
@@ -165,7 +165,7 @@ def test_read_related_links_filter_by_type(
     related_link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test Related {unique_id}",
+            name_ja=f"Test Related {unique_id}",
             url=f"https://example.com/related-{unique_id}",
             type="related",
         ),
@@ -202,7 +202,7 @@ def test_read_related_links_search(
     searchable_link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test {search_term} Link",
+            name_ja=f"Test {search_term} Link",
             url=f"https://example.com/normal-{unique_id}",
             type="related",
         ),
@@ -210,7 +210,7 @@ def test_read_related_links_search(
     other_link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Other Link {unique_id}",
+            name_ja=f"Other Link {unique_id}",
             url=f"https://example.com/other-{unique_id}",
             type="related",
         ),
@@ -236,7 +236,7 @@ def test_read_related_link_by_id(
     link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test Link {unique_id}",
+            name_ja=f"Test Link {unique_id}",
             url=f"https://example.com/test-{unique_id}",
             type="knowledge_center",
         ),
@@ -247,7 +247,7 @@ def test_read_related_link_by_id(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == link.id
-    assert content["name"] == link.name
+    assert content["name_ja"] == link.name_ja
     assert content["url"] == link.url
     assert content["type"] == link.type
 
@@ -273,7 +273,7 @@ def test_update_related_link(
     link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Original Name {unique_id}",
+            name_ja=f"Original Name {unique_id}",
             url=f"https://example.com/original-{unique_id}",
             type="related",
         ),
@@ -281,7 +281,7 @@ def test_update_related_link(
     db.commit()
 
     update_data = {
-        "name": f"Updated Name {unique_id}",
+        "name_ja": f"Updated Name {unique_id}",
         "url": f"https://example.com/updated-{unique_id}",
         "type": "knowledge_center",
     }
@@ -294,7 +294,7 @@ def test_update_related_link(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == link.id
-    assert content["name"] == update_data["name"]
+    assert content["name_ja"] == update_data["name_ja"]
     assert content["url"] == update_data["url"]
     assert content["type"] == update_data["type"]
 
@@ -310,7 +310,7 @@ def test_update_related_link_partial(
     link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Original Name {unique_id}",
+            name_ja=f"Original Name {unique_id}",
             url=f"https://example.com/original-partial-{unique_id}",
             type="related",
         ),
@@ -318,7 +318,7 @@ def test_update_related_link_partial(
     db.commit()
 
     update_data = {
-        "name": f"Updated Name Only {unique_id}",
+        "name_ja": f"Updated Name Only {unique_id}",
     }
 
     r = client.put(
@@ -329,7 +329,7 @@ def test_update_related_link_partial(
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
     assert content["id"] == link.id
-    assert content["name"] == update_data["name"]
+    assert content["name_ja"] == update_data["name_ja"]
     assert content["url"] == link.url  # Should remain unchanged
     assert content["type"] == link.type  # Should remain unchanged
 
@@ -345,7 +345,7 @@ def test_delete_related_link(
     link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"To Delete {unique_id}",
+            name_ja=f"To Delete {unique_id}",
             url=f"https://example.com/delete-{unique_id}",
             type="related",
         ),
@@ -384,8 +384,8 @@ def test_pagination(
         crud.related_link.create(
             db=db,
             obj_in=schemas.RelatedLinkCreate(
-                name=f"Pagination Test {unique_id} {i}",
-                url=f"https://example.com/page{i}",
+                name_ja=f"Pagination Test {unique_id} {i}",
+                url=f"https://example.com/page{i}-{unique_id}",
                 type="related",
             ),
         )
@@ -415,7 +415,7 @@ def test_create_duplicate_url(
 
     # Create first link
     data1 = {
-        "name": f"First Link {unique_id}",
+        "name_ja": f"First Link {unique_id}",
         "url": url,
         "type": "related",
     }
@@ -424,7 +424,7 @@ def test_create_duplicate_url(
 
     # Try to create second link with same URL
     data2 = {
-        "name": f"Second Link {unique_id}",
+        "name_ja": f"Second Link {unique_id}",
         "url": url,  # Same URL as first link
         "type": "knowledge_center",
     }
@@ -448,7 +448,7 @@ def test_update_to_duplicate_url(
     link1 = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"First Link {unique_id}",
+            name_ja=f"First Link {unique_id}",
             url=f"https://example.com/first-{unique_id}",
             type="related",
         ),
@@ -458,7 +458,7 @@ def test_update_to_duplicate_url(
     link2 = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Second Link {unique_id}",
+            name_ja=f"Second Link {unique_id}",
             url=f"https://example.com/second-{unique_id}",
             type="related",
         ),
@@ -485,7 +485,7 @@ def test_update_same_url_same_record(
     link = crud.related_link.create(
         db=db,
         obj_in=schemas.RelatedLinkCreate(
-            name=f"Test Link {unique_id}",
+            name_ja=f"Test Link {unique_id}",
             url=f"https://example.com/test-{unique_id}",
             type="related",
         ),
@@ -494,11 +494,11 @@ def test_update_same_url_same_record(
 
     # Update name but keep same URL (should succeed)
     update_data = {
-        "name": f"Updated Name {unique_id}",
+        "name_ja": f"Updated Name {unique_id}",
         "url": link.url,  # Keep the same URL
     }
     r = client.put(f"/api/v1/admin/related-links/{link.id}", json=update_data)
     assert r.status_code == status.HTTP_200_OK
     content = r.json()
-    assert content["name"] == update_data["name"]
+    assert content["name_ja"] == update_data["name_ja"]
     assert content["url"] == link.url

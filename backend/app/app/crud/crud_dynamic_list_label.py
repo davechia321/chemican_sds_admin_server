@@ -30,7 +30,10 @@ class CRUDDynamicListLabel(
             query = query.filter(DynamicListLabel.type == type)
 
         if q:
-            query = query.filter(DynamicListLabel.name.ilike(f"%{q}%"))
+            query = query.filter(
+                (DynamicListLabel.name_ja.ilike(f"%{q}%")) |
+                (DynamicListLabel.name_en.ilike(f"%{q}%"))
+            )
 
         return query.order_by(DynamicListLabel.display_order).offset(skip).limit(limit).all()
 
@@ -41,7 +44,10 @@ class CRUDDynamicListLabel(
             query = query.filter(DynamicListLabel.type == type)
 
         if q:
-            query = query.filter(DynamicListLabel.name.ilike(f"%{q}%"))
+            query = query.filter(
+                (DynamicListLabel.name_ja.ilike(f"%{q}%")) |
+                (DynamicListLabel.name_en.ilike(f"%{q}%"))
+            )
 
         return query.count()
 
