@@ -27,6 +27,8 @@ from app.api.api_v1.endpoints.admin import related_link as admin_related_link
 from app.api.api_v1.endpoints.admin import m_law as admin_m_law
 from app.api.api_v1.endpoints.admin import \
     m_regulation as admin_m_regulation
+from app.api.api_v1.endpoints.admin import \
+    db_regulation as admin_db_regulation
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sdses_export as admin_sdses_export
@@ -95,6 +97,11 @@ api_router.include_router(
     admin_m_regulation.router,
     prefix="/admin/regulations",
     tags=["regulations"]
+)
+api_router.include_router(
+    admin_db_regulation.router,
+    prefix="/admin/db-regulations",
+    tags=["db_regulations"]
 )
 api_router.include_router(
     admin_assistant_log.router,

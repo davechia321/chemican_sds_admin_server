@@ -26,6 +26,7 @@ from .crud_dynamic_list_label import dynamic_list_label
 from .crud_dynamic_list_template import dynamic_list_template
 from .crud_m_law import m_law
 from .crud_m_regulation import m_regulation
+from .crud_db_regulation import db_regulation
 from .crud_related_link import related_link
 from .crud_sds import sds
 from .crud_sds_department import sds_department
