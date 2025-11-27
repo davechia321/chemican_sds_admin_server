@@ -347,6 +347,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
         order_conditions = []
+        # Prioritize REANALYSIS_REQUEST (再データ化依頼/re-data request) status at the top
+        # These require urgent attention and should be displayed before other statuses
+        # Use CASE to put REANALYSIS_REQUEST first (priority 0), then all others (priority 1)
+        # Within each priority group, items will be ordered by created_at (upload date)
+        order_conditions.append(case([(Sds.status_id == StatusId.REANALYSIS_REQUEST, 0)], else_=1))
+        
         if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
 
             if revised_at == 'asc':
