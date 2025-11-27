@@ -110,6 +110,76 @@ def test_create_db_regulation_invalid_id_too_small(
     assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
+def test_create_db_regulation_invalid_law_id(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test creating a db_regulation with non-existent law_id."""
+    data = {
+        "id": 999100010,
+        "name_ja": "テストDB規制",
+        "name_en": "Test DB Regulation EN",
+        "law_id": 999999999,  # Non-existent law_id
+    }
+
+    r = client.post(
+        "/api/v1/admin/db-regulations",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_400_BAD_REQUEST
+    assert "law_id" in r.json()["detail"]
+
+
+def test_update_db_regulation_invalid_law_id(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test updating a db_regulation with non-existent law_id."""
+    # Create a test law
+    law = crud.m_law.create(
+        db,
+        obj_in=schemas.MLawCreate(
+            id=999000109,
+            name="Test Law",
+            name_ja="テスト法令",
+            name_en="Test Law EN",
+        ),
+    )
+    db.commit()
+
+    # Create a db_regulation
+    db_reg = crud.db_regulation.create(
+        db,
+        obj_in=schemas.DbRegulationCreate(
+            id=999100011,
+            name_ja="テストDB規制",
+            name_en="Test DB Regulation",
+            law_id=law.id,
+        ),
+    )
+    db.commit()
+
+    # Try to update with non-existent law_id
+    update_data = {
+        "law_id": 999999999,  # Non-existent law_id
+    }
+
+    r = client.put(
+        f"/api/v1/admin/db-regulations/{db_reg.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_400_BAD_REQUEST
+    assert "law_id" in r.json()["detail"]
+
+    # Clean up
+    crud.db_regulation.remove(db, id=db_reg.id)
+    crud.m_law.remove(db, id=law.id)
+
+
 def test_read_db_regulations_list(
     client: TestClient,
     db: Session,

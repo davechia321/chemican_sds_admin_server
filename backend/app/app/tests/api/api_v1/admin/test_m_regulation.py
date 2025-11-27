@@ -142,6 +142,78 @@ def test_create_regulation_with_unassigned_law(
     crud.m_regulation.remove(db, id=content["id"])
 
 
+def test_create_regulation_with_non_existent_law_id(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test creating a regulation with non-existent law_id."""
+    data = {
+        "id": 200000019,
+        "name": "Test Regulation",
+        "name_ja": "テスト規制",
+        "name_en": "Test Regulation EN",
+        "law_id": 999999999,  # Non-existent law_id
+    }
+
+    r = client.post(
+        "/api/v1/admin/regulations",
+        json=data,
+    )
+
+    assert r.status_code == status.HTTP_400_BAD_REQUEST
+    assert "law_id" in r.json()["detail"]
+
+
+def test_update_regulation_with_non_existent_law_id(
+    client: TestClient,
+    db: Session,
+    request_as_admin,
+) -> None:
+    """Test updating a regulation with non-existent law_id."""
+    # Create a test law
+    law = crud.m_law.create(
+        db,
+        obj_in=schemas.MLawCreate(
+            id=100000013,
+            name="Test Law",
+            name_ja="テスト法令",
+            name_en="Test Law EN",
+        ),
+    )
+    db.commit()
+
+    # Create a regulation
+    regulation = crud.m_regulation.create(
+        db,
+        obj_in=schemas.MRegulationCreate(
+            id=200000027,
+            name="Test Regulation",
+            name_ja="テスト規制",
+            name_en="Test Regulation EN",
+            law_id=law.id,
+        ),
+    )
+    db.commit()
+
+    # Try to update with non-existent law_id
+    update_data = {
+        "law_id": 999999999,  # Non-existent law_id
+    }
+
+    r = client.put(
+        f"/api/v1/admin/regulations/{regulation.id}",
+        json=update_data,
+    )
+
+    assert r.status_code == status.HTTP_400_BAD_REQUEST
+    assert "law_id" in r.json()["detail"]
+
+    # Clean up
+    crud.m_regulation.remove(db, id=regulation.id)
+    crud.m_law.remove(db, id=law.id)
+
+
 def test_read_regulations_list(
     client: TestClient,
     db: Session,

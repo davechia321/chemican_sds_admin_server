@@ -45,10 +45,10 @@ def read_db_regulations(
         law_ids=law_ids,
     )
     total = crud.db_regulation.count(db, search=q, law_id=law_id, law_ids=law_ids)
-    items = [
-        crud.db_regulation.get_with_m_regulation_ids(db, regulation=reg)
-        for reg in regulations
-    ]
+    # Use optimized bulk query to avoid N+1 problem
+    items = crud.db_regulation.get_multi_with_m_regulation_ids(
+        db, regulations=regulations
+    )
     return {"total": total, "items": items}
 
 
@@ -100,6 +100,13 @@ def create_db_regulation(
             detail=f"ID {regulation_in.id} は既に存在します"
         )
 
+    # Validate law_id exists
+    if not crud.m_law.get_by_id(db, id=regulation_in.law_id):
+        raise HTTPException(
+            status_code=400,
+            detail=f"law_id {regulation_in.law_id} は存在しません"
+        )
+
     regulation = crud.db_regulation.create(db, obj_in=regulation_in)
     return crud.db_regulation.get_with_m_regulation_ids(db, regulation=regulation)
 
@@ -125,6 +132,14 @@ def update_db_regulation(
     regulation = crud.db_regulation.get_by_id(db, id=id)
     if not regulation:
         raise HTTPException(status_code=404, detail="DbRegulation not found")
+
+    # Validate law_id exists if provided
+    if regulation_in.law_id is not None:
+        if not crud.m_law.get_by_id(db, id=regulation_in.law_id):
+            raise HTTPException(
+                status_code=400,
+                detail=f"law_id {regulation_in.law_id} は存在しません"
+            )
 
     if regulation_in.m_regulation_ids is not None:
         crud.db_regulation.update_m_regulation_mappings(
