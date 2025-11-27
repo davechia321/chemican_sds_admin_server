@@ -33,3 +33,9 @@ class MRegulation(BaseModel):
         secondary="dynamic_list_template_regulation",
         back_populates="regulations"
     )
+    db_regulations = relationship(
+        "DbRegulation",
+        secondary="regulation_mapping",
+        back_populates="m_regulations",
+        lazy="select"
+    )
