@@ -73,3 +73,4 @@ from .user import User  # noqa
 from .admin_user import AdminUser  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa
+from .db_regulation import DbRegulation  # noqa
