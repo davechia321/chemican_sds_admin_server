@@ -29,6 +29,7 @@ from app.api.api_v1.endpoints.admin import \
     m_regulation as admin_m_regulation
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
+from app.api.api_v1.endpoints.admin import sdses_export as admin_sdses_export
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.admin import tool as admin_tool
@@ -43,6 +44,9 @@ api_router.lifespan_context = lifespan
 # admin用API
 api_router.include_router(
     admin_company.router, prefix="/admin/companies", tags=["admin_companies"]
+)
+api_router.include_router(
+    admin_sdses_export.router, prefix="/admin/companies", tags=["admin_sdses_export"]
 )
 api_router.include_router(
     admin_company_feature.router, prefix="/admin/company_features", tags=["admin_company_features"]

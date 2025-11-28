@@ -85,7 +85,7 @@ class CreateAdminUserRequest(BaseModel):
         return satisfy_password_complexity(v)
 
 
-@router.post("/admin", response_model=schemas.user.UserResponse)
+@router.post("/admin", response_model=schemas.admin_user.AdminUserResponse)
 def create_admin_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -127,13 +127,12 @@ def create_admin_user(
             position=body.position,
             phone=body.phone,
         )
-        user = crud.admin_user.create(db, obj_in=user_in)
+        user = crud.admin_user.create(db, obj_in=user_in) 
 
-        db.refresh(user)
         db.commit()
-
+        db.refresh(user)
+        
         return JSONResponse(content=jsonable_encoder(user))
-
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -193,9 +192,9 @@ def update_admin_user(
             deleted_at=user.deleted_at,
         )
         user = crud.admin_user.update(db, db_obj=user, obj_in=user_in)
-
-        db.refresh(user)
+        
         db.commit()
+        db.refresh(user)
 
         return JSONResponse(content=jsonable_encoder(user))
 
@@ -235,8 +234,8 @@ def delete_admin_user(
         crud.department_user.delete_all_by_user_id(db, user_id=user_id)
         crud.admin_user.delete(db, email=user.email)
 
-        db.refresh(user)
         db.commit()
+        db.refresh(user)
 
         return JSONResponse(content=jsonable_encoder(user))
 
