@@ -367,60 +367,39 @@ def request_as_admin(worker_id, mocker) -> Dict[str, str]:
 
 @pytest.fixture(scope="function")
 def create_superuser(db: Session, worker_id):
-    # Check if company already exists
-    company = crud.company.get_by_uuid(db=db, uuid=settings.FIRST_SUPERUSER_COMPANY_UUID)
-    if company is None:
-        company_in = schemas.CompanyCreate(
-            name=super_company_name,
-            customer_id="",
-            phone=super_company_phone,
-            uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
-            next_paid_at=None,
-            plan_id=PlanId.FREE,
-            subscription_id="",
-            renewed_at=None,
-            subscribed_at=None,
-        )
-        try:
-            company = crud.company.create(db=db, obj_in=company_in)  # noqa: F841
-            db.commit()
-        except Exception:
-            # Handle race condition: another worker may have created it
-            db.rollback()
-            company = crud.company.get_by_uuid(db=db, uuid=settings.FIRST_SUPERUSER_COMPANY_UUID)
-            if company is None:
-                raise
+    company_in = schemas.CompanyCreate(
+        name=super_company_name,
+        customer_id="",
+        phone=super_company_phone,
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    company = crud.company.create(db=db, obj_in=company_in)  # noqa: F841
 
-    # Check if user already exists
-    user = crud.admin_user.get_by_email(db=db, email=settings.FIRST_SUPERUSER)
-    if user is None:
-        user_in = schemas.AdminUserCreate(
-            uuid=super_user_uuid,
-            first_name="",
-            last_name="",
-            middle_name="",
-            email=settings.FIRST_SUPERUSER,
-            password=settings.FIRST_SUPERUSER_PASSWORD,
-            company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-            role_id=RoleId.USER_ADMIN,
-            phone=super_user_phone,
-            position=super_user_position,
-            is_active=True,
-        )
-        try:
-            user = crud.admin_user.create(db=db, obj_in=user_in)  # noqa: F841
-            db.commit()
-        except Exception:
-            # Handle race condition: another worker may have created it
-            db.rollback()
-            user = crud.admin_user.get_by_email(db=db, email=settings.FIRST_SUPERUSER)
-            if user is None:
-                raise
+    user_in = schemas.AdminUserCreate(
+        uuid=super_user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=settings.FIRST_SUPERUSER,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.USER_ADMIN,
+        phone=super_user_phone,
+        position=super_user_position,
+        is_active=True,
+    )
+    user = crud.admin_user.create(db=db, obj_in=user_in)  # noqa: F841
 
     res = {
         "user": copy.deepcopy(user),
-        "company": copy.deepcopy(company),
+        "company": copy.deepcopy(user),
     }
+    db.commit()
     return res
 
 
