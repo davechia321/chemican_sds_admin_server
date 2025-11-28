@@ -14,7 +14,7 @@ router = APIRouter()
     "",
     response_model=schemas.DbRegulationsWithTotal,
 )
-def read_db_regulations(
+def get_db_regulations(
     db: Session = Depends(deps.get_db),
     skip: int = 0,
     limit: int = 100,
@@ -53,7 +53,7 @@ def read_db_regulations(
 
 
 @router.get("/{id}", response_model=schemas.DbRegulation)
-def read_db_regulation(
+def get_db_regulation(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
@@ -107,8 +107,14 @@ def create_db_regulation(
             detail=f"law_id {regulation_in.law_id} は存在しません"
         )
 
-    regulation = crud.db_regulation.create(db, obj_in=regulation_in)
-    return crud.db_regulation.get_with_m_regulation_ids(db, regulation=regulation)
+    try:
+        regulation = crud.db_regulation.create(db, obj_in=regulation_in)
+        return crud.db_regulation.get_with_m_regulation_ids(
+            db, regulation=regulation
+        )
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.put("/{id}", response_model=schemas.DbRegulation)
@@ -141,15 +147,23 @@ def update_db_regulation(
                 detail=f"law_id {regulation_in.law_id} は存在しません"
             )
 
-    if regulation_in.m_regulation_ids is not None:
-        crud.db_regulation.update_m_regulation_mappings(
-            db,
-            db_regulation_id=id,
-            m_regulation_ids=regulation_in.m_regulation_ids
-        )
+    try:
+        if regulation_in.m_regulation_ids is not None:
+            crud.db_regulation.update_m_regulation_mappings(
+                db,
+                db_regulation_id=id,
+                m_regulation_ids=regulation_in.m_regulation_ids
+            )
 
-    regulation = crud.db_regulation.update(db, db_obj=regulation, obj_in=regulation_in)
-    return crud.db_regulation.get_with_m_regulation_ids(db, regulation=regulation)
+        regulation = crud.db_regulation.update(
+            db, db_obj=regulation, obj_in=regulation_in
+        )
+        return crud.db_regulation.get_with_m_regulation_ids(
+            db, regulation=regulation
+        )
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.delete("/{id}", response_model=schemas.DbRegulation)
@@ -173,5 +187,10 @@ def delete_db_regulation(
         raise HTTPException(status_code=404, detail="DbRegulation not found")
 
     result = crud.db_regulation.get_with_m_regulation_ids(db, regulation=regulation)
-    crud.db_regulation.remove(db, id=id)
-    return result
+
+    try:
+        crud.db_regulation.remove(db, id=id)
+        return result
+    except Exception:
+        db.rollback()
+        raise

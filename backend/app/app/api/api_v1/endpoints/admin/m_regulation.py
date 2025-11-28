@@ -135,15 +135,23 @@ def update_regulation(
                 detail=f"law_id {regulation_in.law_id} は存在しません"
             )
 
-    if regulation_in.db_regulation_ids is not None:
-        crud.m_regulation.update_db_regulation_mappings(
-            db,
-            m_regulation_id=id,
-            db_regulation_ids=regulation_in.db_regulation_ids
-        )
+    try:
+        if regulation_in.db_regulation_ids is not None:
+            crud.m_regulation.update_db_regulation_mappings(
+                db,
+                m_regulation_id=id,
+                db_regulation_ids=regulation_in.db_regulation_ids
+            )
 
-    regulation = crud.m_regulation.update(db, db_obj=regulation, obj_in=regulation_in)
-    return crud.m_regulation.get_with_db_regulation_ids(db, regulation=regulation)
+        regulation = crud.m_regulation.update(
+            db, db_obj=regulation, obj_in=regulation_in
+        )
+        return crud.m_regulation.get_with_db_regulation_ids(
+            db, regulation=regulation
+        )
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.delete("/{id}", response_model=schemas.MRegulation)
