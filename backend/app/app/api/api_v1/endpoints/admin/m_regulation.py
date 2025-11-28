@@ -101,8 +101,12 @@ def create_regulation(
                 detail=f"law_id {regulation_in.law_id} は存在しません"
             )
 
-    regulation = crud.m_regulation.create(db, obj_in=regulation_in)
-    return crud.m_regulation.get_with_db_regulation_ids(db, regulation=regulation)
+    try:
+        regulation = crud.m_regulation.create(db, obj_in=regulation_in)
+        return crud.m_regulation.get_with_db_regulation_ids(db, regulation=regulation)
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.put("/{id}", response_model=schemas.MRegulation)
