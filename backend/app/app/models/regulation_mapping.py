@@ -1,4 +1,4 @@
-from sqlalchemy import Column, BigInteger, ForeignKey
+from sqlalchemy import Column, Integer, ForeignKey
 from sqlalchemy.dialects.postgresql import TIMESTAMP
 from sqlalchemy.sql.functions import current_timestamp
 
@@ -10,12 +10,12 @@ class RegulationMapping(Base):
     __tablename__ = "regulation_mapping"
 
     m_regulation_id = Column(
-        BigInteger,
+        Integer,
         ForeignKey("m_regulation.id", ondelete="CASCADE"),
         primary_key=True
     )
     db_regulation_id = Column(
-        BigInteger,
+        Integer,
         ForeignKey("db_regulation.id", ondelete="CASCADE"),
         primary_key=True
     )
