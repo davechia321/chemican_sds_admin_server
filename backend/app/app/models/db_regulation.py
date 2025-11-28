@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, BigInteger, ForeignKey, String
+from sqlalchemy import Column, DateTime, Integer, ForeignKey, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -11,10 +11,10 @@ class DbRegulation(BaseModel):
     def __tablename__(cls):
         return "db_regulation"
 
-    id = Column(BigInteger, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True)
     name_ja = Column(String(500), nullable=True)
     name_en = Column(String(500), nullable=True)
-    law_id = Column(BigInteger, ForeignKey("m_law.id"), nullable=True)
+    law_id = Column(Integer, ForeignKey("m_law.id"), nullable=True)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
