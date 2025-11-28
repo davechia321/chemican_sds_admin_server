@@ -1,10 +1,9 @@
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
-from app.models.db_regulation import DbRegulation
 from app.models.m_regulation import MRegulation
 from app.models.regulation_mapping import RegulationMapping
 
@@ -18,8 +17,7 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         self,
         query,
         search: Optional[str] = None,
-        law_id: Optional[int] = None,
-        law_ids: Optional[List[int]] = None,
+        law_id_list: List[int] = [],
     ):
         """Apply search and filter conditions to query."""
         if search:
@@ -44,10 +42,8 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
                     )
                 )
 
-        if law_ids is not None and len(law_ids) > 0:
-            query = query.filter(MRegulation.law_id.in_(law_ids))
-        elif law_id is not None:
-            query = query.filter(MRegulation.law_id == law_id)
+        if law_id_list:
+            query = query.filter(MRegulation.law_id.in_(law_id_list))
 
         return query
 
@@ -58,11 +54,10 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         skip: int = 0,
         limit: int = 100,
         search: Optional[str] = None,
-        law_id: Optional[int] = None,
-        law_ids: Optional[List[int]] = None,
+        law_id_list: List[int] = [],
     ) -> List[MRegulation]:
         query = db.query(MRegulation)
-        query = self._apply_filters(query, search, law_id, law_ids)
+        query = self._apply_filters(query, search, law_id_list)
         return query.order_by(MRegulation.id).offset(skip).limit(limit).all()
 
     def count(
@@ -70,11 +65,10 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         db: Session,
         *,
         search: Optional[str] = None,
-        law_id: Optional[int] = None,
-        law_ids: Optional[List[int]] = None,
+        law_id_list: List[int] = [],
     ) -> int:
         query = db.query(MRegulation)
-        query = self._apply_filters(query, search, law_id, law_ids)
+        query = self._apply_filters(query, search, law_id_list)
         return query.count()
 
     def remove(self, db: Session, *, id: int) -> Optional[MRegulation]:
@@ -82,7 +76,7 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         obj = db.query(MRegulation).filter(MRegulation.id == id).first()
         if obj:
             db.delete(obj)
-            db.commit()
+            db.flush()
         return obj
 
     def get_db_regulation_ids(self, db: Session, *, id: int) -> List[int]:
@@ -94,68 +88,19 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
 
     def get_db_regulation_ids_bulk(
         self, db: Session, *, ids: List[int]
-    ) -> Dict[int, List[int]]:
+    ) -> List[RegulationMapping]:
         """
-        Get db_regulation IDs for multiple m_regulations in a single query.
+        Get regulation mappings for multiple m_regulations in a single query.
 
         Returns:
-            Dict mapping m_regulation_id to list of db_regulation_ids.
+            List of RegulationMapping objects.
         """
         if not ids:
-            return {}
-
-        mappings = db.query(RegulationMapping).filter(
-            RegulationMapping.m_regulation_id.in_(ids)
-        ).all()
-
-        result: Dict[int, List[int]] = {id_: [] for id_ in ids}
-        for m in mappings:
-            result[m.m_regulation_id].append(m.db_regulation_id)
-        return result
-
-    def get_with_db_regulation_ids(
-        self, db: Session, *, regulation: MRegulation
-    ) -> Dict[str, Any]:
-        """Get m_regulation with db_regulation_ids as a dict."""
-        db_regulation_ids = self.get_db_regulation_ids(db, id=regulation.id)
-        return {
-            "id": regulation.id,
-            "name": regulation.name,
-            "name_ja": regulation.name_ja,
-            "name_en": regulation.name_en,
-            "law_id": regulation.law_id,
-            "created_at": regulation.created_at,
-            "updated_at": regulation.updated_at,
-            "db_regulation_ids": db_regulation_ids,
-        }
-
-    def get_multi_with_db_regulation_ids(
-        self, db: Session, *, regulations: List[MRegulation]
-    ) -> List[Dict[str, Any]]:
-        """
-        Get multiple m_regulations with db_regulation_ids in optimized query.
-
-        This avoids N+1 query problem by fetching all mappings in one query.
-        """
-        if not regulations:
             return []
 
-        ids = [r.id for r in regulations]
-        id_to_db_reg_ids = self.get_db_regulation_ids_bulk(db, ids=ids)
-
-        return [
-            {
-                "id": reg.id,
-                "name": reg.name,
-                "name_ja": reg.name_ja,
-                "name_en": reg.name_en,
-                "law_id": reg.law_id,
-                "created_at": reg.created_at,
-                "updated_at": reg.updated_at,
-                "db_regulation_ids": id_to_db_reg_ids.get(reg.id, []),
-            }
-            for reg in regulations
-        ]
+        return db.query(RegulationMapping).filter(
+            RegulationMapping.m_regulation_id.in_(ids)
+        ).all()
 
     def get_sds_reference_count(self, db: Session, *, id: int) -> int:
         """Get count of SDS records referencing this regulation."""
@@ -174,36 +119,26 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
         *,
         m_regulation_id: int,
         db_regulation_ids: List[int]
-    ) -> List[int]:
+    ) -> None:
         """
         Update the db_regulation mappings for an m_regulation.
-
-        Returns:
-            List of db_regulation IDs that were not found (skipped).
+        Caller is responsible for validating db_regulation_ids exist.
         """
         # Delete existing mappings
         db.query(RegulationMapping).filter(
             RegulationMapping.m_regulation_id == m_regulation_id
         ).delete()
 
-        # Add new mappings
-        not_found_ids = []
-        for db_reg_id in db_regulation_ids:
-            # Verify db_regulation exists
-            db_reg = db.query(DbRegulation).filter(
-                DbRegulation.id == db_reg_id
-            ).first()
-            if db_reg:
-                mapping = RegulationMapping(
-                    m_regulation_id=m_regulation_id,
-                    db_regulation_id=db_reg_id
-                )
-                db.add(mapping)
-            else:
-                not_found_ids.append(db_reg_id)
-
-        db.commit()
-        return not_found_ids
+        # Add new mappings using add_all
+        mappings = [
+            RegulationMapping(
+                m_regulation_id=m_regulation_id,
+                db_regulation_id=db_reg_id
+            )
+            for db_reg_id in db_regulation_ids
+        ]
+        db.add_all(mappings)
+        db.flush()
 
 
 m_regulation = CRUDMRegulation(MRegulation)

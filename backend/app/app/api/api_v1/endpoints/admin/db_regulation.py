@@ -1,4 +1,4 @@
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -6,8 +6,45 @@ from sqlalchemy.orm import Session
 from app import crud, models, schemas
 from app.api import deps
 from app.api.helpers import get_object_or_404
+from app.models.db_regulation import DbRegulation
 
 router = APIRouter()
+
+
+def _build_response(
+    regulation: DbRegulation, m_regulation_ids: List[int]
+) -> Dict[str, Any]:
+    """Build response dict for a db_regulation with m_regulation_ids."""
+    return {
+        "id": regulation.id,
+        "name_ja": regulation.name_ja,
+        "name_en": regulation.name_en,
+        "law_id": regulation.law_id,
+        "created_at": regulation.created_at,
+        "updated_at": regulation.updated_at,
+        "m_regulation_ids": m_regulation_ids,
+    }
+
+
+def _build_multi_response(
+    db: Session, regulations: List[DbRegulation]
+) -> List[Dict[str, Any]]:
+    """Build response list for multiple db_regulations."""
+    if not regulations:
+        return []
+
+    ids = [r.id for r in regulations]
+    mappings = crud.db_regulation.get_m_regulation_ids_bulk(db, ids=ids)
+
+    # Build mapping dict
+    id_to_m_reg_ids: Dict[int, List[int]] = {id_: [] for id_ in ids}
+    for m in mappings:
+        id_to_m_reg_ids[m.db_regulation_id].append(m.m_regulation_id)
+
+    return [
+        _build_response(reg, id_to_m_reg_ids.get(reg.id, []))
+        for reg in regulations
+    ]
 
 
 @router.get(
@@ -36,19 +73,22 @@ def get_db_regulations(
     Returns:
         Total count and list of db_regulations
     """
+    # Build law_id_list from law_id and law_ids
+    law_id_list = []
+    if law_ids:
+        law_id_list = law_ids
+    elif law_id is not None:
+        law_id_list = [law_id]
+
     regulations = crud.db_regulation.get_multi(
         db,
         skip=skip,
         limit=limit,
         search=q,
-        law_id=law_id,
-        law_ids=law_ids,
+        law_id_list=law_id_list,
     )
-    total = crud.db_regulation.count(db, search=q, law_id=law_id, law_ids=law_ids)
-    # Use optimized bulk query to avoid N+1 problem
-    items = crud.db_regulation.get_multi_with_m_regulation_ids(
-        db, regulations=regulations
-    )
+    total = crud.db_regulation.count(db, search=q, law_id_list=law_id_list)
+    items = _build_multi_response(db, regulations)
     return {"total": total, "items": items}
 
 
@@ -74,7 +114,10 @@ def get_db_regulation(
         id,
         "DbRegulation not found"
     )
-    return crud.db_regulation.get_with_m_regulation_ids(db, regulation=regulation)
+    m_regulation_ids = crud.db_regulation.get_m_regulation_ids(
+        db, id=regulation.id
+    )
+    return _build_response(regulation, m_regulation_ids)
 
 
 @router.post("", response_model=schemas.DbRegulation)
@@ -109,9 +152,8 @@ def create_db_regulation(
 
     try:
         regulation = crud.db_regulation.create(db, obj_in=regulation_in)
-        return crud.db_regulation.get_with_m_regulation_ids(
-            db, regulation=regulation
-        )
+        db.commit()
+        return _build_response(regulation, [])
     except Exception:
         db.rollback()
         raise
@@ -147,6 +189,15 @@ def update_db_regulation(
                 detail=f"law_id {regulation_in.law_id} は存在しません"
             )
 
+    # Validate m_regulation_ids exist if provided
+    if regulation_in.m_regulation_ids is not None:
+        for m_reg_id in regulation_in.m_regulation_ids:
+            if not crud.m_regulation.get_by_id(db, id=m_reg_id):
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"m_regulation_id {m_reg_id} は存在しません"
+                )
+
     try:
         if regulation_in.m_regulation_ids is not None:
             crud.db_regulation.update_m_regulation_mappings(
@@ -158,9 +209,11 @@ def update_db_regulation(
         regulation = crud.db_regulation.update(
             db, db_obj=regulation, obj_in=regulation_in
         )
-        return crud.db_regulation.get_with_m_regulation_ids(
-            db, regulation=regulation
+        db.commit()
+        m_regulation_ids = crud.db_regulation.get_m_regulation_ids(
+            db, id=regulation.id
         )
+        return _build_response(regulation, m_regulation_ids)
     except Exception:
         db.rollback()
         raise
@@ -186,10 +239,14 @@ def delete_db_regulation(
     if not regulation:
         raise HTTPException(status_code=404, detail="DbRegulation not found")
 
-    result = crud.db_regulation.get_with_m_regulation_ids(db, regulation=regulation)
+    m_regulation_ids = crud.db_regulation.get_m_regulation_ids(
+        db, id=regulation.id
+    )
+    result = _build_response(regulation, m_regulation_ids)
 
     try:
         crud.db_regulation.remove(db, id=id)
+        db.commit()
         return result
     except Exception:
         db.rollback()

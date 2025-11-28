@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from starlette import status
@@ -43,7 +44,9 @@ def test_create_db_regulation_success(
 
     # Clean up
     crud.db_regulation.remove(db, id=content["id"])
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_create_db_regulation_duplicate_id(
@@ -86,50 +89,53 @@ def test_create_db_regulation_duplicate_id(
 
     # Clean up
     crud.db_regulation.remove(db, id=first_data["id"])
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
-def test_create_db_regulation_invalid_id_too_small(
+@pytest.mark.parametrize(
+    ["id_value", "law_id", "expected_status", "error_field"],
+    [
+        pytest.param(
+            0, 999000000,
+            status.HTTP_422_UNPROCESSABLE_ENTITY, None,
+            id="id_too_small"
+        ),
+        pytest.param(
+            2147483648, 999000000,
+            status.HTTP_400_BAD_REQUEST, None,
+            id="id_too_large"
+        ),
+        pytest.param(
+            999100010, 999999999,
+            status.HTTP_400_BAD_REQUEST, "law_id",
+            id="non_existent_law_id"
+        ),
+    ],
+)
+def test_create_db_regulation_validation(
     client: TestClient,
     db: Session,
     request_as_admin,
+    id_value: int,
+    law_id: int,
+    expected_status: int,
+    error_field: str,
 ) -> None:
-    """Test creating a db_regulation with ID too small."""
+    """Test db_regulation creation validation."""
     data = {
-        "id": 0,
+        "id": id_value,
         "name_ja": "テストDB規制",
         "name_en": "Test DB Regulation EN",
-        "law_id": 999000000,
+        "law_id": law_id,
     }
 
-    r = client.post(
-        "/api/v1/admin/db-regulations",
-        json=data,
-    )
+    r = client.post("/api/v1/admin/db-regulations", json=data)
 
-    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-
-
-def test_create_db_regulation_invalid_law_id(
-    client: TestClient,
-    db: Session,
-    request_as_admin,
-) -> None:
-    """Test creating a db_regulation with non-existent law_id."""
-    data = {
-        "id": 999100010,
-        "name_ja": "テストDB規制",
-        "name_en": "Test DB Regulation EN",
-        "law_id": 999999999,  # Non-existent law_id
-    }
-
-    r = client.post(
-        "/api/v1/admin/db-regulations",
-        json=data,
-    )
-
-    assert r.status_code == status.HTTP_400_BAD_REQUEST
-    assert "law_id" in r.json()["detail"]
+    assert r.status_code == expected_status
+    if error_field:
+        assert error_field in r.json()["detail"]
 
 
 def test_update_db_regulation_invalid_law_id(
@@ -177,7 +183,9 @@ def test_update_db_regulation_invalid_law_id(
 
     # Clean up
     crud.db_regulation.remove(db, id=db_reg.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_db_regulations_list(
@@ -246,8 +254,11 @@ def test_read_db_regulations_filter_by_law_id(
 
     # Clean up
     crud.db_regulation.remove(db, id=db_reg1.id)
+    db.commit()
     crud.db_regulation.remove(db, id=db_reg2.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_db_regulations_with_search(
@@ -296,7 +307,9 @@ def test_read_db_regulations_with_search(
 
     # Clean up
     crud.db_regulation.remove(db, id=db_reg.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_db_regulation_by_id(
@@ -338,7 +351,9 @@ def test_read_db_regulation_by_id(
 
     # Clean up
     crud.db_regulation.remove(db, id=db_reg.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_db_regulation_not_found(
@@ -401,7 +416,9 @@ def test_update_db_regulation(
 
     # Clean up
     crud.db_regulation.remove(db, id=db_reg.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_delete_db_regulation_success(
@@ -446,6 +463,7 @@ def test_delete_db_regulation_success(
 
     # Clean up
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_db_regulation_with_m_regulation_mapping(
@@ -519,6 +537,10 @@ def test_db_regulation_with_m_regulation_mapping(
 
     # Clean up
     crud.db_regulation.remove(db, id=db_reg.id)
+    db.commit()
     crud.m_regulation.remove(db, id=m_reg1.id)
+    db.commit()
     crud.m_regulation.remove(db, id=m_reg2.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()

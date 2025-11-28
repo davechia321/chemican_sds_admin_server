@@ -45,73 +45,59 @@ def test_create_regulation_success(
 
     # Clean up
     crud.m_regulation.remove(db, id=content["id"])
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
-def test_create_regulation_invalid_id_too_small(
+@pytest.mark.parametrize(
+    ["id_value", "law_id", "expected_status", "error_field"],
+    [
+        pytest.param(
+            0, 100000000,
+            status.HTTP_422_UNPROCESSABLE_ENTITY, None,
+            id="id_too_small"
+        ),
+        pytest.param(
+            2147483648, 100000000,
+            status.HTTP_422_UNPROCESSABLE_ENTITY, None,
+            id="id_too_large"
+        ),
+        pytest.param(
+            200000011, -1,
+            status.HTTP_422_UNPROCESSABLE_ENTITY, None,
+            id="invalid_law_id"
+        ),
+        pytest.param(
+            200000019, 999999999,
+            status.HTTP_400_BAD_REQUEST, "law_id",
+            id="non_existent_law_id"
+        ),
+    ],
+)
+def test_create_regulation_validation(
     client: TestClient,
     db: Session,
     request_as_admin,
+    id_value: int,
+    law_id: int,
+    expected_status: int,
+    error_field: str,
 ) -> None:
-    """Test creating a regulation with ID too small (validation should fail)."""
+    """Test regulation creation validation."""
     data = {
-        "id": 0,  # Below minimum (1)
+        "id": id_value,
         "name": "Test Regulation",
         "name_ja": "テスト規制",
         "name_en": "Test Regulation EN",
-        "law_id": 100000000,
+        "law_id": law_id,
     }
 
-    r = client.post(
-        "/api/v1/admin/regulations",
-        json=data,
-    )
+    r = client.post("/api/v1/admin/regulations", json=data)
 
-    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-
-
-def test_create_regulation_invalid_id_too_large(
-    client: TestClient,
-    db: Session,
-    request_as_admin,
-) -> None:
-    """Test creating a regulation with ID too large (validation should fail)."""
-    data = {
-        "id": 2147483648,  # Above maximum (2147483647)
-        "name": "Test Regulation",
-        "name_ja": "テスト規制",
-        "name_en": "Test Regulation EN",
-        "law_id": 100000000,
-    }
-
-    r = client.post(
-        "/api/v1/admin/regulations",
-        json=data,
-    )
-
-    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-
-
-def test_create_regulation_invalid_law_id(
-    client: TestClient,
-    db: Session,
-    request_as_admin,
-) -> None:
-    """Test creating a regulation with invalid law_id (validation should fail)."""
-    data = {
-        "id": 200000011,
-        "name": "Test Regulation",
-        "name_ja": "テスト規制",
-        "name_en": "Test Regulation EN",
-        "law_id": -1,  # Invalid law_id (must be >= 0)
-    }
-
-    r = client.post(
-        "/api/v1/admin/regulations",
-        json=data,
-    )
-
-    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert r.status_code == expected_status
+    if error_field:
+        assert error_field in r.json()["detail"]
 
 
 def test_create_regulation_with_unassigned_law(
@@ -140,29 +126,7 @@ def test_create_regulation_with_unassigned_law(
 
     # Clean up
     crud.m_regulation.remove(db, id=content["id"])
-
-
-def test_create_regulation_with_non_existent_law_id(
-    client: TestClient,
-    db: Session,
-    request_as_admin,
-) -> None:
-    """Test creating a regulation with non-existent law_id."""
-    data = {
-        "id": 200000019,
-        "name": "Test Regulation",
-        "name_ja": "テスト規制",
-        "name_en": "Test Regulation EN",
-        "law_id": 999999999,  # Non-existent law_id
-    }
-
-    r = client.post(
-        "/api/v1/admin/regulations",
-        json=data,
-    )
-
-    assert r.status_code == status.HTTP_400_BAD_REQUEST
-    assert "law_id" in r.json()["detail"]
+    db.commit()
 
 
 def test_update_regulation_with_non_existent_law_id(
@@ -211,7 +175,9 @@ def test_update_regulation_with_non_existent_law_id(
 
     # Clean up
     crud.m_regulation.remove(db, id=regulation.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_regulations_list(
@@ -282,8 +248,11 @@ def test_read_regulations_filter_by_law_id(
 
     # Clean up
     crud.m_regulation.remove(db, id=regulation1.id)
+    db.commit()
     crud.m_regulation.remove(db, id=regulation2.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_regulations_with_search(
@@ -333,7 +302,9 @@ def test_read_regulations_with_search(
 
     # Clean up
     crud.m_regulation.remove(db, id=regulation.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_regulation_by_id(
@@ -376,7 +347,9 @@ def test_read_regulation_by_id(
 
     # Clean up
     crud.m_regulation.remove(db, id=regulation.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_read_regulation_not_found(
@@ -441,7 +414,9 @@ def test_update_regulation(
 
     # Clean up
     crud.m_regulation.remove(db, id=regulation.id)
+    db.commit()
     crud.m_law.remove(db, id=law.id)
+    db.commit()
 
 
 def test_delete_regulation_success(
@@ -487,3 +462,4 @@ def test_delete_regulation_success(
 
     # Clean up
     crud.m_law.remove(db, id=law.id)
+    db.commit()
