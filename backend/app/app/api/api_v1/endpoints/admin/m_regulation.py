@@ -35,7 +35,7 @@ def _build_multi_response(
         return []
 
     ids = [r.id for r in regulations]
-    mappings = crud.m_regulation.get_db_regulation_ids_bulk(db, ids=ids)
+    mappings = crud.m_regulation.get_db_regulation_mappings(db, ids=ids)
 
     # Build mapping dict
     id_to_db_reg_ids: Dict[int, List[int]] = {id_: [] for id_ in ids}
@@ -116,7 +116,7 @@ def read_regulation(
         "Regulation not found"
     )
     mappings = crud.m_regulation.get_db_regulation_mappings(
-        db, id=regulation.id
+        db, ids=[regulation.id]
     )
     db_regulation_ids = [m.db_regulation_id for m in mappings]
     return _build_response(regulation, db_regulation_ids)
@@ -245,7 +245,7 @@ def delete_regulation(
         )
 
     mappings = crud.m_regulation.get_db_regulation_mappings(
-        db, id=regulation.id
+        db, ids=[regulation.id]
     )
     db_regulation_ids = [m.db_regulation_id for m in mappings]
     result = _build_response(regulation, db_regulation_ids)

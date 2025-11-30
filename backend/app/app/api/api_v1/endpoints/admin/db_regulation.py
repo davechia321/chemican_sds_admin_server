@@ -34,7 +34,7 @@ def _build_multi_response(
         return []
 
     ids = [r.id for r in regulations]
-    mappings = crud.db_regulation.get_m_regulation_ids_bulk(db, ids=ids)
+    mappings = crud.db_regulation.get_m_regulation_mappings(db, ids=ids)
 
     # Build mapping dict
     id_to_m_reg_ids: Dict[int, List[int]] = {id_: [] for id_ in ids}
@@ -115,7 +115,7 @@ def get_db_regulation(
         "DbRegulation not found"
     )
     mappings = crud.db_regulation.get_m_regulation_mappings(
-        db, id=regulation.id
+        db, ids=[regulation.id]
     )
     m_regulation_ids = [m.m_regulation_id for m in mappings]
     return _build_response(regulation, m_regulation_ids)
@@ -212,7 +212,7 @@ def update_db_regulation(
         )
         db.commit()
         mappings = crud.db_regulation.get_m_regulation_mappings(
-            db, id=regulation.id
+            db, ids=[regulation.id]
         )
         m_regulation_ids = [m.m_regulation_id for m in mappings]
         return _build_response(regulation, m_regulation_ids)
@@ -242,7 +242,7 @@ def delete_db_regulation(
         raise HTTPException(status_code=404, detail="DbRegulation not found")
 
     mappings = crud.db_regulation.get_m_regulation_mappings(
-        db, id=regulation.id
+        db, ids=[regulation.id]
     )
     m_regulation_ids = [m.m_regulation_id for m in mappings]
     result = _build_response(regulation, m_regulation_ids)
