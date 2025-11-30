@@ -188,7 +188,7 @@ def test_update_db_regulation_invalid_law_id(
     db.commit()
 
 
-def test_read_db_regulations_list(
+def test_get_db_regulations_list(
     client: TestClient,
     db: Session,
     request_as_admin,
@@ -203,7 +203,7 @@ def test_read_db_regulations_list(
     assert isinstance(content["items"], list)
 
 
-def test_read_db_regulations_filter_by_law_id(
+def test_get_db_regulations_filter_by_law_id(
     client: TestClient,
     db: Session,
     request_as_admin,
@@ -261,7 +261,7 @@ def test_read_db_regulations_filter_by_law_id(
     db.commit()
 
 
-def test_read_db_regulations_with_search(
+def test_get_db_regulations_with_search(
     client: TestClient,
     db: Session,
     request_as_admin,
@@ -312,7 +312,7 @@ def test_read_db_regulations_with_search(
     db.commit()
 
 
-def test_read_db_regulation_by_id(
+def test_get_db_regulation_by_id(
     client: TestClient,
     db: Session,
     request_as_admin,
@@ -356,7 +356,7 @@ def test_read_db_regulation_by_id(
     db.commit()
 
 
-def test_read_db_regulation_not_found(
+def test_get_db_regulation_not_found(
     client: TestClient,
     db: Session,
     request_as_admin,
