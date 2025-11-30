@@ -131,7 +131,7 @@ def delete_law(
         raise HTTPException(status_code=404, detail="Law not found")
 
     # Check if law is referenced by any regulations
-    regulations_count = crud.m_regulation.count(db, law_id=id)
+    regulations_count = crud.m_regulation.count(db, law_id_list=[id])
     if regulations_count > 0:
         raise HTTPException(
             status_code=400,
