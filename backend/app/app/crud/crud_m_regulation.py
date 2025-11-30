@@ -79,12 +79,13 @@ class CRUDMRegulation(CRUDBase[MRegulation, MRegulation, MRegulation]):
             db.flush()
         return obj
 
-    def get_db_regulation_ids(self, db: Session, *, id: int) -> List[int]:
-        """Get all db_regulation IDs linked to this m_regulation."""
-        mappings = db.query(RegulationMapping).filter(
+    def get_db_regulation_mappings(
+        self, db: Session, *, id: int
+    ) -> List[RegulationMapping]:
+        """Get all regulation mappings for this m_regulation."""
+        return db.query(RegulationMapping).filter(
             RegulationMapping.m_regulation_id == id
         ).all()
-        return [m.db_regulation_id for m in mappings]
 
     def get_db_regulation_ids_bulk(
         self, db: Session, *, ids: List[int]

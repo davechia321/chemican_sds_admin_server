@@ -114,9 +114,10 @@ def get_db_regulation(
         id,
         "DbRegulation not found"
     )
-    m_regulation_ids = crud.db_regulation.get_m_regulation_ids(
+    mappings = crud.db_regulation.get_m_regulation_mappings(
         db, id=regulation.id
     )
+    m_regulation_ids = [m.m_regulation_id for m in mappings]
     return _build_response(regulation, m_regulation_ids)
 
 
@@ -210,9 +211,10 @@ def update_db_regulation(
             db, db_obj=regulation, obj_in=regulation_in
         )
         db.commit()
-        m_regulation_ids = crud.db_regulation.get_m_regulation_ids(
+        mappings = crud.db_regulation.get_m_regulation_mappings(
             db, id=regulation.id
         )
+        m_regulation_ids = [m.m_regulation_id for m in mappings]
         return _build_response(regulation, m_regulation_ids)
     except Exception:
         db.rollback()
@@ -239,9 +241,10 @@ def delete_db_regulation(
     if not regulation:
         raise HTTPException(status_code=404, detail="DbRegulation not found")
 
-    m_regulation_ids = crud.db_regulation.get_m_regulation_ids(
+    mappings = crud.db_regulation.get_m_regulation_mappings(
         db, id=regulation.id
     )
+    m_regulation_ids = [m.m_regulation_id for m in mappings]
     result = _build_response(regulation, m_regulation_ids)
 
     try:

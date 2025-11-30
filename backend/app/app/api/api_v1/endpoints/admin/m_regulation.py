@@ -115,9 +115,10 @@ def read_regulation(
         id,
         "Regulation not found"
     )
-    db_regulation_ids = crud.m_regulation.get_db_regulation_ids(
+    mappings = crud.m_regulation.get_db_regulation_mappings(
         db, id=regulation.id
     )
+    db_regulation_ids = [m.db_regulation_id for m in mappings]
     return _build_response(regulation, db_regulation_ids)
 
 
@@ -205,9 +206,10 @@ def update_regulation(
             db, db_obj=regulation, obj_in=regulation_in
         )
         db.commit()
-        db_regulation_ids = crud.m_regulation.get_db_regulation_ids(
+        mappings = crud.m_regulation.get_db_regulation_mappings(
             db, id=regulation.id
         )
+        db_regulation_ids = [m.db_regulation_id for m in mappings]
         return _build_response(regulation, db_regulation_ids)
     except Exception:
         db.rollback()
@@ -242,9 +244,10 @@ def delete_regulation(
                    f"参照されているため削除できません。先に参照を削除してください。"
         )
 
-    db_regulation_ids = crud.m_regulation.get_db_regulation_ids(
+    mappings = crud.m_regulation.get_db_regulation_mappings(
         db, id=regulation.id
     )
+    db_regulation_ids = [m.db_regulation_id for m in mappings]
     result = _build_response(regulation, db_regulation_ids)
 
     try:
