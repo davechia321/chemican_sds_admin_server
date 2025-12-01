@@ -89,6 +89,7 @@ from .related_link import (
 )
 from .m_law import MLaw, MLawCreate, MLawUpdate, MLawsWithTotal
 from .m_regulation import MRegulation, MRegulationCreate, MRegulationUpdate, MRegulationsWithTotal
+from .db_regulation import DbRegulation, DbRegulationCreate, DbRegulationUpdate, DbRegulationsWithTotal
 from .ip_address import IpAddress
 from .msg import Msg
 from .permission import PermissionBase
