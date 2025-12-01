@@ -52,10 +52,10 @@ def _build_multi_response(
     "",
     response_model=schemas.MRegulationsWithTotal,
 )
-def read_regulations(
+def get_regulations(
     db: Session = Depends(deps.get_db),
-    skip: int = 0,
-    limit: int = 100,
+    page: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1),
     q: Optional[str] = None,
     law_id: Optional[int] = None,
     law_ids: Optional[List[int]] = Query(None),
@@ -65,8 +65,8 @@ def read_regulations(
     Retrieve regulations list.
 
     Args:
-        skip: Number of records to skip (pagination)
-        limit: Maximum number of records to return
+        page: Page number (0-indexed)
+        limit: Maximum number of records to return per page
         q: Search query (searches in name, name_ja, name_en)
         law_id: Filter by single law ID
         law_ids: Filter by multiple law IDs
@@ -74,6 +74,8 @@ def read_regulations(
     Returns:
         Total count and list of regulations
     """
+    skip = page * limit
+
     # Build law_id_list from law_id and law_ids
     law_id_list = []
     if law_ids:
@@ -207,7 +209,7 @@ def update_regulation(
         )
         db.commit()
         mappings = crud.m_regulation.get_db_regulation_mappings(
-            db, id=regulation.id
+            db, ids=[regulation.id]
         )
         db_regulation_ids = [m.db_regulation_id for m in mappings]
         return _build_response(regulation, db_regulation_ids)
