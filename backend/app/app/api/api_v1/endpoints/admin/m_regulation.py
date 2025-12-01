@@ -11,41 +11,18 @@ from app.models.m_regulation import MRegulation
 router = APIRouter()
 
 
-def _build_response(
-    regulation: MRegulation, db_regulation_ids: List[int]
-) -> Dict[str, Any]:
-    """Build response dict for a m_regulation with db_regulation_ids."""
-    return {
-        "id": regulation.id,
-        "name": regulation.name,
-        "name_ja": regulation.name_ja,
-        "name_en": regulation.name_en,
-        "law_id": regulation.law_id,
-        "created_at": regulation.created_at,
-        "updated_at": regulation.updated_at,
-        "db_regulation_ids": db_regulation_ids,
-    }
+def _get_db_regulation_ids_map(
+    db: Session, m_regulation_ids: List[int]
+) -> Dict[int, List[int]]:
+    """Get db_regulation_ids mapping for multiple m_regulations."""
+    if not m_regulation_ids:
+        return {}
 
-
-def _build_multi_response(
-    db: Session, regulations: List[MRegulation]
-) -> List[Dict[str, Any]]:
-    """Build response list for multiple m_regulations."""
-    if not regulations:
-        return []
-
-    ids = [r.id for r in regulations]
-    mappings = crud.m_regulation.get_db_regulation_mappings(db, ids=ids)
-
-    # Build mapping dict
-    id_to_db_reg_ids: Dict[int, List[int]] = {id_: [] for id_ in ids}
+    mappings = crud.m_regulation.get_db_regulation_mappings(db, ids=m_regulation_ids)
+    id_to_db_reg_ids: Dict[int, List[int]] = {id_: [] for id_ in m_regulation_ids}
     for m in mappings:
         id_to_db_reg_ids[m.m_regulation_id].append(m.db_regulation_id)
-
-    return [
-        _build_response(reg, id_to_db_reg_ids.get(reg.id, []))
-        for reg in regulations
-    ]
+    return id_to_db_reg_ids
 
 
 @router.get(
@@ -91,12 +68,29 @@ def get_regulations(
         law_id_list=law_id_list,
     )
     total = crud.m_regulation.count(db, search=q, law_id_list=law_id_list)
-    items = _build_multi_response(db, regulations)
-    return {"total": total, "items": items}
+
+    # Get db_regulation_ids for all regulations
+    ids = [r.id for r in regulations]
+    id_to_db_reg_ids = _get_db_regulation_ids_map(db, ids)
+
+    items = [
+        schemas.MRegulation(
+            id=reg.id,
+            name=reg.name,
+            name_ja=reg.name_ja,
+            name_en=reg.name_en,
+            law_id=reg.law_id,
+            created_at=reg.created_at,
+            updated_at=reg.updated_at,
+            db_regulation_ids=id_to_db_reg_ids.get(reg.id, [])
+        )
+        for reg in regulations
+    ]
+    return schemas.MRegulationsWithTotal(total=total, items=items)
 
 
 @router.get("/{id}", response_model=schemas.MRegulation)
-def read_regulation(
+def get_regulation(
     *,
     db: Session = Depends(deps.get_db),
     id: int,
@@ -121,7 +115,16 @@ def read_regulation(
         db, ids=[regulation.id]
     )
     db_regulation_ids = [m.db_regulation_id for m in mappings]
-    return _build_response(regulation, db_regulation_ids)
+    return schemas.MRegulation(
+        id=regulation.id,
+        name=regulation.name,
+        name_ja=regulation.name_ja,
+        name_en=regulation.name_en,
+        law_id=regulation.law_id,
+        created_at=regulation.created_at,
+        updated_at=regulation.updated_at,
+        db_regulation_ids=db_regulation_ids
+    )
 
 
 @router.post("", response_model=schemas.MRegulation)
@@ -151,7 +154,16 @@ def create_regulation(
     try:
         regulation = crud.m_regulation.create(db, obj_in=regulation_in)
         db.commit()
-        return _build_response(regulation, [])
+        return schemas.MRegulation(
+            id=regulation.id,
+            name=regulation.name,
+            name_ja=regulation.name_ja,
+            name_en=regulation.name_en,
+            law_id=regulation.law_id,
+            created_at=regulation.created_at,
+            updated_at=regulation.updated_at,
+            db_regulation_ids=[]
+        )
     except Exception:
         db.rollback()
         raise
@@ -212,7 +224,16 @@ def update_regulation(
             db, ids=[regulation.id]
         )
         db_regulation_ids = [m.db_regulation_id for m in mappings]
-        return _build_response(regulation, db_regulation_ids)
+        return schemas.MRegulation(
+            id=regulation.id,
+            name=regulation.name,
+            name_ja=regulation.name_ja,
+            name_en=regulation.name_en,
+            law_id=regulation.law_id,
+            created_at=regulation.created_at,
+            updated_at=regulation.updated_at,
+            db_regulation_ids=db_regulation_ids
+        )
     except Exception:
         db.rollback()
         raise
@@ -250,7 +271,16 @@ def delete_regulation(
         db, ids=[regulation.id]
     )
     db_regulation_ids = [m.db_regulation_id for m in mappings]
-    result = _build_response(regulation, db_regulation_ids)
+    result = schemas.MRegulation(
+        id=regulation.id,
+        name=regulation.name,
+        name_ja=regulation.name_ja,
+        name_en=regulation.name_en,
+        law_id=regulation.law_id,
+        created_at=regulation.created_at,
+        updated_at=regulation.updated_at,
+        db_regulation_ids=db_regulation_ids
+    )
 
     try:
         crud.m_regulation.remove(db, id=id)
