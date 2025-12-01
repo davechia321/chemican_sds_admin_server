@@ -3,6 +3,7 @@ from app.api.api_v1.endpoints.admin import \
     assistant_log_assort as admin_assistant_log_assort
 from app.api.api_v1.endpoints.admin import \
     assistant_log_cannot_analysis as admin_assistant_log_cannot_analysis
+from app.api.api_v1.endpoints.admin import assistant_log_reanalysis as admin_assistant_log_reanalysis
 from app.api.api_v1.endpoints.admin import assistant_log_reconfirmation as admin_assistant_log_reconfirmation
 from app.api.api_v1.endpoints.admin import \
     assistant_log_cross_check as admin_assistant_log_cross_check
@@ -124,6 +125,11 @@ api_router.include_router(
     admin_assistant_log_reconfirmation.router,
     prefix="/admin/assistant/log/reconfirmation",
     tags=["admin_assistant_log_reconfirmation"],
+)
+api_router.include_router(
+    admin_assistant_log_reanalysis.router,
+    prefix="/admin/assistant/logs/reanalysis",
+    tags=["admin_assistant_log_reanalysis"],
 )
 api_router.include_router(admin_tool.router, prefix="/admin/tool", tags=["tool"])
 api_router.include_router(
