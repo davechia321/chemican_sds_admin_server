@@ -1452,205 +1452,192 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         企業に紐づく全SDSと関連データを一括削除（論理削除）する。
         バルクUPDATEを使用して高速化。
         """
-        # 対象SDSのUUIDを取得するサブクエリ
-        sds_uuids_subquery = (
+        # 対象SDSのUUIDを取得するクエリ（再利用可能）
+        sds_uuids_query = (
             db.query(Sds.uuid)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
-            .subquery()
         )
 
-        # 対象SdsProductのIDを取得するサブクエリ
-        sds_product_ids_subquery = (
+        # 対象SdsProductのIDを取得するクエリ（再利用可能）
+        sds_product_ids_query = (
             db.query(SdsProduct.id)
-            .filter(SdsProduct.sds_id.in_(db.query(sds_uuids_subquery.c.uuid)))
-            .subquery()
+            .filter(SdsProduct.sds_id.in_(sds_uuids_query))
         )
 
         # === Level 1: Sdsテーブルに直接紐づくテーブル ===
         # Sds本体
         db.query(Sds).filter(
-            Sds.uuid.in_(db.query(sds_uuids_subquery.c.uuid))
+            Sds.uuid.in_(sds_uuids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSectionUpdatedByAi (sds_id)
         db.query(SdsSectionUpdatedByAi).filter(
-            SdsSectionUpdatedByAi.sds_id.in_(db.query(sds_uuids_subquery.c.uuid))
+            SdsSectionUpdatedByAi.sds_id.in_(sds_uuids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection8 (sds_id)
         db.query(SdsSection8).filter(
-            SdsSection8.sds_id.in_(db.query(sds_uuids_subquery.c.uuid))
+            SdsSection8.sds_id.in_(sds_uuids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection14 (sds_id)
         db.query(SdsSection14).filter(
-            SdsSection14.sds_id.in_(db.query(sds_uuids_subquery.c.uuid))
+            SdsSection14.sds_id.in_(sds_uuids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Level 2: SdsProductテーブル ===
         db.query(SdsProduct).filter(
-            SdsProduct.id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsProduct.id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Level 3: SdsProductに直接紐づくテーブル ===
         # SdsSection2Label (sds_product_id)
         db.query(SdsSection2Label).filter(
-            SdsSection2Label.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsSection2Label.sds_product_id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection1Manufacturer (sds_product_id)
         db.query(SdsSection1Manufacturer).filter(
-            SdsSection1Manufacturer.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsSection1Manufacturer.sds_product_id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection1Importer (sds_product_id)
         db.query(SdsSection1Importer).filter(
-            SdsSection1Importer.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsSection1Importer.sds_product_id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection9 (sds_product_id)
         db.query(SdsSection9).filter(
-            SdsSection9.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsSection9.sds_product_id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection9FlashPoint (sds_product_id)
         db.query(SdsSection9FlashPoint).filter(
-            SdsSection9FlashPoint.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsSection9FlashPoint.sds_product_id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection9BoilingPoint (sds_product_id)
         db.query(SdsSection9BoilingPoint).filter(
-            SdsSection9BoilingPoint.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id))
+            SdsSection9BoilingPoint.sds_product_id.in_(sds_product_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Section2系 ===
-        sds_section2_ids_subquery = (
+        sds_section2_ids_query = (
             db.query(SdsSection2.id)
-            .filter(SdsSection2.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection2.sds_product_id.in_(sds_product_ids_query))
         )
         db.query(SdsSection2).filter(
-            SdsSection2.id.in_(db.query(sds_section2_ids_subquery.c.id))
+            SdsSection2.id.in_(sds_section2_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.query(SdsSection2Hazard).filter(
-            SdsSection2Hazard.sds_section2_id.in_(db.query(sds_section2_ids_subquery.c.id))
+            SdsSection2Hazard.sds_section2_id.in_(sds_section2_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Section3系 ===
-        sds_section3_ids_subquery = (
+        sds_section3_ids_query = (
             db.query(SdsSection3.id)
-            .filter(SdsSection3.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection3.sds_product_id.in_(sds_product_ids_query))
         )
         db.query(SdsSection3).filter(
-            SdsSection3.id.in_(db.query(sds_section3_ids_subquery.c.id))
+            SdsSection3.id.in_(sds_section3_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
-        sds_section3_material_ids_subquery = (
+        sds_section3_material_ids_query = (
             db.query(SdsSection3Material.id)
-            .filter(SdsSection3Material.sds_section3_id.in_(db.query(sds_section3_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection3Material.sds_section3_id.in_(sds_section3_ids_query))
         )
         db.query(SdsSection3Material).filter(
-            SdsSection3Material.id.in_(db.query(sds_section3_material_ids_subquery.c.id))
+            SdsSection3Material.id.in_(sds_section3_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.query(SdsSection3Cas).filter(
-            SdsSection3Cas.sds_section3_material_id.in_(db.query(sds_section3_material_ids_subquery.c.id))
+            SdsSection3Cas.sds_section3_material_id.in_(sds_section3_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Section8 ACGIH系 ===
-        sds_section8_acgih_ids_subquery = (
+        sds_section8_acgih_ids_query = (
             db.query(SdsSection8ACGIH.id)
-            .filter(SdsSection8ACGIH.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection8ACGIH.sds_product_id.in_(sds_product_ids_query))
         )
         db.query(SdsSection8ACGIH).filter(
-            SdsSection8ACGIH.id.in_(db.query(sds_section8_acgih_ids_subquery.c.id))
+            SdsSection8ACGIH.id.in_(sds_section8_acgih_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
-        sds_section8_acgih_material_ids_subquery = (
+        sds_section8_acgih_material_ids_query = (
             db.query(SdsSection8ACGIHMaterial.id)
-            .filter(SdsSection8ACGIHMaterial.sds_section8_acgih_id.in_(db.query(sds_section8_acgih_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection8ACGIHMaterial.sds_section8_acgih_id.in_(sds_section8_acgih_ids_query))
         )
         db.query(SdsSection8ACGIHMaterial).filter(
-            SdsSection8ACGIHMaterial.id.in_(db.query(sds_section8_acgih_material_ids_subquery.c.id))
+            SdsSection8ACGIHMaterial.id.in_(sds_section8_acgih_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.query(SdsSection8ACGIHCas).filter(
-            SdsSection8ACGIHCas.sds_section8_acgih_material_id.in_(db.query(sds_section8_acgih_material_ids_subquery.c.id))
+            SdsSection8ACGIHCas.sds_section8_acgih_material_id.in_(sds_section8_acgih_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Section8 DNEL/DMEL系 ===
-        sds_section8_dnel_dmel_ids_subquery = (
+        sds_section8_dnel_dmel_ids_query = (
             db.query(SdsSection8DNELDMEL.id)
-            .filter(SdsSection8DNELDMEL.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection8DNELDMEL.sds_product_id.in_(sds_product_ids_query))
         )
         db.query(SdsSection8DNELDMEL).filter(
-            SdsSection8DNELDMEL.id.in_(db.query(sds_section8_dnel_dmel_ids_subquery.c.id))
+            SdsSection8DNELDMEL.id.in_(sds_section8_dnel_dmel_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
-        sds_section8_dnel_dmel_material_ids_subquery = (
+        sds_section8_dnel_dmel_material_ids_query = (
             db.query(SdsSection8DNELDMELMaterial.id)
-            .filter(SdsSection8DNELDMELMaterial.sds_section8_dnel_dmel_id.in_(db.query(sds_section8_dnel_dmel_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection8DNELDMELMaterial.sds_section8_dnel_dmel_id.in_(sds_section8_dnel_dmel_ids_query))
         )
         db.query(SdsSection8DNELDMELMaterial).filter(
-            SdsSection8DNELDMELMaterial.id.in_(db.query(sds_section8_dnel_dmel_material_ids_subquery.c.id))
+            SdsSection8DNELDMELMaterial.id.in_(sds_section8_dnel_dmel_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.query(SdsSection8DNELDMELCas).filter(
-            SdsSection8DNELDMELCas.sds_section8_dnel_dmel_material_id.in_(db.query(sds_section8_dnel_dmel_material_ids_subquery.c.id))
+            SdsSection8DNELDMELCas.sds_section8_dnel_dmel_material_id.in_(sds_section8_dnel_dmel_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Section8 JSOH系 ===
-        sds_section8_jsoh_ids_subquery = (
+        sds_section8_jsoh_ids_query = (
             db.query(SdsSection8JSOH.id)
-            .filter(SdsSection8JSOH.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection8JSOH.sds_product_id.in_(sds_product_ids_query))
         )
         db.query(SdsSection8JSOH).filter(
-            SdsSection8JSOH.id.in_(db.query(sds_section8_jsoh_ids_subquery.c.id))
+            SdsSection8JSOH.id.in_(sds_section8_jsoh_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
-        sds_section8_jsoh_material_ids_subquery = (
+        sds_section8_jsoh_material_ids_query = (
             db.query(SdsSection8JSOHMaterial.id)
-            .filter(SdsSection8JSOHMaterial.sds_section8_jsoh_id.in_(db.query(sds_section8_jsoh_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection8JSOHMaterial.sds_section8_jsoh_id.in_(sds_section8_jsoh_ids_query))
         )
         db.query(SdsSection8JSOHMaterial).filter(
-            SdsSection8JSOHMaterial.id.in_(db.query(sds_section8_jsoh_material_ids_subquery.c.id))
+            SdsSection8JSOHMaterial.id.in_(sds_section8_jsoh_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.query(SdsSection8JSOHCas).filter(
-            SdsSection8JSOHCas.sds_section8_jsoh_material_id.in_(db.query(sds_section8_jsoh_material_ids_subquery.c.id))
+            SdsSection8JSOHCas.sds_section8_jsoh_material_id.in_(sds_section8_jsoh_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Section15系 ===
-        sds_section15_ids_subquery = (
+        sds_section15_ids_query = (
             db.query(SdsSection15.id)
-            .filter(SdsSection15.sds_product_id.in_(db.query(sds_product_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection15.sds_product_id.in_(sds_product_ids_query))
         )
         db.query(SdsSection15).filter(
-            SdsSection15.id.in_(db.query(sds_section15_ids_subquery.c.id))
+            SdsSection15.id.in_(sds_section15_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
-        sds_section15_material_ids_subquery = (
+        sds_section15_material_ids_query = (
             db.query(SdsSection15Material.id)
-            .filter(SdsSection15Material.sds_section15_id.in_(db.query(sds_section15_ids_subquery.c.id)))
-            .subquery()
+            .filter(SdsSection15Material.sds_section15_id.in_(sds_section15_ids_query))
         )
         db.query(SdsSection15Material).filter(
-            SdsSection15Material.id.in_(db.query(sds_section15_material_ids_subquery.c.id))
+            SdsSection15Material.id.in_(sds_section15_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.query(SdsSection15Cas).filter(
-            SdsSection15Cas.sds_section15_material_id.in_(db.query(sds_section15_material_ids_subquery.c.id))
+            SdsSection15Cas.sds_section15_material_id.in_(sds_section15_material_ids_query)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.flush()
