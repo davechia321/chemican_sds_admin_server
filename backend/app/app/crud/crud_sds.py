@@ -1452,38 +1452,37 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         企業に紐づく全SDSと関連データを一括削除（論理削除）する。
         バルクUPDATEを使用して高速化。
         """
-        # 対象SDSのUUIDを取得するクエリ（再利用可能）
-        sds_uuids_query = (
-            db.query(Sds.uuid)
+        # 対象SDSのUUIDを先に取得して実体化（後続の更新で条件が変わらないようにする）
+        sds_uuids = [
+            row[0] for row in db.query(Sds.uuid)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
-        )
+            .all()
+        ]
 
-        # 対象SdsProductのIDを取得するクエリ（再利用可能）
+        if not sds_uuids:
+            return
+
+        # 対象SdsProductのIDを取得するクエリ
         sds_product_ids_query = (
             db.query(SdsProduct.id)
-            .filter(SdsProduct.sds_id.in_(sds_uuids_query))
+            .filter(SdsProduct.sds_id.in_(sds_uuids))
         )
 
         # === Level 1: Sdsテーブルに直接紐づくテーブル ===
-        # Sds本体
-        db.query(Sds).filter(
-            Sds.uuid.in_(sds_uuids_query)
-        ).update({"deleted_at": deleted_at}, synchronize_session=False)
-
         # SdsSectionUpdatedByAi (sds_id)
         db.query(SdsSectionUpdatedByAi).filter(
-            SdsSectionUpdatedByAi.sds_id.in_(sds_uuids_query)
+            SdsSectionUpdatedByAi.sds_id.in_(sds_uuids)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection8 (sds_id)
         db.query(SdsSection8).filter(
-            SdsSection8.sds_id.in_(sds_uuids_query)
+            SdsSection8.sds_id.in_(sds_uuids)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # SdsSection14 (sds_id)
         db.query(SdsSection14).filter(
-            SdsSection14.sds_id.in_(sds_uuids_query)
+            SdsSection14.sds_id.in_(sds_uuids)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         # === Level 2: SdsProductテーブル ===
@@ -1638,6 +1637,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         db.query(SdsSection15Cas).filter(
             SdsSection15Cas.sds_section15_material_id.in_(sds_section15_material_ids_query)
+        ).update({"deleted_at": deleted_at}, synchronize_session=False)
+
+        # Sds本体は最後に更新（先に更新すると関連テーブルのクエリに影響する）
+        db.query(Sds).filter(
+            Sds.uuid.in_(sds_uuids)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
 
         db.flush()
