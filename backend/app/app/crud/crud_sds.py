@@ -1451,6 +1451,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         """
         企業に紐づく全SDSと関連データを一括削除（論理削除）する。
         バルクUPDATEを使用して高速化。
+        SQLのIN句の文字数制限を避けるため、1000件ごとにバッチ処理する。
         """
         # 対象SDSのUUIDを先に取得して実体化（後続の更新で条件が変わらないようにする）
         sds_uuids = [
@@ -1463,6 +1464,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if not sds_uuids:
             return
 
+        # 1000件ごとにバッチ処理
+        batch_size = 1000
+        for i in range(0, len(sds_uuids), batch_size):
+            batch_uuids = sds_uuids[i:i + batch_size]
+            self._delete_sds_batch(db, batch_uuids, deleted_at)
+
+        db.flush()
+
+    def _delete_sds_batch(
+        self,
+        db: Session,
+        sds_uuids: List[str],
+        deleted_at: datetime.datetime,
+    ) -> None:
+        """
+        指定されたSDSのUUIDリストに対してバッチ削除を実行する内部メソッド。
+        """
         # 対象SdsProductのIDを取得するクエリ
         sds_product_ids_query = (
             db.query(SdsProduct.id)
@@ -1643,8 +1661,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.query(Sds).filter(
             Sds.uuid.in_(sds_uuids)
         ).update({"deleted_at": deleted_at}, synchronize_session=False)
-
-        db.flush()
 
     def get_assort_sdses(
             self, db: Session, specify_within_minutes: Optional[int] = None,
