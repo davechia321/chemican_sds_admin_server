@@ -132,7 +132,7 @@ class Settings(BaseSettings):
     ACCESS_LOG_BATCH_INTERVAL: int = 10  # sec
     ACCESS_LOG_SHUTDOWN_TIMEOUT: int = 10  # sec
     ACCESS_LOG_PUBSUB_TOPIC_ID: Optional[str] = None
-    GOOGLE_CLOUD_PROJECT_ID: Optional[str] = None
+    GOOGLE_CLOUD_PROJECT: Optional[str] = None
 
     # tracing
     OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
