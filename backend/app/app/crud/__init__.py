@@ -4,6 +4,7 @@ from .crud_assistant_log_assort import assistant_log_assort
 from .crud_assistant_log_cannot_analysis import assistant_log_cannot_analysis
 from .crud_assistant_log_cross_check import assistant_log_cross_check
 from .crud_assistant_log_cross_check_comment import assistant_log_cross_check_comment
+from .crud_assistant_log_reanalysis import assistant_log_reanalysis
 from .crud_assistant_log_reconfirmation import assistant_log_reconfirmation
 from .crud_blocked_user import blocked_user
 from .crud_bulk_upload_job import bulk_upload_job
@@ -25,6 +26,7 @@ from .crud_dynamic_list_label import dynamic_list_label
 from .crud_dynamic_list_template import dynamic_list_template
 from .crud_m_law import m_law
 from .crud_m_regulation import m_regulation
+from .crud_db_regulation import db_regulation
 from .crud_related_link import related_link
 from .crud_sds import sds
 from .crud_sds_department import sds_department

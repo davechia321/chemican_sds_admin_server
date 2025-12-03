@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 from pydantic import Field
 from app.schemas.base import BaseSchema
 
@@ -20,12 +20,14 @@ class MRegulationUpdate(BaseSchema):
     name_ja: Optional[str] = None
     name_en: Optional[str] = None
     law_id: Optional[int] = Field(None, ge=0, description="Law ID (0 means not assigned)")
+    db_regulation_ids: Optional[List[int]] = Field(None, description="List of linked db_regulation IDs")
 
 
 class MRegulation(MRegulationBase):
     id: int
     created_at: datetime
     updated_at: datetime
+    db_regulation_ids: List[int] = Field(default_factory=list, description="List of linked db_regulation IDs")
 
     model_config = {"from_attributes": True}
 

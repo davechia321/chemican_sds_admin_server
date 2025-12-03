@@ -1,12 +1,41 @@
-from typing import List, Optional, Any
+from datetime import datetime
+from typing import Any, List, Optional
+
+from sqlalchemy import asc, desc
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, asc
+
 from app.crud.base import CRUDBase
 from app.models.company_custom_export_format import CompanyCustomExportFormat
 from app.models.company import Company
+from app.schemas.custom_export_format import CustomExportFormatCreate
 
 
 class CRUDCompanyCustomExportFormat(CRUDBase[CompanyCustomExportFormat, None, None]):
+    def get_by_id(
+        self, db: Session, *, custom_export_format_id: int, include_deleted: bool = False
+    ) -> Optional[CompanyCustomExportFormat]:
+        query = db.query(self.model).filter(self.model.id == custom_export_format_id)
+        if not include_deleted:
+            query = query.filter(CompanyCustomExportFormat.deleted_at.is_(None))
+        return query.first()
+
+    def get_by_company_id_and_custom_format_key(
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        custom_format_key: str,
+        include_deleted: bool = False,
+    ) -> Optional[CompanyCustomExportFormat]:
+        query = (
+            db.query(self.model)
+            .filter(CompanyCustomExportFormat.company_id == company_id)
+            .filter(CompanyCustomExportFormat.custom_format_key == custom_format_key)
+        )
+        if not include_deleted:
+            query = query.filter(CompanyCustomExportFormat.deleted_at.is_(None))
+        return query.first()
+
     def get_by_company_id(
         self, db: Session, *, company_id: str
     ) -> List[CompanyCustomExportFormat]:
@@ -37,6 +66,54 @@ class CRUDCompanyCustomExportFormat(CRUDBase[CompanyCustomExportFormat, None, No
             .filter(CompanyCustomExportFormat.deleted_at.is_(None))
             .all()
         )
+
+    def create_with_validation(
+        self,
+        db: Session,
+        *,
+        obj_in: CustomExportFormatCreate,
+    ) -> CompanyCustomExportFormat:
+        db_obj = CompanyCustomExportFormat(
+            company_id=obj_in.company_id,
+            file_format=obj_in.file_format,
+            export_format=obj_in.export_format,
+            sort=obj_in.sort,
+            custom_format_key=obj_in.custom_format_key,
+            deleted_at=None,
+        )
+        db.add(db_obj)
+        db.flush()
+        db.refresh(db_obj)
+        return db_obj
+
+    def soft_delete(
+        self,
+        db: Session,
+        *,
+        db_obj: CompanyCustomExportFormat,
+    ) -> CompanyCustomExportFormat:
+        db_obj.deleted_at = datetime.utcnow()
+        db.add(db_obj)
+        db.flush()
+        db.refresh(db_obj)
+        return db_obj
+
+    def restore_from_soft_delete(
+        self,
+        db: Session,
+        *,
+        db_obj: CompanyCustomExportFormat,
+        obj_in: CustomExportFormatCreate,
+    ) -> CompanyCustomExportFormat:
+        db_obj.file_format = obj_in.file_format
+        db_obj.export_format = obj_in.export_format
+        db_obj.sort = obj_in.sort
+        db_obj.custom_format_key = obj_in.custom_format_key
+        db_obj.deleted_at = None
+        db.add(db_obj)
+        db.flush()
+        db.refresh(db_obj)
+        return db_obj
 
     def get_all_with_company_name(
         self,

@@ -3,6 +3,7 @@ from app.api.api_v1.endpoints.admin import \
     assistant_log_assort as admin_assistant_log_assort
 from app.api.api_v1.endpoints.admin import \
     assistant_log_cannot_analysis as admin_assistant_log_cannot_analysis
+from app.api.api_v1.endpoints.admin import assistant_log_reanalysis as admin_assistant_log_reanalysis
 from app.api.api_v1.endpoints.admin import assistant_log_reconfirmation as admin_assistant_log_reconfirmation
 from app.api.api_v1.endpoints.admin import \
     assistant_log_cross_check as admin_assistant_log_cross_check
@@ -26,8 +27,11 @@ from app.api.api_v1.endpoints.admin import related_link as admin_related_link
 from app.api.api_v1.endpoints.admin import m_law as admin_m_law
 from app.api.api_v1.endpoints.admin import \
     m_regulation as admin_m_regulation
+from app.api.api_v1.endpoints.admin import \
+    db_regulation as admin_db_regulation
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
+from app.api.api_v1.endpoints.admin import sdses_export as admin_sdses_export
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.admin import tool as admin_tool
@@ -42,6 +46,9 @@ api_router.lifespan_context = lifespan
 # admin用API
 api_router.include_router(
     admin_company.router, prefix="/admin/companies", tags=["admin_companies"]
+)
+api_router.include_router(
+    admin_sdses_export.router, prefix="/admin/companies", tags=["admin_sdses_export"]
 )
 api_router.include_router(
     admin_company_feature.router, prefix="/admin/company_features", tags=["admin_company_features"]
@@ -92,6 +99,11 @@ api_router.include_router(
     tags=["regulations"]
 )
 api_router.include_router(
+    admin_db_regulation.router,
+    prefix="/admin/db-regulations",
+    tags=["db_regulations"]
+)
+api_router.include_router(
     admin_assistant_log.router,
     prefix="/admin/assistant/logs",
     tags=["admin_assistant_logs"],
@@ -120,6 +132,11 @@ api_router.include_router(
     admin_assistant_log_reconfirmation.router,
     prefix="/admin/assistant/log/reconfirmation",
     tags=["admin_assistant_log_reconfirmation"],
+)
+api_router.include_router(
+    admin_assistant_log_reanalysis.router,
+    prefix="/admin/assistant/logs/reanalysis",
+    tags=["admin_assistant_log_reanalysis"],
 )
 api_router.include_router(admin_tool.router, prefix="/admin/tool", tags=["tool"])
 api_router.include_router(

@@ -8,6 +8,7 @@ from app.constant.enum import LanguageId, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.assistant_log import AssistantLogCreate
+from app.schemas.assistant_log_reanalysis import AssistantLogReanalysisCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeBase, SdsTypeUpdate
@@ -131,9 +132,11 @@ def update_sds_type_and_assistant_log_start(
                 content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
-        if sds.status_id >= StatusId.ASSORT_DONE:
+        
+        # Allow REANALYSIS_REQUEST and REANALYSIS_PROCESSING status
+        if sds.status_id >= StatusId.ASSORT_DONE and sds.status_id not in [StatusId.REANALYSIS_REQUEST, StatusId.REANALYSIS_PROCESSING]:
             return JSONResponse(
-                content={"detail": "不正なリクエストです"},
+                content={"detail": "SDSタイプを更新できません: SDSのステータスが仕分け完了以降です"},
                 status_code=400,
             )
 
@@ -141,7 +144,7 @@ def update_sds_type_and_assistant_log_start(
 
         if sds_type is None:
             return JSONResponse(
-                content={"detail": "不正なリクエストです"},
+                content={"detail": f"UUID {sds_id} のSDSタイプが見つかりません"},
                 status_code=400,
             )
 
@@ -153,24 +156,53 @@ def update_sds_type_and_assistant_log_start(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
-        crud.assistant_log.create(
-            db=db,
-            obj_in=AssistantLogCreate(
-                id=None,
-                sds_id=sds_id,
-                user_id=current_user.uuid,
-                started_at=datetime.now(),
-                ended_at=None,
-                deleted_at=None,
-            ),
-        )
+        # if current_user is None:
+        #     return JSONResponse(
+        #         content={"detail": "ユーザーが見つかりません"},
+        #         status_code=404,
+        #     )
 
-        crud.sds.update_sds_status_id(
-            db=db,
-            sds_id=sds_id,
-            obj_in=SdsUpdateStatusId(
-                status_id=StatusId.FIRST_CHECK_PROCESSING),
-        )
+        # Create appropriate log based on status
+        if sds.status_id == StatusId.REANALYSIS_REQUEST:
+            # Create assistant_log_reanalysis for reanalysis requests
+            crud.assistant_log_reanalysis.create(
+                db=db,
+                obj_in=AssistantLogReanalysisCreate(
+                    id=None,
+                    sds_id=sds_id,
+                    user_id=current_user.uuid,
+                    started_at=datetime.now(),
+                    ended_at=None,
+                    deleted_at=None,
+                ),
+            )
+            # Update status to REANALYSIS_PROCESSING
+            crud.sds.update_sds_status_id(
+                db=db,
+                sds_id=sds_id,
+                obj_in=SdsUpdateStatusId(
+                    status_id=StatusId.REANALYSIS_PROCESSING),
+            )
+        else:
+            # Create regular assistant_log for normal workflow
+            crud.assistant_log.create(
+                db=db,
+                obj_in=AssistantLogCreate(
+                    id=None,
+                    sds_id=sds_id,
+                    user_id=current_user.uuid,
+                    started_at=datetime.now(),
+                    ended_at=None,
+                    deleted_at=None,
+                ),
+            )
+            # Update status to FIRST_CHECK_PROCESSING
+            crud.sds.update_sds_status_id(
+                db=db,
+                sds_id=sds_id,
+                obj_in=SdsUpdateStatusId(
+                    status_id=StatusId.FIRST_CHECK_PROCESSING),
+            )
 
         db.commit()
         db.refresh(sds_type)
