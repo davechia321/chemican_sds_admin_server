@@ -1,10 +1,13 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, noload
 
+from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
 from app.models.assistant_log_reanalysis import AssistantLogReanalysis
+from app.models.sds import Sds
+from app.models.admin_user import AdminUser
 from app.schemas.assistant_log_reanalysis import (
     AssistantLogReanalysisBase,
     AssistantLogReanalysisCreate,
@@ -26,6 +29,66 @@ class CRUDAssistantLogReanalysis(
             .filter(AssistantLogReanalysis.deleted_at.is_(None))
             .first()
         )
+
+    def get_by_user_id(
+        self,
+        db: Session,
+        *,
+        user_id: str,
+        offset: int = 0,
+        limit: int = 50,
+        status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
+    ) -> List[AssistantLogReanalysis]:
+        subquery = (
+            db.query(AssistantLogReanalysis)
+            .filter(Sds.status_id.in_(status_id_list))
+            .join(Sds, Sds.uuid == AssistantLogReanalysis.sds_id)
+            .join(AdminUser, AdminUser.uuid == AssistantLogReanalysis.user_id)
+            .options(joinedload(AssistantLogReanalysis.sds))
+            .options(noload(AssistantLogReanalysis.sds, Sds.assistant_logs))
+            .options(noload(AssistantLogReanalysis.sds, Sds.sds_products))
+            .options(noload(AssistantLogReanalysis.sds, Sds.sds_section14))
+            .options(joinedload(AssistantLogReanalysis.user))
+            .filter(AssistantLogReanalysis.user_id == user_id)
+            .filter(AssistantLogReanalysis.deleted_at.is_(None))  # noqa
+        )
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
+
+        return (
+            subquery.order_by(
+                AssistantLogReanalysis.created_at.asc(),
+                AssistantLogReanalysis.id.asc(),
+            )
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+
+    def count_by_user_id(
+        self,
+        db: Session,
+        *,
+        user_id: str,
+        status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
+    ) -> int:
+        subquery = (
+            db.query(AssistantLogReanalysis)
+            .filter(Sds.status_id.in_(status_id_list))
+            .join(Sds)
+            .options(joinedload(AssistantLogReanalysis.sds))
+            .options(noload(AssistantLogReanalysis.sds, Sds.assistant_logs))
+            .options(noload(AssistantLogReanalysis.sds, Sds.sds_products))
+            .options(noload(AssistantLogReanalysis.sds, Sds.sds_section14))
+            .filter(AssistantLogReanalysis.user_id == user_id)
+            .filter(AssistantLogReanalysis.deleted_at.is_(None))  # noqa
+        )
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
+
+        return subquery.count()
 
     def find_by_sds_id(
         self, db: Session, *, sds_id: str
