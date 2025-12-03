@@ -127,14 +127,9 @@ def update_sds_type_and_assistant_log_start(
 ) -> Any:
     try:
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
-        if sds is None:
+        if sds is None or sds.status_id is None:
             return JSONResponse(
-                content={"detail": f"UUID {sds_id} のSDSが見つかりません"},
-                status_code=404,
-            )
-        if sds.status_id is None:
-            return JSONResponse(
-                content={"detail": "SDSのステータスIDが設定されていません"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
         
@@ -150,7 +145,7 @@ def update_sds_type_and_assistant_log_start(
         if sds_type is None:
             return JSONResponse(
                 content={"detail": f"UUID {sds_id} のSDSタイプが見つかりません"},
-                status_code=404,
+                status_code=400,
             )
 
         obj_in = SdsTypeUpdate(
@@ -161,11 +156,11 @@ def update_sds_type_and_assistant_log_start(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
-        if current_user is None:
-            return JSONResponse(
-                content={"detail": "ユーザーが見つかりません"},
-                status_code=404,
-            )
+        # if current_user is None:
+        #     return JSONResponse(
+        #         content={"detail": "ユーザーが見つかりません"},
+        #         status_code=404,
+        #     )
 
         # Create appropriate log based on status
         if sds.status_id == StatusId.REANALYSIS_REQUEST:
