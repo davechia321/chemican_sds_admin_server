@@ -155,7 +155,7 @@ class CreateCompnaySAMLSettingRequest(BaseModel):
     )
     saml_type: str = Field(..., title="SAMLタイプ", example="azure")
     auto_provisioning_enabled: bool = Field(
-        False, title="JIT Provisioning有効化", example=False
+        default=False, title="JIT Provisioning有効化", example=False
     )
 
 
