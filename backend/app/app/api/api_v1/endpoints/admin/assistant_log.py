@@ -59,33 +59,53 @@ async def get_assistant_files(
         if status_id_list is None:
             status_id_list = StatusId.to_list()
 
-        # Get assistant logs from both tables
-        assistant_log_list = crud.assistant_log.get_by_user_id(
-            db=db,
-            user_id=user_id,
-            offset=page * limit / 2,
-            limit=limit / 2,
-            status_id_list=status_id_list,
-            show_deleted_sds=show_deleted_sds,
-        )
-
-        reanalysis_log_list = crud.assistant_log_reanalysis.get_by_user_id(
-            db=db,
-            user_id=user_id,
-            offset=page * limit / 2,
-            limit=limit / 2,
-            status_id_list=status_id_list,
-            show_deleted_sds=show_deleted_sds,
-        )
-
-        # Merge and sort by created_at
-        combined_list = list(assistant_log_list) + list(reanalysis_log_list)
-        combined_list.sort(key=lambda x: (x.created_at, x.id))
-
         # Apply pagination after merge
         total_assistant_log_count = crud.assistant_log.count_by_user_id(db=db, user_id=user_id, status_id_list=status_id_list, show_deleted_sds=show_deleted_sds)
         total_reanalysis_log_count = crud.assistant_log_reanalysis.count_by_user_id(db=db, user_id=user_id, status_id_list=status_id_list, show_deleted_sds=show_deleted_sds)
         total = total_assistant_log_count + total_reanalysis_log_count
+
+        # Calculate offset and limit for each table
+        current_offset = page * limit
+        reanalysis_log_list = []
+        assistant_log_list = []
+
+        if current_offset < total_reanalysis_log_count:
+            # Still within reanalysis logs
+            reanalysis_log_list = crud.assistant_log_reanalysis.get_by_user_id(
+                db=db,
+                user_id=user_id,
+                offset=current_offset,
+                limit=limit,
+                status_id_list=status_id_list,
+                show_deleted_sds=show_deleted_sds,
+            )
+            
+            # If reanalysis logs don't fill the page, get assistant logs
+            reanalysis_fetched = len(reanalysis_log_list)
+            if reanalysis_fetched < limit:
+                remaining_limit = limit - reanalysis_fetched
+                assistant_log_list = crud.assistant_log.get_by_user_id(
+                    db=db,
+                    user_id=user_id,
+                    offset=0,  # Start from beginning of assistant_log
+                    limit=remaining_limit,
+                    status_id_list=status_id_list,
+                    show_deleted_sds=show_deleted_sds,
+                )
+        else:
+            # We've passed all reanalysis logs, only get assistant logs
+            assistant_offset = current_offset - total_reanalysis_log_count
+            assistant_log_list = crud.assistant_log.get_by_user_id(
+                db=db,
+                user_id=user_id,
+                offset=assistant_offset,
+                limit=limit,
+                status_id_list=status_id_list,
+                show_deleted_sds=show_deleted_sds,
+            )
+
+        # Combine in priority order (reanalysis first)
+        combined_list = list(reanalysis_log_list) + list(assistant_log_list)
 
         res = jsonable_encoder({"assistant_logs": combined_list, "total": total})  # noqa E501
         return JSONResponse(content=res)
