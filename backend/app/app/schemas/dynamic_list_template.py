@@ -69,6 +69,7 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
     categories: List[str] = []
     law_tags: List[str] = []
     business_tags: List[str] = []
+    region_tags: List[str] = []
     labels: Optional[list] = []
     related_link_objects: Optional[List[RelatedLink]] = []
 
@@ -85,6 +86,7 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
         # Extract and group labels by type
         law_tags = []
         business_tags = []
+        region_tags = []
         labels_list = []
 
         for label in obj.labels or []:
@@ -97,6 +99,8 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
                 law_tags.append(label.name_ja)
             elif label.type == 'business':
                 business_tags.append(label.name_ja)
+            elif label.type == 'region':
+                region_tags.append(label.name_ja)
 
         # Get related link objects
         related_link_objects_list = []
@@ -136,6 +140,7 @@ class DynamicListTemplate(DynamicListTemplateInDBBase):
             categories=category_names,
             law_tags=law_tags,
             business_tags=business_tags,
+            region_tags=region_tags,
             labels=labels_list,
             related_link_objects=related_link_objects_list,
         )
