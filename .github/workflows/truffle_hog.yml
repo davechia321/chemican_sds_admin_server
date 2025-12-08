@@ -7,56 +7,144 @@ jobs:
       runs-on: ubuntu-latest
       steps:
 
-      - name: Extract Pull Request's commits
-        run: echo "fetch_depth=$(( commits + 1 ))" >> $GITHUB_ENV
-        env:
-          commits: ${{ github.event.pull_request.commits }}
-
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
-          fetch-depth: ${{ env.fetch_depth }}
+          fetch-depth: 0  # 全履歴を取得（差分計算に必要）
+          ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: Secret Scanning
-        uses: trufflesecurity/trufflehog@main
-        with:
-          base: ${{ github.event.pull_request.base.sha }}
-          head: ${{ github.event.pull_request.head.sha }}
+      # ベースブランチを明示的にfetch
+      - name: Fetch base branch
+        run: |
+          git fetch origin ${{ github.event.pull_request.base.sha }}
 
-      # Slack Webhook用のGCP Service Accountの認証
-      - name: 'GCP Service Account Authorization for Slack Webhook'
-        if: ${{ failure() }}
-        id: auth_slack_webhook
-        uses: 'google-github-actions/auth@v2'
+      # 変更されたファイルのみを取得して確認
+      - name: Get changed files
+        id: changed-files
+        run: |
+          echo "::group::Changed files in this PR"
+          git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }} | tee changed_files.txt
+          echo "::endgroup::"
+          
+          FILE_COUNT=$(wc -l < changed_files.txt || echo "0")
+          echo "file_count=$FILE_COUNT" >> $GITHUB_OUTPUT
+          
+          echo "Total changed files: $FILE_COUNT"
+
+      # 変更されたファイルのみをTruffleHogでスキャン
+      - name: Secret Scanning (Changed Files Only)
+        id: trufflehog
+        if: steps.changed-files.outputs.file_count > 0
+        run: |
+          echo "🐷 Scanning only changed files..."
+          
+          # 変更されたファイルのリストを作成
+          CHANGED_FILES=$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }})
+          
+          # 一時ディレクトリを作成
+          mkdir -p /tmp/trufflehog-scan
+          
+          # 変更されたファイルのみをコピー
+          echo "$CHANGED_FILES" | while IFS= read -r file; do
+            if [ -f "$file" ]; then
+              mkdir -p "/tmp/trufflehog-scan/$(dirname "$file")"
+              cp "$file" "/tmp/trufflehog-scan/$file"
+            fi
+          done
+          
+          # TruffleHogで変更されたファイルのみをスキャン
+          docker run --rm -v /tmp/trufflehog-scan:/scan \
+            ghcr.io/trufflesecurity/trufflehog:latest \
+            filesystem /scan \
+            --json \
+            --no-update \
+            --fail || echo "TRUFFLEHOG_FAILED=true" >> $GITHUB_ENV
+        continue-on-error: true
+
+      # または、git diffの範囲指定を使う方法
+      - name: Secret Scanning (Git Diff Alternative)
+        id: trufflehog-git
+        run: |
+          docker run --rm -v "$(pwd):/repo" \
+            ghcr.io/trufflesecurity/trufflehog:latest \
+            git file:///repo \
+            --since-commit=${{ github.event.pull_request.base.sha }} \
+            --branch=${{ github.event.pull_request.head.ref }} \
+            --json \
+            --no-update \
+            --fail
+        continue-on-error: true
+
+      # スキャン結果の詳細表示
+      - name: Display scan results
+        if: env.TRUFFLEHOG_FAILED == 'true' || steps.trufflehog-git.outcome == 'failure'
+        run: |
+          echo "::group::🚨 Secrets detected"
+          echo "Changed file list:"
+          cat changed_files.txt
+          echo ""
+          echo "TruffleHog detected the secrets in the changed files:"
+          echo "::endgroup::"
+
+      # GCP認証
+      - name: 'GCP Service Account Authorization'
+        if: env.TRUFFLEHOG_FAILED == 'true' || steps.trufflehog-git.outcome == 'failure'
+        uses: 'google-github-actions/auth@v3'
         with:
           credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
       
-      # GCP Service Accountの認証
       - name: 'Activate Service Account'
-        if: ${{ failure() }}
+        if: env.TRUFFLEHOG_FAILED == 'true' || steps.trufflehog-git.outcome == 'failure'
         run: |
-          # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           gcloud config set project sds-scan
 
-      # SLACK_WEBHOOK_URLを環境変数にセット
-      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
-        if: ${{ failure() }}
+      - name: 'Get WEBHOOK_URL'
+        if: env.TRUFFLEHOG_FAILED == 'true' || steps.trufflehog-git.outcome == 'failure'
         run: echo "SLACK_WEBHOOK_URL_SECURITY_ALERT=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_SECURITY_ALERT')" >> $GITHUB_ENV
 
-      # Slackに通知
+      # Slack通知
       - name: Notify Slack
-        if: ${{ failure() }}
+        if: env.TRUFFLEHOG_FAILED == 'true' || steps.trufflehog-git.outcome == 'failure'
         uses: 8398a7/action-slack@v3
         with:
           status: custom
-          fields: workflow,job,commit
+          fields: workflow,job,commit,author
           custom_payload: |
             {
               attachments: [{
-                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `sds_scan_admin_serverリポジトリにsecretがcommitされている可能性があります\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
+                color: 'danger',
+                title: '🚨 Secret Detection in Changed Files',
+                text: 'PR #${{ github.event.pull_request.number }} has secrets detected in the changed files by TruffleHog. Please review immediately to mitigate any potential security risks.',
+                fields: [
+                  {
+                    title: 'Repository',
+                    value: '${{ github.event.repository.name }}',
+                    short: true
+                  },
+                  {
+                    title: 'Pull Request',
+                    value: '<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.title }}>',
+                    short: true
+                  },
+                  {
+                    title: 'Author',
+                    value: '${{ github.event.pull_request.user.login }}',
+                    short: true
+                  },
+                  {
+                    title: 'Workflow',
+                    value: '<https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Logs>',
+                    short: true
+                  }
+                ]
               }]
             }
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL_SECURITY_ALERT }}
+
+      - name: Fail if secrets detected
+        if: env.TRUFFLEHOG_FAILED == 'true' || steps.trufflehog-git.outcome == 'failure'
+        run: |
+          echo "::error::Secrets detected in changed files"
+          exit 1

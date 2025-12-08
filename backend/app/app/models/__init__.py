@@ -4,6 +4,8 @@ from .assistant_log_cannot_analysis import AssistantLogCannotAnalysis  # noqa
 from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
+from .assistant_log_reanalysis import AssistantLogReanalysis  # noqa
+from .assistant_log_reconfirmation import AssistantLogReconfirmation  # noqa
 from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
@@ -71,3 +73,4 @@ from .user import User  # noqa
 from .admin_user import AdminUser  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa
+from .db_regulation import DbRegulation  # noqa

@@ -173,6 +173,8 @@ class StatusId(IntEnum):
     SECOND_CHECK_DONE = 60000
     ERROR = 90000
     ERROR_RECONFIRMATION = 91000
+    REANALYSIS_REQUEST = 100000
+    REANALYSIS_PROCESSING = 110000
 
     @classmethod
     def to_list(cls) -> List[int]:
@@ -187,6 +189,8 @@ class StatusId(IntEnum):
             cls.SECOND_CHECK_DONE,
             cls.ERROR,
             cls.ERROR_RECONFIRMATION,
+            cls.REANALYSIS_REQUEST,
+            cls.REANALYSIS_PROCESSING,
         ]
 
     def to_string(self) -> str:
@@ -210,6 +214,10 @@ class StatusId(IntEnum):
             return "分析不可"
         if self is self.ERROR_RECONFIRMATION:
             return "要確認"
+        if self is self.REANALYSIS_REQUEST:
+            return "再分析依頼"
+        if self is self.REANALYSIS_PROCESSING:
+            return "再分析中"
         return ""
 
     def to_admin_string(self) -> str:
@@ -233,6 +241,10 @@ class StatusId(IntEnum):
             return "分析不可"
         if self is self.ERROR_RECONFIRMATION:
             return "要確認"
+        if self is self.REANALYSIS_REQUEST:
+            return "再分析依頼"
+        if self is self.REANALYSIS_PROCESSING:
+            return "再分析中"
         return ""
 
 
