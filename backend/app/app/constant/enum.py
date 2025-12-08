@@ -10,13 +10,21 @@ class PlanId(IntEnum):
     PAID_250 = 250
     PAID_300 = 300
     PAID_500 = 500
+    PAID_750 = 750
     PAID_1000 = 1000
     PAID_2500 = 2500
+    PAID_3000 = 3000
     PAID_4000 = 4000
     PAID_5000 = 5000
+    PAID_6000 = 6000
+    PAID_7000 = 7000
     PAID_7500 = 7500
+    PAID_8000 = 8000
+    PAID_9000 = 9000
     PAID_10000 = 10000
+    PAID_12500 = 12500
     PAID_15000 = 15000
+    PAID_17500 = 17500
     PAID_20000 = 20000
     PAID_30000 = 30000
     PAID_40000 = 40000
@@ -34,20 +42,36 @@ class PlanId(IntEnum):
             return 300
         if self is self.PAID_500:
             return 500
+        if self is self.PAID_750:
+            return 750
         if self is self.PAID_1000:
             return 1000
         if self is self.PAID_2500:
             return 2500
+        if self is self.PAID_3000:
+            return 3000
         if self is self.PAID_4000:
             return 4000
         if self is self.PAID_5000:
             return 5000
+        if self is self.PAID_6000:
+            return 6000
+        if self is self.PAID_7000:
+            return 7000
         if self is self.PAID_7500:
             return 7500
+        if self is self.PAID_8000:
+            return 8000
+        if self is self.PAID_9000:
+            return 9000
         if self is self.PAID_10000:
             return 10000
+        if self is self.PAID_12500:
+            return 12500
         if self is self.PAID_15000:
             return 15000
+        if self is self.PAID_17500:
+            return 17500
         if self is self.PAID_20000:
             return 20000
         if self is self.PAID_30000:
@@ -72,19 +96,35 @@ class PlanId(IntEnum):
             return "特別プラン"
         if self is self.PAID_500:
             return "特別プラン"
+        if self is self.PAID_750:
+            return "特別プラン"
         if self is self.PAID_1000:
             return "スタータープラン"
         if self is self.PAID_2500:
+            return "特別プラン"
+        if self is self.PAID_3000:
             return "特別プラン"
         if self is self.PAID_4000:
             return "特別プラン"
         if self is self.PAID_5000:
             return "特別プラン"
+        if self is self.PAID_6000:
+            return "特別プラン"
+        if self is self.PAID_7000:
+            return "特別プラン"
         if self is self.PAID_7500:
+            return "特別プラン"
+        if self is self.PAID_8000:
+            return "特別プラン"
+        if self is self.PAID_9000:
             return "特別プラン"
         if self is self.PAID_10000:
             return "ビジネスプラン"
+        if self is self.PAID_12500:
+            return "特別プラン"
         if self is self.PAID_15000:
+            return "特別プラン"
+        if self is self.PAID_17500:
             return "特別プラン"
         if self is self.PAID_20000:
             return "特別プラン"
