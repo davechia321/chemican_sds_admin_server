@@ -11,7 +11,7 @@ class DynamicListLabel(BaseModel):
 
     __table_args__ = (
         UniqueConstraint('name_ja', 'type', name='uq_dynamic_list_label_name_type'),
-        CheckConstraint("type IN ('law', 'business')", name='ck_dynamic_list_label_type'),
+        CheckConstraint("type IN ('law', 'business', 'region')", name='ck_dynamic_list_label_type'),
         Index('idx_dynamic_list_label_type', 'type'),
     )
 
