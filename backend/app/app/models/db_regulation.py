@@ -35,3 +35,8 @@ class DbRegulation(BaseModel):
         back_populates="db_regulations",
         lazy="select"
     )
+    templates = relationship(
+        "DynamicListTemplate",
+        secondary="dynamic_list_template_regulation",
+        back_populates="regulations"
+    )

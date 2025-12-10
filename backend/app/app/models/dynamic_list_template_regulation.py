@@ -20,4 +20,4 @@ class DynamicListTemplateRegulation(BaseModel):
         nullable=False,
     )
     template_id = Column(Integer, ForeignKey('dynamic_list_template.id', ondelete='CASCADE'), nullable=False)
-    regulation_id = Column(Integer, ForeignKey('m_regulation.id', ondelete='CASCADE'), nullable=False)
+    regulation_id = Column(Integer, ForeignKey('db_regulation.id', ondelete='CASCADE'), nullable=False)
