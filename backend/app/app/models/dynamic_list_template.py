@@ -76,7 +76,7 @@ class DynamicListTemplate(BaseModel):
         back_populates="templates"
     )
     regulations = relationship(
-        "MRegulation",
+        "DbRegulation",
         secondary="dynamic_list_template_regulation",
         back_populates="templates"
     )

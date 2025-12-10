@@ -28,11 +28,6 @@ class MRegulation(BaseModel):
     # Note: No ForeignKey constraint to allow law_id=0 (unassigned)
     # Using foreign() in primaryjoin to explicitly mark the foreign key side
     law = relationship("MLaw", primaryjoin="foreign(MRegulation.law_id)==MLaw.id", back_populates="regulations", lazy="select")
-    templates = relationship(
-        "DynamicListTemplate",
-        secondary="dynamic_list_template_regulation",
-        back_populates="regulations"
-    )
     db_regulations = relationship(
         "DbRegulation",
         secondary="regulation_mapping",
