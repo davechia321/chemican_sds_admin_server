@@ -10,6 +10,7 @@ class CompanySAMLConnectionBase(BaseSchema):
     clerk_org_id: str
     domains: List[str]
     saml_type: str
+    auto_provisioning_enabled: bool = False
     deleted_at: Optional[datetime] = None
 
 

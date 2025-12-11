@@ -412,13 +412,13 @@ def test_update_company_saml_setting_disables_mfa(
     )
 
     # Mock the MFA disable function to return success
-    mock_disable_mfa = mocker.patch("app.core.auth.disable_mfa_for_company_users", 
+    mock_disable_mfa = mocker.patch("app.core.auth.disable_mfa_for_company_users",
                                    return_value=True)
-    
+
     # Mock getting company users
     from app.models import User
     mock_user_1 = User(uuid="user1", email="user1@example.com")
-    mock_user_2 = User(uuid="user2", email="user2@example.com") 
+    mock_user_2 = User(uuid="user2", email="user2@example.com")
     mocker.patch("app.crud.user.get_all_by_company_id", return_value=[mock_user_1, mock_user_2])
 
     company_id = str(uuid.uuid4())
@@ -461,3 +461,231 @@ def test_update_company_saml_setting_disables_mfa(
     assert response.status_code == status.HTTP_200_OK
     # Verify that MFA disable was called with the correct user UUIDs
     mock_disable_mfa.assert_called_once_with(["user1", "user2"])
+
+
+def test_create_company_saml_setting_with_domain_conflict_jit_on(
+    client: TestClient,
+    db,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    mock_slack_notification,
+    mocker,
+    teardown,
+):
+    """Test that creating SAML setting fails when domain is already used and JIT is enabled"""
+    # Mock authentication and groups
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(None, dict(sub=create_admin_user.email), None, None),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+            None,
+            None,
+        ),
+    )
+
+    # Create first company with SAML setting (JIT enabled)
+    company_id_1 = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id_1,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload_1 = {
+        "clerk_org_id": "org_company1",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": True,
+    }
+    response_1 = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id_1}/saml/setting",
+        json=payload_1,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert response_1.status_code == status.HTTP_200_OK
+
+    # Try to create second company with same domain (JIT disabled) - should fail
+    company_id_2 = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id_2,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload_2 = {
+        "clerk_org_id": "org_company2",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": False,
+    }
+    response_2 = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id_2}/saml/setting",
+        json=payload_2,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert response_2.status_code == status.HTTP_409_CONFLICT
+    assert "example.com" in response_2.json()["conflicting_domains"]
+
+
+def test_create_company_saml_setting_with_domain_no_conflict_both_jit_off(
+    client: TestClient,
+    db,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    mock_slack_notification,
+    mocker,
+    teardown,
+):
+    """Test that creating SAML setting succeeds when domain is used but both have JIT disabled"""
+    # Mock authentication and groups
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(None, dict(sub=create_admin_user.email), None, None),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [SimpleNamespace(**dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN],
+            None,
+            None,
+        ),
+    )
+
+    # Create first company with SAML setting (JIT disabled)
+    company_id_1 = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id_1,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload_1 = {
+        "clerk_org_id": "org_company1",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": False,
+    }
+    response_1 = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id_1}/saml/setting",
+        json=payload_1,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert response_1.status_code == status.HTTP_200_OK
+
+    # Create second company with same domain (JIT disabled) - should succeed
+    company_id_2 = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id_2,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload_2 = {
+        "clerk_org_id": "org_company2",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": False,
+    }
+    response_2 = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/{company_id_2}/saml/setting",
+        json=payload_2,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert response_2.status_code == status.HTTP_200_OK
+
+
+def test_update_company_saml_setting_with_domain_conflict(
+    client: TestClient,
+    db,
+    teardown_before_test,
+    create_admin_company,
+    create_admin_user,
+    request_as_admin,
+    mock_slack_notification,
+    mocker,
+    teardown,
+):
+    """Test updating SAML setting fails when domain conflict with JIT enabled"""
+    # Mock authentication and groups
+    mocker.patch(
+        "app.api.deps.verify_okta_token",
+        return_value=(None, dict(sub=create_admin_user.email), None, None),
+    )
+    mocker.patch(
+        "okta.client.Client.list_user_groups",
+        return_value=(
+            [
+                SimpleNamespace(
+                    **dict(id=id)) for id in settings.OKTA_GROUP_ID_ADMIN
+            ],
+            None,
+            None,
+        ),
+    )
+
+    # Create first company with SAML setting (JIT enabled)
+    company_id_1 = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id_1,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload_1 = {
+        "clerk_org_id": "org_company1",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": True,
+    }
+    client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/"
+        f"{company_id_1}/saml/setting",
+        json=payload_1,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+
+    # Create second company with different domain (JIT disabled)
+    company_id_2 = str(uuid.uuid4())
+    create_company_v2(
+        db=db,
+        company_id=company_id_2,
+        active_features=[CompanyFeatureId.MANAGE_SAML_AUTHENTICATION.value],
+    )
+
+    payload_2 = {
+        "clerk_org_id": "org_company2",
+        "domains": ["test.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": False,
+    }
+    client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/"
+        f"{company_id_2}/saml/setting",
+        json=payload_2,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+
+    # Update second company with first company's domain - should fail
+    update_payload = {
+        "clerk_org_id": "org_company2",
+        "domains": ["example.com"],
+        "saml_type": "azure",
+        "auto_provisioning_enabled": False,
+        "company_id": company_id_2,
+    }
+    response = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/company_features/"
+        f"{company_id_2}/saml/setting",
+        json=update_payload,
+        headers=dict(Authorization="Bearer thisismocktoken"),
+    )
+    assert response.status_code == status.HTTP_409_CONFLICT
+    assert "example.com" in response.json()["conflicting_domains"]
