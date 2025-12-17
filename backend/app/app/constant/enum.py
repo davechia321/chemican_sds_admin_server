@@ -12,6 +12,8 @@ class PlanId(IntEnum):
     PAID_500 = 500
     PAID_750 = 750
     PAID_1000 = 1000
+    PAID_1500 = 1500
+    PAID_2000 = 2000
     PAID_2500 = 2500
     PAID_3000 = 3000
     PAID_4000 = 4000
@@ -29,6 +31,7 @@ class PlanId(IntEnum):
     PAID_30000 = 30000
     PAID_40000 = 40000
     PAID_50000 = 50000
+    PAID_60000 = 60000
     PAID_UNLIMITED = 1000000000
 
     def to_max_upload(self) -> int:
@@ -46,6 +49,10 @@ class PlanId(IntEnum):
             return 750
         if self is self.PAID_1000:
             return 1000
+        if self is self.PAID_1500:
+            return 1500
+        if self is self.PAID_2000:
+            return 2000
         if self is self.PAID_2500:
             return 2500
         if self is self.PAID_3000:
@@ -80,6 +87,8 @@ class PlanId(IntEnum):
             return 40000
         if self is self.PAID_50000:
             return 50000
+        if self is self.PAID_60000:
+            return 60000
         if self is self.PAID_UNLIMITED:
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
@@ -100,6 +109,10 @@ class PlanId(IntEnum):
             return "特別プラン"
         if self is self.PAID_1000:
             return "スタータープラン"
+        if self is self.PAID_1500:
+            return "特別プラン"
+        if self is self.PAID_2000:
+            return "特別プラン"
         if self is self.PAID_2500:
             return "特別プラン"
         if self is self.PAID_3000:
@@ -133,6 +146,8 @@ class PlanId(IntEnum):
         if self is self.PAID_40000:
             return "特別プラン"
         if self is self.PAID_50000:
+            return "特別プラン"
+        if self is self.PAID_60000:
             return "特別プラン"
         if self is self.PAID_UNLIMITED:
             return "エンタープライズプラン"

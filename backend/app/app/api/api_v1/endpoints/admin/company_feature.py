@@ -154,6 +154,9 @@ class CreateCompnaySAMLSettingRequest(BaseModel):
         ..., title="SAML設定を適用するドメインリスト", example=["example.com"]
     )
     saml_type: str = Field(..., title="SAMLタイプ", example="azure")
+    auto_provisioning_enabled: bool = Field(
+        default=False, title="JIT Provisioning有効化", example=False
+    )
 
 
 @router.get("/{company_id}/saml/setting")
@@ -194,6 +197,9 @@ def get_company_saml_setting(
                     "clerk_org_id": saml_connection.clerk_org_id,
                     "domain_list": saml_connection.domains,
                     "saml_type": saml_connection.saml_type,
+                    "auto_provisioning_enabled": (
+                        saml_connection.auto_provisioning_enabled
+                    ),
                     "created_at": (
                         saml_connection.created_at.isoformat()
                         if saml_connection.created_at
@@ -294,12 +300,35 @@ def create_company_saml_setting(
                 content={"detail": ve.detail}, status_code=ve.status_code
             )
 
+        # Check for domain conflicts
+        conflicting_domains = crud.company_saml_connection.check_domain_conflicts(
+            db,
+            company_id=company_id,
+            domains=body.domains,
+            auto_provisioning_enabled=body.auto_provisioning_enabled,
+        )
+        if conflicting_domains:
+            domains_str = ', '.join(conflicting_domains)
+            return JSONResponse(
+                content={
+                    "detail": (
+                        f"以下のドメインは他のテナントで既に使用されています。"
+                        f"JIT Provisioningを有効にするには、"
+                        f"他のテナントがこのドメインを使用していない必要があります: "
+                        f"{domains_str}"
+                    ),
+                    "conflicting_domains": conflicting_domains,
+                },
+                status_code=409,
+            )
+
         obj_in_saml_connection = (
             schemas.company_saml_connection.CompanySAMLConnectionCreate(
                 company_id=company_id,
                 clerk_org_id=body.clerk_org_id,
                 domains=body.domains,
                 saml_type=body.saml_type,
+                auto_provisioning_enabled=body.auto_provisioning_enabled,
             )
         )
         company_saml_connection = crud.company_saml_connection.create(
@@ -343,6 +372,9 @@ def create_company_saml_setting(
                     "clerk_org_id": company_saml_connection.clerk_org_id,
                     "domain_list": company_saml_connection.domains,
                     "saml_type": company_saml_connection.saml_type,
+                    "auto_provisioning_enabled": (
+                        company_saml_connection.auto_provisioning_enabled
+                    ),
                     "created_at": (
                         company_saml_connection.created_at.isoformat()
                         if company_saml_connection.created_at
@@ -358,6 +390,9 @@ def create_company_saml_setting(
             status_code=200,
         )
 
+    except HTTPException as he:
+        db.rollback()
+        return JSONResponse(content={"detail": he.detail}, status_code=he.status_code)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -395,6 +430,37 @@ def update_company_saml_setting(
             return JSONResponse(
                 content={"detail": "SAML設定が見つかりません"}, status_code=404
             )
+
+        # Check for domain conflicts
+        # Use updated values if provided, otherwise use existing values
+        updated_domains = body.domains if body.domains is not None else saml_connection.domains
+        updated_auto_provisioning = (
+            body.auto_provisioning_enabled
+            if body.auto_provisioning_enabled is not None
+            else saml_connection.auto_provisioning_enabled
+        )
+
+        conflicting_domains = crud.company_saml_connection.check_domain_conflicts(
+            db,
+            company_id=company_id,
+            domains=updated_domains,
+            auto_provisioning_enabled=updated_auto_provisioning,
+        )
+        if conflicting_domains:
+            domains_str = ', '.join(conflicting_domains)
+            return JSONResponse(
+                content={
+                    "detail": (
+                        f"以下のドメインは他のテナントで既に使用されています。"
+                        f"JIT Provisioningを有効にするには、"
+                        f"他のテナントがこのドメインを使用していない必要があります: "
+                        f"{domains_str}"
+                    ),
+                    "conflicting_domains": conflicting_domains,
+                },
+                status_code=409,
+            )
+
         updated = crud.company_saml_connection.update(
             db, db_obj=saml_connection, obj_in=body
         )
@@ -429,6 +495,9 @@ def update_company_saml_setting(
                     "clerk_org_id": updated.clerk_org_id,
                     "domain_list": updated.domains,
                     "saml_type": updated.saml_type,
+                    "auto_provisioning_enabled": (
+                        updated.auto_provisioning_enabled
+                    ),
                     "created_at": (
                         updated.created_at.isoformat() if updated.created_at else None
                     ),
@@ -439,6 +508,9 @@ def update_company_saml_setting(
             },
             status_code=200,
         )
+    except HTTPException as he:
+        db.rollback()
+        return JSONResponse(content={"detail": he.detail}, status_code=he.status_code)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
