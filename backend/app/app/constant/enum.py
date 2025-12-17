@@ -12,6 +12,7 @@ class PlanId(IntEnum):
     PAID_500 = 500
     PAID_750 = 750
     PAID_1000 = 1000
+    PAID_1500 = 1500
     PAID_2000 = 2000
     PAID_2500 = 2500
     PAID_3000 = 3000
@@ -48,6 +49,8 @@ class PlanId(IntEnum):
             return 750
         if self is self.PAID_1000:
             return 1000
+        if self is self.PAID_1500:
+            return 1500
         if self is self.PAID_2000:
             return 2000
         if self is self.PAID_2500:
@@ -106,6 +109,8 @@ class PlanId(IntEnum):
             return "特別プラン"
         if self is self.PAID_1000:
             return "スタータープラン"
+        if self is self.PAID_1500:
+            return "特別プラン"
         if self is self.PAID_2000:
             return "特別プラン"
         if self is self.PAID_2500:
