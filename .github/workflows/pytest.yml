@@ -23,7 +23,7 @@ jobs:
           --health-retries 5
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: Check out repository
       env:
         SSH_KEY: ${{ secrets.SSH_KEY_FOR_SDS_SCAN_DATABASE }}
