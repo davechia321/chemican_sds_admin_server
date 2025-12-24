@@ -19,7 +19,7 @@ jobs:
     outputs:
       backend_python: ${{ steps.filter.outputs.backend_python }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     if: needs.detect_changes.outputs.backend_python == 'true'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       
       - name: Install poetry
         run: pipx install poetry
@@ -132,7 +132,7 @@ jobs:
     runs-on: ubuntu-latest
     if: always() && needs.python_audit.result == 'failure'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
